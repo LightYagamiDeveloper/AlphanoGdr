@@ -103,14 +103,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderAssemblea() {
     const { current, proposed, votes, userCanVote } = dataObj.statute;
     const container = document.getElementById('panel-assemblea');
-    let html = `<h3>📜 Statuto corrente</h3><p>${current}</p>`;
+    let html = `<h3>📜 Statuto corrente</h3><p>${escapeHtml(current ?? '')}</p>`;
 
     if (proposed) {
       html += `
         <div class="api-output">
           <h4>🆕 Statuto proposto</h4>
-          <p>${proposed}</p>
-          <p>👍 ${votes.yes} 👎 ${votes.no}</p>
+          <p>${escapeHtml(proposed)}</p>
+          <p>👍 ${Number(votes.yes)} 👎 ${Number(votes.no)}</p>
           ${userCanVote
             ? `<form id="form-vota-statuto">
                  <label><input type="radio" name="statuto" value="1" checked> Favorevole</label>

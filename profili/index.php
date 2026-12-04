@@ -47,7 +47,7 @@ if (!in_array($visitorId, $doppiRaw, true)) { $visits += IncrementaVisite($visit
 $doppi = [];
 if ($doppiRaw) {
     $placeholders = alphanoSqlPlaceholders(count($doppiRaw));
-    foreach ($db->query("SELECT id,nome FROM utenti WHERE id IN ($placeholders) ORDER BY nome", $doppiRaw) as $other) { $doppi[] = '<a href="/profili/?Id=' . (int)$other['id'] . '">' . $escape($other['nome']) . '</a>'; }
+    foreach ($db->query("SELECT id,nome FROM utenti WHERE id IN ($placeholders) ORDER BY nome", $doppiRaw) as $other) { $doppi[] = '<a href="/profili/?Id=' . (int)$other['id'] . '">' . $escape($other['nome']) . '</a>'; } // nosemgrep -- placeholders only, values parameterized
 }
 $textRow = static fn(string $label, mixed $value, string $fallback = 'Non dichiarato'): array => ['label' => $label, 'html' => $escape($value !== null && $value !== '' ? $value : $fallback)];
 $richRow = static fn(string $label, mixed $value, string $fallback = 'Non rivelato'): array => ['label' => $label, 'html' => $value ? processText((string)$value) : $escape($fallback)];

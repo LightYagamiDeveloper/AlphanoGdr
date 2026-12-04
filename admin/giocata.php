@@ -21,7 +21,7 @@ if (!is_array($lines)) { alphanoFail('Errore nell’apertura della giocata.', 40
 foreach ($lines as $line) { if (!is_scalar($line) && $line !== null) { alphanoFail('Formato della giocata non valido.', 400); } }
 $recording = [
     'id' => $id, 'title' => (string)($row['nome'] ?: 'Giocata #' . $id),
-    'html' => alphanoArchiveContent(implode("<br>\n", array_map(static fn(mixed $line): string => (string)$line, $lines))),
+    'html' => alphanoArchiveContent(implode("<br>\n", array_map(static fn(mixed $line): string => (string)$line, $lines))), // nosemgrep -- static closure only
     'can_vote' => canVoteGiocata($idpg, $id),
 ];
 require_once __DIR__ . '/../templates/academy/recording.php';

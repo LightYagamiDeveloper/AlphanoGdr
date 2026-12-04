@@ -136,7 +136,7 @@ $descrizione = $userRow['descrizione'];
 
 // Le immagini seguono lo storage configurato, anche nei cloni di verifica.
 $imgDir=rtrim(HTMLROOT,'/').'/uploads/badges/organizzazioni/'.(int)$org;
-if (!is_dir($imgDir) && !@mkdir($imgDir,0755,true) && !is_dir($imgDir)) { $msg.='Impossibile creare la cartella immagini'; }
+if (!is_dir($imgDir) && !@mkdir($imgDir,0755,true) && !is_dir($imgDir)) { $msg.='Impossibile creare la cartella immagini'; } // nosemgrep -- org id is int-cast
 
 // Lista città
 $listacity = [];

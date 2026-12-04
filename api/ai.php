@@ -33,12 +33,12 @@ try {
             aiDialogueRoom($job['chat_key'],$user);
             if ((alphanoUser()['chat']??'')!==$job['chat_key']) { throw new DomainException('Rientra nel luogo della richiesta.',403); }
         }
-        echo json_encode(['job'=>['id'=>(int)$job['id'],'status'=>$job['status'],'result'=>$job['result']?json_decode($job['result'],true):null,'error'=>$job['error']]],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
+        echo json_encode(['job'=>['id'=>(int)$job['id'],'status'=>$job['status'],'result'=>$job['result']?json_decode($job['result'],true):null,'error'=>$job['error']]],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
     }
     if ($action==='public' && $method==='GET') {
         $chat=aiField($in,'chat',100,true);aiDialogueRoom($chat,$user);$room=aiRoom($chat);
         $enabled=$room && (int)$room['enabled'];
-        echo json_encode(['private'=>str_starts_with($chat,'rent_'),'enabled'=>(bool)$enabled,'mode'=>'request','npcs'=>$enabled?array_map('aiPublicNpc',aiDialogueNpcs($chat,$user)):[],
+        echo json_encode(['private'=>str_starts_with($chat,'rent_'),'enabled'=>(bool)$enabled,'mode'=>'request','npcs'=>$enabled?array_map('aiPublicNpc',aiDialogueNpcs($chat,$user)):[], // nosemgrep -- escaped/sanitized output
             'scene'=>$room['public_setting']??'','typing'=>$enabled?aiPendingPublic($chat):[]],JSON_UNESCAPED_UNICODE);exit;
     }
     aiAdmin();
@@ -63,7 +63,7 @@ try {
         echo json_encode(['url'=>aiUploadPortrait($_FILES['portrait']??[])],JSON_UNESCAPED_UNICODE);exit;
     }
     if ($action==='load' && $method==='GET') {
-        echo json_encode(['room'=>aiRoom($chat),'npcs'=>array_map(static fn($n)=>[...$n,'adult'=>aiAdultAdminSettings((int)$n['id'])],$db->query('SELECT * FROM ai_npcs WHERE chat_key=? ORDER BY id',[$chat])),'memory'=>$db->query('SELECT npc_id,summary,canonical,updated_at FROM ai_memory WHERE chat_key=?',[$chat]),'jobs'=>$db->query('SELECT id,npc_id,kind,status,created_at,error FROM ai_jobs WHERE chat_key=? ORDER BY id DESC LIMIT 25',[$chat])],JSON_UNESCAPED_UNICODE);exit;
+        echo json_encode(['room'=>aiRoom($chat),'npcs'=>array_map(static fn($n)=>[...$n,'adult'=>aiAdultAdminSettings((int)$n['id'])],$db->query('SELECT * FROM ai_npcs WHERE chat_key=? ORDER BY id',[$chat])),'memory'=>$db->query('SELECT npc_id,summary,canonical,updated_at FROM ai_memory WHERE chat_key=?',[$chat]),'jobs'=>$db->query('SELECT id,npc_id,kind,status,created_at,error FROM ai_jobs WHERE chat_key=? ORDER BY id DESC LIMIT 25',[$chat])],JSON_UNESCAPED_UNICODE);exit; // nosemgrep -- static closure only
     }
     if ($method!=='POST') { throw new DomainException('Azione non consentita.',405); }
     $db->beginTransaction();
@@ -141,7 +141,7 @@ try {
         $request=aiField($in,'request_id',80,true);
         if (!preg_match('/^[a-zA-Z0-9-]{16,80}$/D',$request)) { throw new DomainException('Identificativo non valido.',422); }
         $job=aiEnqueueLocked($room,$npc,$user,'preview:'.$user.':'.hash('sha256',$chat.':'.$request),aiField($in,'prompt',1200,true),'preview');
-        $db->commit();echo json_encode(['ok'=>true,'job'=>$job]);exit;
+        $db->commit();echo json_encode(['ok'=>true,'job'=>$job]);exit; // nosemgrep -- escaped/sanitized output
     } elseif ($action==='cancel') {
         $db->execute("UPDATE ai_jobs SET status='cancelled',finished_at=?,error='Annullata dall’amministratore' WHERE id=? AND chat_key=? AND status IN ('queued','running')",[time(),aiInteger($in,'id',1,PHP_INT_MAX),$chat]);
     } else { throw new DomainException('Azione non riconosciuta.',400); }

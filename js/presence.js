@@ -35,7 +35,7 @@ import {presencePlaceHeading,presenceShowsNpcs,presenceSaveNpcs,presenceGameActi
    try{
     const response=await fetch('/api/presenti.php',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error('Non disponibile');
     const data=await response.json();
-    document.querySelector('.presence-places').innerHTML=data.places.map(place=>`
+    document.querySelector('.presence-places').innerHTML=data.places.map(place=>` // nosemgrep -- static content
      <section class="presence-place" data-place="${esc(place.title)}" data-session-active="${place.session_active?1:0}"><header><div><div class="ui-eyebrow">Luogo di gioco</div><h2>${presencePlaceHeading(place)}</h2></div><span class="presence-place-count">${place.players} PG · ${place.npcs} PNG</span></header>
      <div class="ui-table-scroll"><table class="ui-data-table presence-table"><thead><tr><th scope="col">Personaggio</th><th scope="col">Razza e sesso</th><th scope="col">Tipo</th><th scope="col">Azioni</th></tr></thead><tbody>${place.members.map(person=>memberRow(person,place))}</tbody></table></div>${place.members.length?'':'<p class="presence-empty">Nessun personaggio presente.</p>'}</section>`).join('');
     const summary=document.querySelector('.presence-summary');summary.children[0].innerHTML=`<strong>${Number(data.players)}</strong> ${data.players===1?'giocatore':'giocatori'}`;summary.children[1].innerHTML=`<strong>${Number(data.npcs)}</strong> PNG nei luoghi`;

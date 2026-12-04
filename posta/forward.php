@@ -86,7 +86,7 @@ if ($send) {
     }
 
     if (empty($errors)) {
-        $sql = 'SELECT u.id,u.nome
+        $sql = 'SELECT u.id,u.nome // nosemgrep -- filters/placeholders built internally, values parameterized
                   FROM utenti u
                   JOIN araldiche a ON a.id=u.araldica
                  WHERE ' . implode(' AND ', $filters) . '

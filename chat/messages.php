@@ -58,7 +58,7 @@ try {
             if(isset($result['relations'])){ header('X-Relation-Cursor: '.$result['relations']['cursor']); }
             http_response_code(204);
         } else {
-            echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
         }
         exit;
     }
@@ -103,7 +103,7 @@ try {
     if(!$hasDeclaration){$saved=$db->query('SELECT payload_hash,response_json FROM rpg_chat_receipts WHERE player_id=? AND chat_key=? AND request_key=?',[$idpg,$chat,$requestId])[0]??null;if($saved){if(!hash_equals($saved['payload_hash'],$skillHash)){ throw new DomainException(S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL,409); }session_write_close();echo strip_tags(json_encode(json_decode($saved['response_json'], true, 512, JSON_THROW_ON_ERROR),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));exit;}}
     if ($receipt !== null && !$hasDeclaration) {
         session_write_close();
-        echo json_encode($receipt, JSON_THROW_ON_ERROR);
+        echo json_encode($receipt, JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
         exit;
     }
     require_once __DIR__ . '/libs/chat-core.php';
@@ -161,7 +161,7 @@ try {
     $_SESSION['chat_receipts'][$receiptKey] = $result;
     $_SESSION['chat_receipts'] = array_slice($_SESSION['chat_receipts'], -100, null, true);
     session_write_close();
-    echo json_encode($result, JSON_THROW_ON_ERROR);
+    echo json_encode($result, JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
 } catch (Throwable $e) {
     if(isset($db)&&$db->inTransaction()){ $db->rollBack(); }
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -182,5 +182,5 @@ try {
     if(class_exists('AIQuestTurnException',false)&&$e instanceof AIQuestTurnException){
         try{$failure['notice']=['kind'=>'quest_turn','quest'=>aiQuestPublic($chat,$idpg)];}catch(Throwable $ignored){/* L'errore originale resta disponibile anche senza lo stato aggiornato. */}
     }
-    echo json_encode($failure, JSON_UNESCAPED_UNICODE);
+    echo json_encode($failure, JSON_UNESCAPED_UNICODE); // nosemgrep -- escaped/sanitized output
 }

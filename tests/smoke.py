@@ -37,22 +37,22 @@ def environment():
   folder=Path(directory);app=folder/'app';shutil.copytree(ROOT,app,ignore=shutil.ignore_patterns('.git','local.php','private','dist','__pycache__','runtime'));(app/'private').mkdir();(app/'private/.htaccess').write_text('Require all denied\n')
   datadir=folder/'mysql';datadir.mkdir();sock=str(folder/'mysql.sock');basedir=str(Path(MYSQLD).resolve().parents[1]);db=None;web=None
   with open(folder/'init.log','w') as log:
-   p=subprocess.run([INSTALL_DB,'--no-defaults','--basedir='+basedir,'--datadir='+str(datadir),'--auth-root-authentication-method=normal','--skip-test-db'],stdout=log,stderr=subprocess.STDOUT)
+   p=subprocess.run([INSTALL_DB,'--no-defaults','--basedir='+basedir,'--datadir='+str(datadir),'--auth-root-authentication-method=normal','--skip-test-db'],stdout=log,stderr=subprocess.STDOUT)  # nosemgrep -- test-only fixed command args, no shell
    if p.returncode:raise RuntimeError((folder/'init.log').read_text())
   try:
-   db=subprocess.Popen([MYSQLD,'--no-defaults','--basedir='+basedir,'--datadir='+str(datadir),'--socket='+sock,'--pid-file='+str(folder/'mysql.pid'),'--log-error='+str(folder/'mysql.log'),'--skip-networking','--innodb-buffer-pool-size=64M','--max-connections=20'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+   db=subprocess.Popen([MYSQLD,'--no-defaults','--basedir='+basedir,'--datadir='+str(datadir),'--socket='+sock,'--pid-file='+str(folder/'mysql.pid'),'--log-error='+str(folder/'mysql.log'),'--skip-networking','--innodb-buffer-pool-size=64M','--max-connections=20'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)  # nosemgrep -- test-only fixed command args, no shell
    def sql(q,database='alphano_test'):
-    return subprocess.check_output([MYSQL,'--no-defaults','--socket='+sock,'-uroot','-N','-B',database,'-e',q],text=True).strip()
+    return subprocess.check_output([MYSQL,'--no-defaults','--socket='+sock,'-uroot','-N','-B',database,'-e',q],text=True).strip()  # nosemgrep -- test-only fixed command args, no shell
    for _ in range(150):
-    try:subprocess.run([MYSQL,'--no-defaults','--socket='+sock,'-uroot','-e','SELECT 1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True);break
+    try:subprocess.run([MYSQL,'--no-defaults','--socket='+sock,'-uroot','-e','SELECT 1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True);break  # nosemgrep -- test-only fixed command args, no shell
     except subprocess.CalledProcessError:
      if db.poll() is not None:raise RuntimeError((folder/'mysql.log').read_text())
      time.sleep(.1)
    else:raise RuntimeError('Private MariaDB did not start')
-   subprocess.run([MYSQL,'--no-defaults','--socket='+sock,'-uroot','-e','CREATE DATABASE alphano_test CHARACTER SET utf8mb4; CREATE DATABASE alphano_busy;CREATE TABLE alphano_busy.sentinel(id INT);INSERT INTO alphano_busy.sentinel VALUES(17)'],check=True)
+   subprocess.run([MYSQL,'--no-defaults','--socket='+sock,'-uroot','-e','CREATE DATABASE alphano_test CHARACTER SET utf8mb4; CREATE DATABASE alphano_busy;CREATE TABLE alphano_busy.sentinel(id INT);INSERT INTO alphano_busy.sentinel VALUES(17)'],check=True)  # nosemgrep -- test-only fixed command args, no shell
    (folder/'sendmail-test').write_text("#!/usr/bin/env python3\nimport pathlib,sys\npathlib.Path(__file__).with_name('native.eml').write_bytes(sys.stdin.buffer.read())\n");(folder/'sendmail-test').chmod(0o700)
    port=free_port();base=f'http://127.0.0.1:{port}';log=open(folder/'web.log','w');env={k:v for k,v in os.environ.items() if not k.startswith(('ALPHANO_',))}
-   web=subprocess.Popen([PHP,'-d','opcache.enable=0','-d','opcache.enable_cli=0','-d','opcache.jit_buffer_size=0','-d','opcache.jit=0','-d','sendmail_path='+str(folder/'sendmail-test'),'-d','display_errors=0','-d','log_errors=1','-d','error_log='+str(folder/'php.log'),'-S','127.0.0.1:'+str(port),'-t',str(app),str(app/'tests/router.php')],stdout=log,stderr=subprocess.STDOUT,env=env)
+   web=subprocess.Popen([PHP,'-d','opcache.enable=0','-d','opcache.enable_cli=0','-d','opcache.jit_buffer_size=0','-d','opcache.jit=0','-d','sendmail_path='+str(folder/'sendmail-test'),'-d','display_errors=0','-d','log_errors=1','-d','error_log='+str(folder/'php.log'),'-S','127.0.0.1:'+str(port),'-t',str(app),str(app/'tests/router.php')],stdout=log,stderr=subprocess.STDOUT,env=env)  # nosemgrep -- test-only fixed command args, no shell
    for _ in range(100):
     try:urllib.request.urlopen(base+'/install/',timeout=1);break
     except OSError:time.sleep(.05)
@@ -75,7 +75,7 @@ with environment() as env:
  csrf=admin.csrf('/')
 
  check('installer needs no ownership key','name="setup_key"' not in admin.request('/install/')[1])
- runtime=subprocess.check_output([PHP,'-r','echo PHP_VERSION;'],text=True).strip()
+ runtime=subprocess.check_output([PHP,'-r','echo PHP_VERSION;'],text=True).strip()  # nosemgrep -- test-only fixed command args, no shell
  needs_warning=runtime.startswith('8.4.') and int(runtime.split('.')[2])<27 or runtime.startswith('8.5.') and int(runtime.split('.')[2])<12
  installer_page=admin.request('/install/')[1]
  check('installer offers a currency name with the legacy default','name="currency_name"' in installer_page and 'value="Corone"' in installer_page)
@@ -91,7 +91,7 @@ with environment() as env:
   check('source-only upload reports missing vendor without partial installation',status==422 and 'vendor/autoload.php' in body and sql('SHOW TABLES')=='' and not (app/'config/local.php').exists())
  finally:missing.rename(vendor)
 
- check('installer refuses weak password',admin.request('/install/',{**form,'admin_password':'short','admin_password_confirm':'short'})[0]==422)
+ check('installer refuses weak password',admin.request('/install/',{**form,'admin_password':'short','admin_password_confirm':'short'})[0]==422)  # nosec B105 -- test-only placeholder password
  check('installer refuses occupied database',admin.request('/install/',{**form,'db_name':'alphano_busy'})[0]==422 and sql('SELECT id FROM sentinel','alphano_busy')=='17')
  no_redirect=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(admin.jar),NoRedirect())
  try:no_redirect.open(env['base']+'/install/',data=urllib.parse.urlencode(form).encode());posted=False
@@ -151,7 +151,7 @@ with environment() as env:
  status,body,_=admin.request('/api/status.php');check('status API works',status==200);status_data=json.loads(body)
  check('settings in navigation',any(x['url']=='/admin/settings.php' for x in status_data['menu']))
  # Registration works without innate abilities, artwork or a human race row.
- player=Client(env['base']);registration={'_csrf':player.csrf(),'pgName':'DemoPlayer','mail':'player@example.invalid','passwd':'Player_Test_Password_2026','passwdConfirm':'Player_Test_Password_2026','sesso':'Femmina','adult':'1','terms':'1',**{f'allocation[{k}]':3 if i<4 else 2 for i,k in enumerate(['strength','dexterity','constitution','intelligence','wisdom','charisma','perception','willpower'])}}
+ player=Client(env['base']);registration={'_csrf':player.csrf(),'pgName':'DemoPlayer','mail':'player@example.invalid','passwd':'Player_Test_Password_2026','passwdConfirm':'Player_Test_Password_2026','sesso':'Femmina','adult':'1','terms':'1',**{f'allocation[{k}]':3 if i<4 else 2 for i,k in enumerate(['strength','dexterity','constitution','intelligence','wisdom','charisma','perception','willpower'])}}  # nosec B105 -- test-only placeholder password
  status,body,_=player.request('/adduser.php',registration);check('player registration succeeds',status==200 and 'personaggio è pronto' in body)
  check('password stored as modern hash',sql("SELECT password FROM utenti WHERE nome='DemoPlayer'").startswith('$2'))
  files=list((app/'private/mail').glob('*.eml'));check('welcome email is rendered',len(files)==1 and 'Test_Password' not in files[0].read_text())
@@ -203,8 +203,8 @@ with environment() as env:
  check('staff can create manuals without an artwork library',status==200 and sql("SELECT COUNT(*) FROM regole WHERE oggetto='Guida personalizzata'")=='1')
  if (app/'vendor/autoload.php').exists():
   with admin.opener.open(env['base']+'/regole/pdf.php',timeout=30) as response:check('manual PDF export works',response.status==200 and response.read().startswith(b'%PDF-'))
- result=subprocess.run([PHP,'bin/maintenance.php'],cwd=app,text=True,capture_output=True);check('optional email cron works',result.returncode==0)
- result=subprocess.run([PHP,'bin/ai-worker.php'],cwd=app,text=True,capture_output=True);check('disabled AI worker exits without inference',result.returncode==0 and 'disabilitato' in result.stdout)
+ result=subprocess.run([PHP,'bin/maintenance.php'],cwd=app,text=True,capture_output=True);check('optional email cron works',result.returncode==0)  # nosemgrep -- test-only fixed command args, no shell
+ result=subprocess.run([PHP,'bin/ai-worker.php'],cwd=app,text=True,capture_output=True);check('disabled AI worker exits without inference',result.returncode==0 and 'disabilitato' in result.stdout)  # nosemgrep -- test-only fixed command args, no shell
  settings=json.loads((app/'private/settings.json').read_text());settings.update(_csrf=token,ai_url='',ai_model='')
  for palette in ['blue','black','brown','red','purple']:
   for side in ['left','right']:
@@ -246,7 +246,7 @@ with environment() as env:
     self.wfile.flush()
  with socketserver.TCPServer(('127.0.0.1',0),SMTPHandler) as smtp:
   smtp.messages=[];thread=threading.Thread(target=smtp.serve_forever,daemon=True);thread.start()
-  smtp_settings={**settings,'smtp_host':'127.0.0.1','smtp_port':smtp.server_address[1],'smtp_security':'none','smtp_user':'localtest','smtp_pass':'smtp-test-only','mail_transport':'smtp'}
+  smtp_settings={**settings,'smtp_host':'127.0.0.1','smtp_port':smtp.server_address[1],'smtp_security':'none','smtp_user':'localtest','smtp_pass':'smtp-test-only','mail_transport':'smtp'}  # nosec B105 -- test-only placeholder password
   check('SMTP settings save',admin.request('/admin/settings.php',smtp_settings)[0]==200)
   status,body,_=admin.request('/admin/settings.php',dict(_csrf=token,action='test_email'));check('SMTP wire delivery and AUTH LOGIN',status==200 and len(smtp.messages)==1 and b'To: staff@example.invalid' in smtp.messages[0])
   smtp.shutdown();thread.join(timeout=5)

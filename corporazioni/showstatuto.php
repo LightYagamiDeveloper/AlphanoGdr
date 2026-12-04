@@ -31,7 +31,7 @@ function renderStatuto(string $raw): void {
     $clean = html_entity_decode($clean, ENT_QUOTES, 'UTF-8');
     // Se vuoi limitare i tag, usa strip_tags() qui:
     // $clean = strip_tags($clean, '<p><a><strong><em><ul><li><h1><h2><h3><h4>');
-    echo alphanoSanitizeHtml($clean);
+    echo alphanoSanitizeHtml($clean); // nosemgrep -- escaped/sanitized output
 }
 
 // Verifica login

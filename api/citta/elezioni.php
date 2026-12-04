@@ -14,5 +14,5 @@ try{
   elseif($action==='acknowledge'){alphanoElectionsAcknowledge($viewer,$city);$receipt=['message'=>'Invito letto.'];}
   else { throw new DomainException('Azione non riconosciuta.',400); }
  }
- echo json_encode(['state'=>alphanoElectionsState($city,$viewer),'receipt'=>$receipt],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+ echo json_encode(['state'=>alphanoElectionsState($city,$viewer),'receipt'=>$receipt],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
 }catch(Throwable $e){$status=$e instanceof DomainException?(int)$e->getCode():500;if($status<400||$status>599){ $status=500; }http_response_code($status);if($status===500){ error_log('[elezioni] '.$e); }echo json_encode(['error'=>$status===500?'Operazione non riuscita. Riprova.':$e->getMessage()],JSON_UNESCAPED_UNICODE);}

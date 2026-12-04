@@ -22,7 +22,7 @@ try{
     if($method==='GET'){
         $cast=[];foreach($db->query('SELECT id,nome FROM utenti WHERE chat=? AND bloccato=0 ORDER BY nome',[$s['chat']]) as $p){ $cast[]=['kind'=>'pg','id'=>(int)$p['id'],'name'=>$p['nome']]; }
         foreach($db->query('SELECT id,name FROM ai_npcs WHERE chat_key=? AND active=1 ORDER BY name',[$s['chat']]) as $n){ $cast[]=['kind'=>'npc','id'=>(int)$n['id'],'name'=>$n['name']]; }
-        echo json_encode(['session'=>array_intersect_key($s,array_flip(['id','nome','chat','dadi','lock'])),'guidance'=>$g,'cast'=>$cast],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
+        echo json_encode(['session'=>array_intersect_key($s,array_flip(['id','nome','chat','dadi','lock'])),'guidance'=>$g,'cast'=>$cast],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
     }
     if(aiInteger($in,'version',0,PHP_INT_MAX)!==$inputVersion){ throw new DomainException('Regia aggiornata da un altro Master. Ricarica prima di modificare.',409); }
     $action=aiField($in,'action',20,true);

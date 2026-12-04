@@ -44,7 +44,7 @@ switch ($_POST['aztartarcontrol'] ?? '') {
         if (in_array($tabella, $tables, true)) {
             foreach ($db->query("SHOW FIELDS FROM `$tabella`", []) as $f) {
                 $field = $f['Field'];
-                $vals  = $db->query("SELECT DISTINCT `$field` FROM `$tabella`", []);
+                $vals  = $db->query("SELECT DISTINCT `$field` FROM `$tabella`", []); // nosemgrep -- table/field from whitelist/schema
                 $campi[$field] = array_column($vals, $field);
                 foreach ($campi[$field] as $v) {
                     $righe[] = [$field => $v];
@@ -71,7 +71,7 @@ switch ($_POST['aztartarcontrol'] ?? '') {
                 }
             }
             list($idpgs, $idobjs, $idcitys, $idorgs) = smista($righe);
-            $sql = 'SELECT * FROM `' . $tabella . '`'
+            $sql = 'SELECT * FROM `' . $tabella . '`' // nosemgrep -- tabella whitelisted above
                  . (count($conds) ? ' WHERE '. implode(' AND ', $conds) : '');
             $results = $db->query($sql . ' ORDER BY data DESC LIMIT 1000', $params);
         }
@@ -231,7 +231,7 @@ function smista(array $righe): array {
         if (!$ids) { return $map; }
         $ph = implode(',', array_fill(0, count($ids), '?'));
         $rows = $db->query(
-            "SELECT `$field`,`$labelCol` FROM `$table` WHERE `$field` IN ($ph)",
+            "SELECT `$field`,`$labelCol` FROM `$table` WHERE `$field` IN ($ph)", // nosemgrep -- identifiers from trusted schema/code, values parameterized
             $ids
         );
         foreach ($rows as $row) {

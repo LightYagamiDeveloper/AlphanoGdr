@@ -57,7 +57,7 @@ try{
     if(isset($result['inbox'])) {
         $result['inbox']['items']=alphanoTradeNoticeSummaries($result['inbox']['items'],$user);
     }
-    echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+    echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
 }catch(Throwable $error){
     $status=(int)$error->getCode();
     if($status<400||$status>499){error_log('[notifications] '.$error);$status=500;}

@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const opts={method,headers:{'X-CSRF-Token':config.csrfToken}};
     let url='/api/discussioni/index.php';
     if(method==='GET'){url+='?'+new URLSearchParams({...params,tipo});}else {opts.body=new URLSearchParams({...params,tipo});}
-    const res=await fetch(url,opts),data=await res.json();if(!res.ok){throw new Error(data.error||'Richiesta non riuscita');}return data;
+    const res=await fetch(url,opts),data=await res.json();if(!res.ok){throw new Error(data.error||'Richiesta non riuscita');}return data; // nosemgrep -- same-origin relative endpoint
   }
   function controls(item,reply=false){
     const toggleLabel=item.chiusa?'Riapri':'Chiudi',closedValue=item.chiusa?1:0;

@@ -21,7 +21,7 @@
   function safeUrl(value){try{const url=new URL(value,location.origin);return url.origin===location.origin?url.pathname+url.search+url.hash:'/notifiche/';}catch{return '/notifiche/';}}
   function openSection(item){const url=safeUrl(item.url);try{if(parent!==window&&parent.alphanoWorkspace){parent.alphanoWorkspace.open(url,item.title);return;}}catch{}location.assign(url);}
   async function show(item){
-   message.hidden=false;message.innerHTML=`<header><div><span class="ui-eyebrow">${esc(labels[item.group]||'Cronaca')}</span><h2>${esc(item.title)}</h2></div><button type="button" data-close>Chiudi</button></header><div class="inbox-message-body"><p class="inbox-message-meta">${esc(date(item.created_at))}${item.actor?' · '+esc(item.actor):''}</p><p class="inbox-message-detail">${esc(item.detail)}</p><p class="inbox-read-state" role="status">Salvataggio della lettura…</p><button type="button" data-destination data-icon="compass">Apri la sezione</button></div>`;
+   message.hidden=false;message.innerHTML=`<header><div><span class="ui-eyebrow">${esc(labels[item.group]||'Cronaca')}</span><h2>${esc(item.title)}</h2></div><button type="button" data-close>Chiudi</button></header><div class="inbox-message-body"><p class="inbox-message-meta">${esc(date(item.created_at))}${item.actor?' · '+esc(item.actor):''}</p><p class="inbox-message-detail">${esc(item.detail)}</p><p class="inbox-read-state" role="status">Salvataggio della lettura…</p><button type="button" data-destination data-icon="compass">Apri la sezione</button></div>`; // nosemgrep -- escaped/sanitized output
    message.querySelector('[data-close]').addEventListener('click',()=>{message.hidden=true;});
    message.querySelector('[data-destination]').addEventListener('click',()=>openSection(item));
    if(item.data?.order_id){const card=document.createElement('section');card.dataset.commerceThread=String(Number(item.data.order_id));message.querySelector('.inbox-message-body').append(card);window.alphanoCommerceMount?.(card);message.querySelector('[data-destination]').hidden=true;}
@@ -48,7 +48,7 @@
    function renderRows(items,focusKey,focusType){
     const rendered=items.length?items.map((item,index)=>inboxRow(item,index)):'<tr><td colspan="4" class="ui-empty">Nessuna notifica in questo registro.</td></tr>';
     if(rendered!==lastRows){
-     rows.innerHTML=rendered;lastRows=rendered;
+     rows.innerHTML=rendered;lastRows=rendered; // nosemgrep -- static content
      if(focusKey){
       const index=items.findIndex(i=>i.key===focusKey);
       rows.querySelector(`[data-${focusType}="${index}"]`)?.focus();

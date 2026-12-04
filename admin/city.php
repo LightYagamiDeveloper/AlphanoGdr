@@ -425,7 +425,7 @@ $statuto         = $newStatuto !== ''
     <header>Lista Cariche</header>
     <?php foreach ($araldiche as $a): ?>
       <div>
-        <?=processAraldica((int)$a['id'])?>
+        <?=processAraldica((int)$a['id']) ?>
         <?=$a['nome']?>: <?=$a['stipendio']?> <?=alphanoCurrencyHtml()?> (<?=$a['tot']?> pg)
       </div>
     <?php endforeach; ?>

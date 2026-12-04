@@ -7,7 +7,7 @@ try{
  if($_SERVER['REQUEST_METHOD']==='GET'){
   $key=$_GET['chat']??'';if(!is_string($key)){ throw new DomainException('Camera non valida.',400); }
   $r=alphanoRentalInfo($key,$uid);if(!$r){ throw new DomainException('Camera non disponibile.',403); }
-  echo json_encode(['expires_at'=>(int)$r['expires_at'],'server_time'=>time(),'expired'=>(bool)$r['closed_at'],'host_key'=>$r['host_key'],'host_title'=>$r['host_title']],JSON_UNESCAPED_UNICODE);exit;
+  echo json_encode(['expires_at'=>(int)$r['expires_at'],'server_time'=>time(),'expired'=>(bool)$r['closed_at'],'host_key'=>$r['host_key'],'host_title'=>$r['host_title']],JSON_UNESCAPED_UNICODE);exit; // nosemgrep -- escaped/sanitized output
  }
  if($_SERVER['REQUEST_METHOD']!=='POST'){ throw new DomainException('Metodo non consentito.',405); }alphanoRequireCsrf(true);$in=alphanoRequestJson();
  foreach(['host','word','action','request_id'] as $field){ if(isset($in[$field])&&!is_string($in[$field])){ throw new DomainException('Parametri non validi.',400); } }

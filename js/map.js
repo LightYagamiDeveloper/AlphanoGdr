@@ -176,7 +176,13 @@
                     this._end();
                     this.elementFocused = null;
                     if(e.touches?.[0]?.target instanceof HTMLImageElement && e.touches[0].target.attributes[0]){
-                        window.location.href = e.touches[0].target.getAttribute('href');
+                        const href = e.touches[0].target.getAttribute('href') || '';
+                        try {
+                            const url = new URL(href, window.location.origin);
+                            if (url.origin === window.location.origin) {
+                                window.location.assign(url.pathname + url.search + url.hash);
+                            }
+                        } catch (_) { /* ignore invalid/unsafe URL */ }
                     }
                     if (e.preventDefault && e.cancelable) {
                         e.preventDefault();

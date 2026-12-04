@@ -69,7 +69,7 @@
             $partecipanti = [];
             if ($rawIds) {
                 $ph = implode(',', array_fill(0, count($rawIds), '?'));
-                $res = $db->query("SELECT id,nome FROM utenti WHERE id IN ($ph) ORDER BY nome", array_values($rawIds));
+                $res = $db->query("SELECT id,nome FROM utenti WHERE id IN ($ph) ORDER BY nome", array_values($rawIds)); // nosemgrep -- placeholders only, values parameterized
                 foreach ($res as $partRow) {
                     $partecipanti[] = "<A href=\"javascript:openProfileId('" . (int)$partRow['id'] . "')\">" . htmlentities($partRow['nome']) . "</A>";
                 }

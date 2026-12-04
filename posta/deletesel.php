@@ -51,20 +51,20 @@ $placeholders = implode(',', array_fill(0, count($selected), '?'));
 switch ($action) {
     case 'delete0':
         // segna come eliminate dal mittente
-        $sql = "UPDATE mail SET delmitt=1 WHERE id IN ($placeholders) AND idmittente = ?";
+        $sql = "UPDATE mail SET delmitt=1 WHERE id IN ($placeholders) AND idmittente = ?"; // nosemgrep -- placeholders only, values parameterized
         $params = array_merge($selected, [$idpg]);
         break;
 
     case 'delete1':
         // segna come eliminate dal destinatario
-        $sql = "UPDATE mail SET deldest=1 WHERE id IN ($placeholders) AND iddestinatario = ?";
+        $sql = "UPDATE mail SET deldest=1 WHERE id IN ($placeholders) AND iddestinatario = ?"; // nosemgrep -- placeholders only, values parameterized
         $params = array_merge($selected, [$idpg]);
         break;
 
     case 'move':
         // sposta in/out dal baule
         $newBaule = $baule ? 0 : 1;
-        $sql = "UPDATE mail SET baule = ? WHERE id IN ($placeholders) AND iddestinatario = ?";
+        $sql = "UPDATE mail SET baule = ? WHERE id IN ($placeholders) AND iddestinatario = ?"; // nosemgrep -- placeholders only, values parameterized
         // baule va come primo parametro
         $params = array_merge([$newBaule], $selected, [$idpg]);
         break;

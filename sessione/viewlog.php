@@ -71,7 +71,7 @@ switch ($azione) {
         $tmp  = $db->query("SELECT COALESCE(m.title,s.chat) AS chat FROM sessioni s LEFT JOIN mappe m ON m.chat_key=s.chat WHERE s.id=?", [$id]);
         if (is_array($tmp)) { $chat = $tmp[0]['chat'] ?? ''; } elseif ($tmp instanceof PDOStatement) { $chat = (string)$tmp->fetchColumn(); } else { $chat = ''; }
 
-        $replay=alphanoSessionReplay(file_get_contents($file),$session);
+        $replay=alphanoSessionReplay(file_get_contents($file),$session); // nosemgrep -- path resolved by alphanoSessionLogPath
         require_once __DIR__.'/../templates/sessions/log.php';
         exit;
 

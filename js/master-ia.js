@@ -9,7 +9,7 @@
     const options={credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)};
     const params={action,...values};
     if(post) {Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify(params)});}
-    const response=await fetch('/api/ai.php'+(post?'':'?'+new URLSearchParams(params)),options);
+    const response=await fetch('/api/ai.php'+(post?'':'?'+new URLSearchParams(params)),options); // nosemgrep -- same-origin relative endpoint
     const result=await response.json();if(!response.ok){throw new Error(result.error||'Operazione non riuscita.');}return result;
   }
   function feedback(text){$('ai-feedback').textContent=text;}
@@ -76,7 +76,7 @@
     const details=document.createElement('details');details.className='ai-control-group';details.open=groups.size===0;
     const summary=document.createElement('summary');summary.textContent=field.group;
     const grid=document.createElement('div');grid.className='ai-control-grid';
-    details.append(summary,grid);$('ai-controls-fields').append(details);groups.set(field.group,grid);
+    details.append(summary,grid);$('ai-controls-fields').append(details);groups.set(field.group,grid); // nosemgrep -- DOM append, not HTTP header
   }
   function renderControlField(field,loaded,groups){
     controlGroup(field,groups);

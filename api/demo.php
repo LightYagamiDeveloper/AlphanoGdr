@@ -20,6 +20,6 @@ try{
             foreach(array_reverse($rows) as $t){ $out['turns'][]=['id'=>(int)$t['id'],'npc_id'=>(int)$t['npc_id'],'text'=>$t['prompt'],'reply'=>$t['result'],'npc_name'=>$t['name'],'time'=>(int)$t['created_at'],'status'=>$t['status']??'none']; }
         }
     }else{header('Allow: GET, POST');throw new DomainException('Metodo non disponibile.',405);}
-    echo json_encode($out,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+    echo json_encode($out,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
 }catch(DomainException $e){alphanoFail($e->getMessage(),$e->getCode()>=400?$e->getCode():422,true);}
 catch(Throwable $e){error_log('[Demo] '.$e->getMessage());alphanoFail('La demo è temporaneamente occupata. Riprova tra poco.',503,true);}

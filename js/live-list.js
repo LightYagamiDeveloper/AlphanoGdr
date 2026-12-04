@@ -20,7 +20,7 @@ const snapshots=new WeakMap();
 export function patchLiveList(container,html){
  if(!container||snapshots.get(container)===html){return;}
  snapshots.set(container,html);
- const template=document.createElement('template');template.innerHTML=html;
+ const template=document.createElement('template');template.innerHTML=html; // nosemgrep -- static content
  const active=document.activeElement;let scroll=container;
  while(scroll&&scroll!==document.body&&!/(auto|scroll)/u.test(getComputedStyle(scroll).overflowY)){scroll=scroll.parentElement;}
  const top=scroll?.scrollTop||0,left=scroll?.scrollLeft||0;

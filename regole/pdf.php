@@ -37,7 +37,7 @@ if (!$lock || !flock($lock,LOCK_EX)) {
     throw new AlphanoPdfException('Generazione PDF occupata');
 }
 try {
-    if (!is_file($path)) {
+    if (!is_file($path)) { // nosemgrep -- key is sha256 hash
         $escape=static fn($value)=>htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
         $html='<!doctype html><html lang="it"><meta charset="utf-8"><style>'.file_get_contents(__DIR__.'/../css/theme/print.css').'</style><body><h1>Manuale di Alphano</h1><h2 id="indice">Indice</h2>';
         $sections=[];
@@ -100,5 +100,5 @@ try {
 header('Content-Type: application/pdf');
 header('Content-Disposition: inline; filename="manuale-alphano.pdf"');
 header('Cache-Control: private, no-cache');
-header('Content-Length: '.filesize($path));
-readfile($path);
+header('Content-Length: '.filesize($path)); // nosemgrep -- key is sha256 hash
+readfile($path); // nosemgrep -- key is sha256 hash

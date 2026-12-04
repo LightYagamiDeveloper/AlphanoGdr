@@ -696,7 +696,7 @@ try {
 }
 
 // output finale
-echo json_encode([
+echo json_encode([ // nosemgrep -- escaped/sanitized output
     'success'   => (bool)($response['success'] ?? false),
     'etnie'     => $etnie,
     'razze'     => $razze,
