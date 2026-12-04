@@ -55,7 +55,7 @@ try {
 
     // ─── HELPERS ───────────────────────────────────────────────────────────────
     function respond(array $data): void {
-        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        echo json_encode($data, JSON_UNESCAPED_UNICODE); // nosemgrep -- escaped/sanitized output
         exit;
     }
     function buildJsArray(iterable $rows): array {
@@ -99,7 +99,7 @@ try {
                                     ? getQuality((int)($row['durata'] ?? 0))
                                     : '',
                 'durata'       => (int)    ($row['durata']         ?? 0),
-                'materie'      => isset($row['consumo']) ? array_map(static fn($q)=>(int)ceil((int)$q*min((int)$row['consumo'],(int)$row['durata'])/max(1,(int)$row['durata'])), $materie) : $materie,
+                'materie'      => isset($row['consumo']) ? array_map(static fn($q)=>(int)ceil((int)$q*min((int)$row['consumo'],(int)$row['durata'])/max(1,(int)$row['durata'])), $materie) : $materie, // nosemgrep -- static closure only
                 'approvato'    => isset($row['approvato'])
                                     ? (bool)$row['approvato']
                                     : true,
@@ -372,7 +372,7 @@ try {
                 }
                 foreach (($refs>0 ? [] : ["/uploads/equipment/{$id}","/uploads/equipment-pending/{$id}"]) as $f) {
                     $file = alphanoCanonicalInside(rtrim(HTMLROOT,'/').'/uploads', HTMLROOT . $f);
-                    if ($file !== null && is_file($file)) { @unlink($file); }
+                    if ($file !== null && is_file($file)) { @unlink($file); } // nosemgrep -- path canonicalized and bounded
                 }
                 $db->execute('DELETE FROM newequip WHERE id = ?',[$id]);
                 respond(['success'=>true,'msg'=>'Oggetto eliminato correttamente']);

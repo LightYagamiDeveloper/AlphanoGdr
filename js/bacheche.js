@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function api(action,data={},method='GET') {
     const opts={method,headers:{'X-CSRF-Token':config.csrfToken}};let url='/api/bacheche/index.php';
     if(method==='GET'){url+='?'+new URLSearchParams({action,...data});}else {opts.body=new URLSearchParams({action,...data});}
-    const response=await fetch(url,opts),result=await response.json();if(!response.ok||!result.success){throw new Error(result.error||'Richiesta non riuscita');}return result;
+    const response=await fetch(url,opts),result=await response.json();if(!response.ok||!result.success){throw new Error(result.error||'Richiesta non riuscita');}return result; // nosemgrep -- same-origin relative endpoint
   }
   function toast(message,error=false){const el=document.getElementById('toast');el.textContent=message;el.dataset.state=error?'error':'success';el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3500);}
   function headerIndex(){renderHTML(header, '<div><h2>Voci dai territori</h2><p class="forum-summary">Le bacheche generali, poi le comunit├á di ogni citt├á.</p></div><label class="forum-location">Mostra<select id="forum-location"><option value="">Tutti i territori</option>' + (cities.map(city=>'<option value="' + (esc(city.location)) + '"' + (selectedCity===city.location?' selected':'') + '>' + (esc(city.location)) + '</option>').join('')) + '</select></label>');header.querySelector('select').onchange=event=>{selectedCity=event.target.value;void renderIndex();};}

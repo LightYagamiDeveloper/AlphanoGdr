@@ -61,7 +61,7 @@ if (in_array($azione, ['vota','modifyvoto'], true) && !in_array($voto, ['0','1']
     exit('Seleziona un voto positivo o negativo');
 }
 $academyActions=['showvoti','vota','modifyvoto','approva','cancella','approvamodif','cancellamodif','setflagorg'];
-$academyTargets=array_filter(['org'=>(int)$org,'corp'=>(int)$corp,'obj'=>(int)$obj,'giocata'=>(int)$giocata],static fn($target)=>$target>0);
+$academyTargets=array_filter(['org'=>(int)$org,'corp'=>(int)$corp,'obj'=>(int)$obj,'giocata'=>(int)$giocata],static fn($target)=>$target>0); // nosemgrep -- static closure only
 if ($azione!=='' && (!in_array($azione,$academyActions,true) || count($academyTargets)!==1 || ($azione==='setflagorg' && !$org))) {
     http_response_code(400); exit('Seleziona una sola proposta valida');
 }
@@ -70,16 +70,16 @@ $academyTarget=$academyTargets ? (int)reset($academyTargets) : 0;
 $academyTable=['org'=>'organizzazioni','corp'=>'corporazioni','obj'=>'equip','giocata'=>'giocate'][$academyKind] ?? '';
 $academyState=static function() use($academyTable,$academyTarget,$academyKind): array {
     if ($academyTable==='') { return []; }
-    $row=getDB()->query("SELECT * FROM {$academyTable} WHERE id=?",[$academyTarget])[0] ?? null;
+    $row=getDB()->query("SELECT * FROM {$academyTable} WHERE id=?",[$academyTarget])[0] ?? null; // nosemgrep -- table from whitelist map
     $state=['exists'=>$row!==null,'content_hash'=>$row ? hash('sha256',json_encode($row)) : null];
     if ($academyKind==='obj') { $state['draft_exists']=(bool)getDB()->query('SELECT id FROM newequip WHERE id=?',[$academyTarget]); }
-    $votes=getDB()->query("SELECT idpg,voto,motivo FROM accademia WHERE {$academyKind}=? ORDER BY idpg",[$academyTarget]);
+    $votes=getDB()->query("SELECT idpg,voto,motivo FROM accademia WHERE {$academyKind}=? ORDER BY idpg",[$academyTarget]); // nosemgrep -- table/column from whitelist map
     $state['votes_count']=count($votes);
     $state['votes_hash']=hash('sha256',json_encode($votes));
     return $state;
 };
 $academyBefore=$academyState();
-$academyProposal=$academyTable!=='' ? (getDB()->query("SELECT * FROM {$academyTable} WHERE id=?",[$academyTarget])[0] ?? []) : [];
+$academyProposal=$academyTable!=='' ? (getDB()->query("SELECT * FROM {$academyTable} WHERE id=?",[$academyTarget])[0] ?? []) : []; // nosemgrep -- table from whitelist map
 
 // --- caso “showvoti”: esci qui con la tabella dei voti e motivi ---
 if ($azione === 'showvoti') {

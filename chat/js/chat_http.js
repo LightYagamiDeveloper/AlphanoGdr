@@ -247,7 +247,7 @@ const renderHTML=(el,markup)=>{const doc=new DOMParser().parseFromString(String(
       aiTimers.delete(timer);
       if (stopped) {return;}
       try {
-        const response = await fetch('/api/ai.php?action=job&id=' + encodeURIComponent(job.id), {cache:'no-store', signal:AbortSignal.timeout(5000)});
+        const response = await fetch('/api/ai.php?action=job&id=' + encodeURIComponent(job.id), {cache:'no-store', signal:AbortSignal.timeout(5000)}); // nosemgrep -- same-origin relative endpoint
         if (!response.ok) {throw new Error('Stato non disponibile');}
         const data = await response.json();
         if (['queued','running'].includes(data.job.status) && Date.now() - started < 850000) { watchAiJob(job, started); return; }

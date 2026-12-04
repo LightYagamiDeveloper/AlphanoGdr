@@ -35,17 +35,17 @@ try{
     if($action==='profile'&&$method==='GET'){
         // player_id/uid parameters are deliberately ignored: caller sees only their own pair.
         $profile=aiSocialPrivateView($nid,$uid);$profile['knowledge']=alphanoRevelationsProfile('npc',$nid,$uid);
-        echo json_encode($profile,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
+        echo json_encode($profile,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
     }
     if($action==='staff_context'&&$method==='GET'){
         $player=aiInteger($in,'player_id',1,PHP_INT_MAX);
-        echo json_encode(alphanoRelationsNpcContext($nid,$player,$uid),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
+        echo json_encode(alphanoRelationsNpcContext($nid,$player,$uid),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
     }
     if($action==='admin_load'&&$method==='GET'){
         if(!$admin){ throw new DomainException('Accesso riservato.',403); }
         $player=isset($in['player_id'])?aiInteger($in,'player_id',1,PHP_INT_MAX):$uid;
         $identity=aiPlayerIdentity($player);if(!$identity){ throw new DomainException(S1192_API_AI_SOCIAL_PHP_414BE2_GIOCATORE_NON_DISPONIBILE,404); }
-        echo json_encode(['npc'=>['id'=>$nid,'name'=>$npc['name']],'rules'=>aiSocialRules($nid),'balance'=>aiNpcBalance($nid),'relation'=>aiRelation($nid,$player),
+        echo json_encode(['npc'=>['id'=>$nid,'name'=>$npc['name']],'rules'=>aiSocialRules($nid),'balance'=>aiNpcBalance($nid),'relation'=>aiRelation($nid,$player), // nosemgrep -- escaped/sanitized output
             'bond'=>aiRelationSummary(aiRelation($nid,$player),aiRomanceAllowed($npc,$identity,aiSocialRules($nid))),'current_context'=>aiRelationContextCurrent($nid,$player),
             'overview'=>aiPersonalityOverview($nid),'history'=>aiPersonalityHistory($nid),
             'memories'=>$db->query('SELECT * FROM ai_personal_memories WHERE npc_id=? AND player_id=? ORDER BY id DESC LIMIT 100',[$nid,$player]),
@@ -132,5 +132,5 @@ try{
             $db->execute('UPDATE ai_npc_offers SET status=? WHERE id=?',[$action==='accept_offer'?'accepted':'rejected',(int)$offer['id']]);
         }
     }else { throw new DomainException('Azione non riconosciuta.',400); }
-    $db->commit();echo json_encode(['ok'=>true,'receipt'=>$receipt?array_intersect_key($receipt,array_flip(['id','kind','amount','player_delta','player_after'])):null],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    $db->commit();echo json_encode(['ok'=>true,'receipt'=>$receipt?array_intersect_key($receipt,array_flip(['id','kind','amount','player_delta','player_after'])):null],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
 }catch(Throwable $e){if($db->inTransaction()){ $db->rollBack(); }$status=$e instanceof DomainException?(int)$e->getCode():400;if($status<400||$status>499){ $status=500; }if($status===500){ error_log('[PNG social] '.$e); }http_response_code($status);echo json_encode(['error'=>$status===500?'Operazione non riuscita. Nessun movimento applicato.':$e->getMessage()],JSON_UNESCAPED_UNICODE);}

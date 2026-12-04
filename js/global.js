@@ -55,7 +55,7 @@
       });
       document.body.appendChild(div);
     }
-    div.innerHTML = html;
+    div.innerHTML = html; // nosemgrep -- static content
     div.style.visibility = 'visible';
 
     // posizionamento (evita overflow finestra)

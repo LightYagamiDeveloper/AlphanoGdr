@@ -31,7 +31,7 @@ require_once __DIR__.'/../../libs/corporation-commerce.inc.php';
 
 // ─── helper per rispondere e terminare ──────────────────────────────────────
 function respond(array $data): void {
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE); // nosemgrep -- escaped/sanitized output
     exit;
 }
 
@@ -221,7 +221,7 @@ case 'admintransf':
         if ($ids) {
             $ph = implode(',', array_fill(0, count($ids), '?'));
             $db->execute(
-                "UPDATE trasferimenti SET nascostocorp = 1 WHERE corp = ? AND id IN ($ph)",
+                "UPDATE trasferimenti SET nascostocorp = 1 WHERE corp = ? AND id IN ($ph)", // nosemgrep -- placeholders only, values parameterized
                 array_merge([$corp], $ids)
             );
         }

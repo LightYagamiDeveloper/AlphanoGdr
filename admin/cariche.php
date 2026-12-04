@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'branches'=>$db->query('SELECT id,nome,city,livello FROM ramiaraldiche WHERE city=? ORDER BY id',[$activityCity]),
             'player'=>$activityPlayer ? ($db->query('SELECT araldica FROM utenti WHERE id=?',[$activityPlayer])[0] ?? null) : null];
         $badge=rtrim(HTMLROOT,'/').'/uploads/badges/cariche/'.$activitySubject.'.gif';
-        $state['badge_hash']=$activitySubject && is_file($badge) ? hash_file('sha256',$badge) : null;
+        $state['badge_hash']=$activitySubject && is_file($badge) ? hash_file('sha256',$badge) : null; // nosemgrep -- subject is int-cast
         return $state;
     };
     $activityBefore=$activityState();
@@ -146,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg='La carica è ancora assegnata: assegna prima un’altra araldica ai personaggi';
         } elseif ($cid) {
             $db->execute("DELETE FROM araldiche WHERE id=? LIMIT 1", [$cid]);
-            @unlink(rtrim(HTMLROOT, '/') . "/uploads/badges/cariche/{$cid}.gif");
+            @unlink(rtrim(HTMLROOT, '/') . "/uploads/badges/cariche/{$cid}.gif"); // nosemgrep -- subject is int-cast
             $db->execute("UPDATE utenti SET araldica=0 WHERE araldica=?", [$cid]);
             $msg = "Carica cancellata con successo";
         }

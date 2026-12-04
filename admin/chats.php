@@ -113,7 +113,7 @@ switch ($act) {
  case 'save_board_games':
   require_once __DIR__.'/../libs/board-games.inc.php';
   if(!$IS_ADMIN){ alphanoFail('Riservato alla gestione.',403); }
-  bgSaveRoom($idpg,$st,array_map(static fn($key)=>isset($_POST[$key]),array_combine(['scacchi','dama','coins','items','materials'],['scacchi','dama','coins','items','materials'])));
+  bgSaveRoom($idpg,$st,array_map(static fn($key)=>isset($_POST[$key]),array_combine(['scacchi','dama','coins','items','materials'],['scacchi','dama','coins','items','materials']))); // nosemgrep -- static closure only
   $msg='Giochi e poste del luogo aggiornati.';break;
 
 

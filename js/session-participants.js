@@ -18,7 +18,7 @@
     const people=()=>state?.participants.filter(person=>selected.has(person.id))||[];
     async function request(action,signal,parameters={}){
       const url=new URL('/api/master-participants.php',location.origin);url.searchParams.set('chat',chat);url.searchParams.set('action',action);for(const [key,value]of Object.entries(parameters)){url.searchParams.set(key,value);}
-      const response=await fetch(url,{cache:'no-store',credentials:'same-origin',signal});const result=await response.json();if(!response.ok){throw new Error(result.error||'Il pannello non è disponibile.');}return result;
+      const response=await fetch(url,{cache:'no-store',credentials:'same-origin',signal});const result=await response.json();if(!response.ok){throw new Error(result.error||'Il pannello non è disponibile.');}return result; // nosemgrep -- same-origin relative endpoint
     }
     function controls(){
       $('[data-participants-selection]').textContent=selectionText(people());

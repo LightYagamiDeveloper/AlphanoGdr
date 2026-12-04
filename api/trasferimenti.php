@@ -39,7 +39,7 @@ function getUserName(int $uid): string {
 
 /** risposta JSON + exit */
 function respond(array $data): void {
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE); // nosemgrep -- escaped/sanitized output
     exit;
 }
 

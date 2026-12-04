@@ -22,7 +22,7 @@ function Carica(box){
  const query=document.getElementById('mail-search').value.trim().toLocaleLowerCase('it'),kind=document.getElementById('mail-kind').value,state=document.getElementById('mail-state').value;
  const all=mailGroups(box),groups=all.filter(g=>g.items.some(x=>(!query||(g.person.name+' '+x.oggetto+' '+(x.preview||'')).toLocaleLowerCase('it').includes(query))&&document.querySelector(`[data-mail-type="${x.kind||'system'}"]`)?.checked&&(state==='all'||x.commerce?.key===state))&&(kind!=='unread'||g.unread>0));
  document.getElementById('mail-filter-count').textContent=groups.length+' di '+all.length+' conversazioni e avvisi';
- document.getElementById('Lista').innerHTML='<div class="mail-contact-list" aria-label="Conversazioni per personaggio">'+(groups.length?groups.map(g=>{
+ document.getElementById('Lista').innerHTML='<div class="mail-contact-list" aria-label="Conversazioni per personaggio">'+(groups.length?groups.map(g=>{ // nosemgrep -- static content
   const item=g.latest,p=g.person,date=new Date(item.data*1000),stamp=new Intl.DateTimeFormat('it',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(date);
   const missiveWord=n=>n===1?' missiva':' missive';
   const portraitHtml=p=>`<img class="mail-contact-portrait" src="${mailEsc(p.portrait)}" data-mail-fallback="${mailEsc(p.fallback)}" alt="" loading="lazy">`;

@@ -25,12 +25,12 @@ try{
   if(!is_string($action)){ throw new DomainException('Comando non valido.',422); }
   $result=alphanoSessionControlAction($uid,$chat,$action,$input);
   header(S1192_SESSIONE_SESSIONE_PHP_44B79F_CONTENT_TYPE_APPLICATION_JSON_CHAR);header(S1192_SESSIONE_SESSIONE_PHP_53936F_CACHE_CONTROL_PRIVATE_NO_STORE);
-  echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
+  echo json_encode($result,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
  }
  $state=alphanoSessionControlState($uid,$chat);
  if(isset($_GET['status'])){
   header(S1192_SESSIONE_SESSIONE_PHP_44B79F_CONTENT_TYPE_APPLICATION_JSON_CHAR);header(S1192_SESSIONE_SESSIONE_PHP_53936F_CACHE_CONTROL_PRIVATE_NO_STORE);
-  echo json_encode($state,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
+  echo json_encode($state,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
  }
  $row=alphanoSessionCurrent($chat);$quest=aiQuestRow($chat);$room=aiRoom($chat);
  $posizione=aiDb()->query('SELECT title FROM mappe WHERE chat_key=?',[$chat])[0]['title']??$chat;

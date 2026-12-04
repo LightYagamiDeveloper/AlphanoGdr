@@ -65,7 +65,7 @@
  window.alphanoBoardNotices={show,options,async fromNotice(n,viewer){
   let p=n.data?.presentation||{};
   if(p.status==='pending'){
-   try{const r=await fetch('/api/board-games.php?'+new URLSearchParams({action:'view',id:n.data?.game_id||p.id}),{cache:'no-store'});if(!r.ok){return 'dismiss';}const live=await r.json();if(live.status!=='pending'){return 'dismiss';}p=live;}catch{return 'dismiss';}
+   try{const r=await fetch('/api/board-games.php?'+new URLSearchParams({action:'view',id:n.data?.game_id||p.id}),{cache:'no-store'});if(!r.ok){return 'dismiss';}const live=await r.json();if(live.status!=='pending'){return 'dismiss';}p=live;}catch{return 'dismiss';} // nosemgrep -- same-origin relative endpoint
   }
   return show({...p,id:Number(n.data?.game_id||p.id||0),status:p.status||'update',game:p.game||(n.title?.includes('Dama')?'dama':'scacchi'),url:n.url,detail:n.detail,viewer});
  }};

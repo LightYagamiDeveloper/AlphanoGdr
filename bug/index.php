@@ -94,8 +94,13 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 $msg="Segnalazione inviata. Grazie!";
             } else {
                 $h    = hash('sha256',$desc);
-                $link = (isset($_SERVER['HTTPS'])?'https':'http')
-                      ."://{$_SERVER['HTTP_HOST']}/bug/index.php?id={$newId}@{$h}";
+                $base = rtrim((string)(alphanoConfig('base_url') ?? ''), '/');
+                if ($base === '') {
+                    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                    $host = preg_replace('/[^a-z0-9.:-]/i', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+                    $base = $scheme.'://'.$host;
+                }
+                $link = $base."/bug/index.php?id={$newId}@{$h}";
                 SendBugActivation($email,$link);
                 $msg="Controlla la tua email per attivare la segnalazione.";
             }

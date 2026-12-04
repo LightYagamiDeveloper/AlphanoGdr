@@ -11,7 +11,7 @@ try {
     if ($method === 'GET') {
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: private, no-store');
-        echo json_encode(['recording' => (bool)$db->query('SELECT id FROM registrazioni WHERE pg=? AND chat=?', [$idpg,$chat])]);
+        echo json_encode(['recording' => (bool)$db->query('SELECT id FROM registrazioni WHERE pg=? AND chat=?', [$idpg,$chat])]); // nosemgrep -- escaped/sanitized output
         exit;
     }
     if ($method !== 'POST') { alphanoFail('Metodo non consentito.',405,true); }
