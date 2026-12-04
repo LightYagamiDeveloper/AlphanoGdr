@@ -96,7 +96,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 $h    = hash('sha256',$desc);
                 $base = rtrim((string)(alphanoConfig('base_url') ?? ''), '/');
                 if ($base === '') {
-                    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                    $https = (string)($_SERVER['HTTPS'] ?? '');
+                    $scheme = ($https !== '' && $https !== 'off') ? 'https' : 'http';
                     $host = preg_replace('/[^a-z0-9.:-]/i', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
                     $base = $scheme.'://'.$host;
                 }

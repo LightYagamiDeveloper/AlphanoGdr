@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 5) Situazione Attuale
   function renderSituazione() {
     const { cityName, organization, inhabitants, electionsEnabled, monthsToNextElection } = dataObj;
-    document.getElementById('panel-situazione').innerHTML = ` // nosemgrep -- static content
+    document.getElementById('panel-situazione').innerHTML = `
       <h3>🏙️ ${escapeHtml(cityName)}</h3>
       <p><strong>🏢 Organizzazione:</strong> ${escapeHtml(organization)}</p>
       <p><strong>👥 Abitanti:</strong> ${inhabitants}</p>
@@ -103,14 +103,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderAssemblea() {
     const { current, proposed, votes, userCanVote } = dataObj.statute;
     const container = document.getElementById('panel-assemblea');
-    let html = `<h3>📜 Statuto corrente</h3><p>${current}</p>`;
+    let html = `<h3>📜 Statuto corrente</h3><p>${escapeHtml(current ?? '')}</p>`;
 
     if (proposed) {
       html += `
         <div class="api-output">
           <h4>🆕 Statuto proposto</h4>
-          <p>${proposed}</p>
-          <p>👍 ${votes.yes} 👎 ${votes.no}</p>
+          <p>${escapeHtml(proposed)}</p>
+          <p>👍 ${Number(votes.yes)} 👎 ${Number(votes.no)}</p>
           ${userCanVote
             ? `<form id="form-vota-statuto">
                  <label><input type="radio" name="statuto" value="1" checked> Favorevole</label>
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
       html += `<p>Non ci sono modifiche proposte.</p>`;
     }
 
-    container.innerHTML = html; // nosemgrep -- static content
+    container.innerHTML = html;
     const form = container.querySelector('#form-vota-statuto');
     if (form) form.addEventListener('submit', onSubmitStatuto);
   }
@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ——— se esiste il vincitore, mostro solo lui + grafico dei risultati ———
     if (winner) {
       // 1) banner vincitore
-      container.innerHTML = ` // nosemgrep -- static content
+      container.innerHTML = `
         <div class="api-output success">
           ✅ <strong>Elezioni completate</strong><br>
           Il vincitore è <strong>${escapeHtml(winner.name)}</strong>.
@@ -242,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
     list.forEach(cand => {
       const li = document.createElement('li');
       li.className = 'api-output';
-      li.innerHTML = ` // nosemgrep -- static content
+      li.innerHTML = `
         <strong>👤 ${escapeHtml(cand.name)}</strong><br>
         <p><em>${escapeHtml(cand.program || '— nessun programma —').replaceAll('\n','<br>')}</em></p>
         <p><strong>Voti:</strong> ${cand.votes}</p>

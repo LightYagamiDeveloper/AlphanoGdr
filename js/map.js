@@ -180,7 +180,7 @@
                         try {
                             const url = new URL(href, window.location.origin);
                             if (url.origin === window.location.origin) {
-                                window.location.href = url.href;
+                                window.location.assign(url.pathname + url.search + url.hash);
                             }
                         } catch (_) { /* ignore invalid/unsafe URL */ }
                     }
