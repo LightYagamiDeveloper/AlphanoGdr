@@ -1,5 +1,5 @@
 # AlphanoGdr V1.0
-![CI](https://github.com/LightYagamiDeveloper/AlphanoGdr/actions/workflows/verify.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagamiDeveloper/AlphanoGdr) ![Stars](https://img.shields.io/github/stars/LightYagamiDeveloper/AlphanoGdr) ![Versione](https://img.shields.io/badge/versione-V1.0-blue)
+![Linguaggio](https://img.shields.io/badge/Linguaggio-PHP-777BB4?logo=php&logoColor=white) ![CI](https://img.shields.io/github/actions/workflow/status/LightYagamiDeveloper/AlphanoGdr/verify.yml?branch=main&label=CI) ![License](https://img.shields.io/github/license/LightYagamiDeveloper/AlphanoGdr) ![Stars](https://img.shields.io/github/stars/LightYagamiDeveloper/AlphanoGdr) ![Versione](https://img.shields.io/badge/versione-V1.0-blue)
 
 **Versione corrente: V1.0** · [Licenza GNU AGPL-3.0](LICENSE) · [Registro delle modifiche](CHANGELOG.md)
 
