@@ -20,5 +20,9 @@
     <include>
       <directory suffix=".inc.php">libs</directory>
     </include>
+    <!-- Il report di copertura di questo file non e risolvibile da Sonar. -->
+    <exclude>
+      <file>libs/rpg.inc.php</file>
+    </exclude>
   </source>
 </phpunit>
