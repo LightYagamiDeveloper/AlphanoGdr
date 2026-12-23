@@ -1,0 +1,56 @@
+name: Segnalazione di un problema
+description: Qualcosa non funziona come dovrebbe
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per la segnalazione. Prima di aprire, cerca tra le issue esistenti
+        se il problema è già noto.
+
+        Non incollare credenziali, dump del database, dati dei giocatori o
+        dettagli che permettano di attaccare un sito attivo. Per le
+        vulnerabilità usa il canale riservato descritto in SECURITY.md.
+  - type: textarea
+    id: cosa-succede
+    attributes:
+      label: Cosa succede
+      description: Comportamento atteso e comportamento osservato.
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: Passi per riprodurlo
+      placeholder: |
+        1. Apri ...
+        2. Vai in ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Messaggi di errore o screenshot
+      description: Output rilevante, senza dati sensibili.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: versione
+    attributes:
+      label: Versione o commit
+      description: La versione di AlphanoGdr e, se utile, PHP, MySQL e browser.
+    validations:
+      required: true
+  - type: dropdown
+    id: ambiente
+    attributes:
+      label: Dove lo hai visto
+      options:
+        - Demo pubblica
+        - Installazione propria (hosting condiviso)
+        - Installazione propria (server/VPS)
+        - Ambiente di sviluppo locale
+    validations:
+      required: true

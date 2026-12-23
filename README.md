@@ -1,5 +1,5 @@
 # AlphanoGdr V1.0
-![CI](https://github.com/LightYagamiDeveloper/AlphanoGdr/actions/workflows/verify.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagamiDeveloper/AlphanoGdr) ![Stars](https://img.shields.io/github/stars/LightYagamiDeveloper/AlphanoGdr)
+![CI](https://github.com/LightYagamiDeveloper/AlphanoGdr/actions/workflows/verify.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagamiDeveloper/AlphanoGdr) ![Stars](https://img.shields.io/github/stars/LightYagamiDeveloper/AlphanoGdr) ![Versione](https://img.shields.io/badge/versione-V1.0-blue)
 
 **Versione corrente: V1.0** · [Licenza GNU AGPL-3.0](LICENSE) · [Registro delle modifiche](CHANGELOG.md)
 
@@ -12,6 +12,27 @@ Motore open source per giochi di ruolo testuali via browser, scritto in PHP e My
 Sul server non servono Composer, SSH, terminale, Node.js, Python, Docker o modelli di intelligenza artificiale. Occorrono uno spazio PHP compatibile e un database MySQL vuoto, già disponibili presso il provider. La configurazione del database e dell’amministratore si inserisce dal browser; non è richiesta una chiave di installazione.
 
 [Pacchetti pronti in GitHub Actions](https://github.com/LightYagamiDeveloper/AlphanoGdr/actions/workflows/verify.yml) · [Installazione dettagliata e AlterVista](docs/HOSTING.md) · [Personalizzazione grafica](docs/TEMPLATE.md) · [Immagini incluse](docs/DEFAULT-ART.md)
+
+<details>
+<summary><b>Indice</b></summary>
+
+- [Origini e autori](#origini-e-autori)
+- [Community ufficiale](#community-ufficiale)
+- [Anteprima e demo](#anteprima-e-demo)
+- [Quale archivio scaricare](#quale-archivio-scaricare)
+- [Installazione: FTP e browser](#installazione-ftp-e-browser)
+- [AlterVista: procedura senza terminale](#altervista-procedura-senza-terminale)
+- [Riepilogo dei sistemi di gioco](#riepilogo-dei-sistemi-di-gioco)
+- [Template, homepage e immagini](#template-homepage-e-immagini)
+- [Email, notifiche e IA](#email-notifiche-e-ia)
+- [Problemi comuni al primo caricamento](#problemi-comuni-al-primo-caricamento)
+- [Aggiornare una copia esistente](#aggiornare-una-copia-esistente)
+- [Sviluppo, verifiche e licenze](#sviluppo-verifiche-e-licenze)
+- [Un esempio di gioco personalizzato](#un-esempio-di-gioco-personalizzato)
+- [Crediti dell'autore](#crediti-dellautore)
+- [Demo pubblica e presentazione](#demo-pubblica-e-presentazione)
+
+</details>
 
 ## Origini e autori
 
@@ -242,6 +263,8 @@ Con le dipendenze di sviluppo installate (`composer install`), la workflow Sonar
 [Test isolati e pacchetti](docs/TESTING.md) · [Architettura ed estensioni](docs/ARCHITECTURE.md) · [Limiti e compatibilità](docs/LIMITATIONS.md).
 
 La suite verifica installazione da zero, accessi, chat, forum, email di prova, registrazioni, template e moduli principali; la CI controlla PHP 8.4, PHP 8.5 e lo schema MySQL 8. Questo non equivale a un audit completo di ogni funzione o a una garanzia su ogni provider. I cataloghi avanzati richiedono contenuti e collaudi del gestore.
+
+Per contribuire leggi [CONTRIBUTING.md](CONTRIBUTING.md); per segnalare una vulnerabilità segui la procedura privata descritta in [SECURITY.md](SECURITY.md).
 
 Codice del progetto **AlphanoGdr V1.0**: [GNU AGPL-3.0-only](LICENSE), Copyright © 2026 Alfano Gaetano. Il pacchetto mantiene crediti e controllo locale con blocco e ripristino, ma puoi modificarli o rimuoverli secondo l'AGPL: non viene imposto alcun backlink promozionale aggiuntivo. Chi offre online una versione modificata deve offrire agli utenti il relativo Sorgente Corrispondente (sezione 13). [Dettagli, limiti e ripristino](ATTRIBUTION.md). Dipendenze e risorse: [THIRD_PARTY.md](THIRD_PARTY.md). Requisiti PHP: [HOSTING.md](docs/HOSTING.md).
 

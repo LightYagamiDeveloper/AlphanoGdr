@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicurezza
+    url: https://github.com/LightYagamiDeveloper/AlphanoGdr/blob/main/SECURITY.md
+    about: Per le vulnerabilità usa il canale riservato, non una issue pubblica.
+  - name: Documentazione
+    url: https://github.com/LightYagamiDeveloper/AlphanoGdr#readme
+    about: Installazione, hosting e personalizzazione sono nel README e in docs/.
