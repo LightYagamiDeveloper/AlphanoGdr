@@ -93,9 +93,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('panel-situazione').innerHTML = `
       <h3>🏙️ ${escapeHtml(cityName)}</h3>
       <p><strong>🏢 Organizzazione:</strong> ${escapeHtml(organization)}</p>
-      <p><strong>👥 Abitanti:</strong> ${inhabitants}</p>
+      <p><strong>👥 Abitanti:</strong> ${escapeHtml(inhabitants)}</p>
       <p><strong>✅ Elezioni abilitate:</strong> ${electionsEnabled ? 'Sì' : 'No'}</p>
-      <p><strong>⏳ Mesi a prossime ordinarie:</strong> ${monthsToNextElection ?? '–'}</p>
+      <p><strong>⏳ Mesi a prossime ordinarie:</strong> ${escapeHtml(monthsToNextElection ?? '–')}</p>
     `;
   }
 

@@ -359,7 +359,7 @@ $araldiche = $db->query(
                   <select aria-label="Città" name="city">
                     <option value="">–</option>
                     <?php foreach($listacity as $cid=>$cn): ?>
-                      <option value="<?=$cid?>" <?=$cid==$m['city']?'selected':''?>><?=htmlspecialchars($cn,ENT_QUOTES)?></option>
+                      <option value="<?=$cid?>" <?=(int)$cid===(int)$m['city']?'selected':''?>><?=htmlspecialchars($cn,ENT_QUOTES)?></option>
                     <?php endforeach; ?>
                   </select>
                 <?php else: ?>
@@ -375,7 +375,7 @@ $araldiche = $db->query(
                   <?php foreach($rami as $city=>$group): ?>
                     <optgroup label="<?=htmlspecialchars($listacity[$city]??'',ENT_QUOTES)?>">
                       <?php foreach($group as $rid=>$rinfo): ?>
-                      <option value="<?=$rid?>" <?=$rid==$m['ramo']?'selected':''?>>
+                      <option value="<?=$rid?>" <?=(int)$rid===(int)$m['ramo']?'selected':''?>>
                         <?=htmlspecialchars($rinfo['nome'],ENT_QUOTES)?>
                       </option>
                       <?php endforeach; ?>
@@ -430,7 +430,7 @@ $araldiche = $db->query(
                   <select aria-label="Città del ramo" name="cityramo" required>
                     <option value="">–</option>
                     <?php foreach($listacity as $cid=>$cn): ?>
-                      <option value="<?=$cid?>" <?=$cid==$r['city']?'selected':''?>><?=htmlspecialchars($cn,ENT_QUOTES)?></option>
+                      <option value="<?=$cid?>" <?=(int)$cid===(int)$r['city']?'selected':''?>><?=htmlspecialchars($cn,ENT_QUOTES)?></option>
                     <?php endforeach; ?>
                   </select>
                 <?php else: ?>

@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         <select name="sezione">
           <option value="">Tutte</option>
           <?php foreach($sezioni as $k=>$v): ?>
-            <option value="<?=$k?>"<?= (($_POST['sezione']??'')==$k?' selected':'')?>><?=$v?></option>
+            <option value="<?=$k?>"<?= ((string)($_POST['sezione']??'')===(string)$k?' selected':'')?>><?=$v?></option>
           <?php endforeach; ?>
         </select>
       </label>

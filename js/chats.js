@@ -1,8 +1,8 @@
-var righe = new Array();
+var righe = [];
 var locations = new Object();
-var araldiche = new Array();
+var araldiche = [];
 var oldtree = "chat";
-var umori = new Array();
+var umori = [];
 umori[0] = new Object();
 umori[0]["id"] = 0;
 umori[0]["nome"] = "";

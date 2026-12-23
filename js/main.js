@@ -142,7 +142,7 @@ function UpdateMTop(data){
   if(imgCielo){ imgCielo.src=weatherIcons.cielo?.src||'/assets/weather-cloud.svg'; imgCielo.title=weatherIcons.cielo?.description||descrCielo; }
   if(imgTempo){ imgTempo.src=weatherIcons.tempo?.src||'/assets/weather-cloud.svg'; imgTempo.title=weatherIcons.tempo?.description||descrTempo; }
   if(imgVento){ imgVento.src=weatherIcons.vento?.src||'/assets/weather-cloud.svg'; imgVento.title=weatherIcons.vento?.description||descrVento; }
-  document.getElementById('temperatura').innerHTML=`${temperatura}&deg;C`;
+  document.getElementById('temperatura').textContent = temperatura + '\u00b0C';
 
   // luna + modal
   const [imgLuna]=document.getElementsByName('luna');

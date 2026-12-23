@@ -60,7 +60,7 @@ try {
     $isAdminCorp   = !empty($user['admin']) || (bool)$user['admincorporazione'];
 
     // ─── leggi azione ────────────────────────────────────────────────────────
-    $azione = (string)($_REQUEST['azione'] ?? 'list');
+    $azione = (string)($_POST['azione'] ?? $_GET['azione'] ?? 'list');
     if ($azione!=='list' && ($_SERVER['REQUEST_METHOD'] ?? 'GET')!=='POST') {
         http_response_code(405); header('Allow: GET, POST'); respond(['success'=>false,'error'=>true,'message'=>'Usare POST per modificare dati']);
     }

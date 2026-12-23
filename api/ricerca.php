@@ -50,12 +50,17 @@ function apiSearchSupport($db,array $rows):array {
   if ($r['caricacorporazione'])   { $corpIDs[$r['caricacorporazione']]   = true; }
   $araldIDs[$r['araldica']] = true;
  }
- $org=$corp=$arald=[];
- foreach([['caricheorganizzazioni',$orgIDs,&$org],['carichecorporazioni',$corpIDs,&$corp],['araldiche',$araldIDs,&$arald]] as [$table,$ids,&$target]){
-  if(!$ids){ continue; }
-  $in=implode(',',array_fill(0,count($ids),'?'));
-  foreach($db->query("SELECT id,nome,descrizione FROM $table WHERE id IN ($in)",array_keys($ids)) as $t){ $target[$t['id']]=$t; }
+ $lookups=[['caricheorganizzazioni',$orgIDs],['carichecorporazioni',$corpIDs],['araldiche',$araldIDs]];
+ $maps=[];
+ foreach($lookups as [$table,$ids]){
+  $found=[];
+  if($ids){
+   $in=implode(',',array_fill(0,count($ids),'?'));
+   foreach($db->query("SELECT id,nome,descrizione FROM $table WHERE id IN ($in)",array_keys($ids)) as $t){ $found[$t['id']]=$t; }
+  }
+  $maps[]=$found;
  }
+ [$org,$corp,$arald]=$maps;
  return [$org,$corp,$arald];
 }
 function apiSearchItem(array $d,array $mapRaz,array $mapEtn,array $org,array $corp,array $arald):array {

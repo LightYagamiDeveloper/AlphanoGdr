@@ -24,7 +24,7 @@ import {presentWelcome} from './welcome-message.js?v=20261026';
   }
 // js/app.js — SPA light con grouping dinamico, panning immagini oversize,
 // aggiorna solo header tabs senza ricaricare la mappa e usa iframe per la mappa
-/* global fetch, document, window */
+/* global document, window */
 
 document.addEventListener('DOMContentLoaded', () => {
   const mobileViewport=window.matchMedia('(max-width:900px), (max-width:1100px) and (max-height:500px)');

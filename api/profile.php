@@ -38,7 +38,7 @@ playerApi(function (): array {
 // id del chiamante
 $visitorId = alphanoRequireLogin(true);
 // se nella query string (o POST) è passato uid, lo uso, altrimenti visitor
-$uidParam = $_REQUEST['uid'] ?? null;
+$uidParam = $_POST['uid'] ?? $_GET['uid'] ?? null;
 $profileId = $uidParam !== null ? (int)$uidParam : $visitorId;
 
 $db        = connectDB();

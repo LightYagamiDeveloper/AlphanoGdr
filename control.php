@@ -189,7 +189,7 @@ $sorgecala = licanTime()
           tmp.push("/equip/equip.php?pgid=<?= $pgid ?>,GEquip,750,700,Equipaggiamento");
 
           /* --- trasferimenti (no fantasmi/zombie) ------------------------*/
-          <?php if ($user['razza'] != 7 && $user['razza'] != 8): ?>
+          <?php if ((int)$user['razza'] !== 7 && (int)$user['razza'] !== 8): ?>
             tmp.push("/trasferimenti/,GTrans,600,350,Trasferimenti");
           <?php endif; ?>
 
