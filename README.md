@@ -235,7 +235,9 @@ python3 tests/release_audit.py
 python3 bin/package.py --include-vendor
 ```
 
-Il risultato è `dist/AlphanoGdr-hosting.zip`, con le dipendenze incluse e senza configurazioni private, upload, dump o cronologia Git. La procedura stampa l’impronta SHA-256.
+Il risultato è `dist/AlphanoGdr-hosting.zip`, con le dipendenze incluse e senza configurazioni private, upload, dump o cronologia Git. La procedura stampa l'impronta SHA-256.
+
+Con le dipendenze di sviluppo installate (`composer install`), la workflow SonarCloud esegue i test unitari PHP con `vendor/bin/phpunit` (copertura inclusa) e quelli JavaScript con `node --test tests/js-behavior.test.cjs`.
 
 [Test isolati e pacchetti](docs/TESTING.md) · [Architettura ed estensioni](docs/ARCHITECTURE.md) · [Limiti e compatibilità](docs/LIMITATIONS.md).
 
