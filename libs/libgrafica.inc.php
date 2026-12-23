@@ -58,16 +58,12 @@ function resizeImage(string $srcPath, int $newWidth, string $destPath): bool
     }
 
     if (!imagecopyresampled($thumb, $srcImg, 0, 0, 0, 0, $tW, $tH, $width, $height)) {
-        imagedestroy($srcImg);
-        imagedestroy($thumb);
         throw new \AlphanoStorageException("Errore resample: $srcPath");
     }
-    imagedestroy($srcImg);
 
-    alphanoEnsureImageDir($destPath, $thumb);
+    alphanoEnsureImageDir($destPath);
 
     $ok = writeImage($type, $thumb, $destPath);
-    imagedestroy($thumb);
 
     if (!$ok) {
         throw new \AlphanoStorageException("writeImage fallito: $destPath");
@@ -76,12 +72,11 @@ function resizeImage(string $srcPath, int $newWidth, string $destPath): bool
     return true;
 }
 
-/** Ensure the destination directory exists, releasing a GD resource on failure. */
-function alphanoEnsureImageDir(string $destPath, ?\GdImage $thumb = null): void
+/** Ensure the destination directory exists. */
+function alphanoEnsureImageDir(string $destPath): void
 {
     $dir = dirname($destPath);
     if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-        if ($thumb !== null) { imagedestroy($thumb); }
         throw new \AlphanoStorageException("Impossibile creare dir: $dir");
     }
 }

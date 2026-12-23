@@ -211,7 +211,7 @@ function aiRuntime(string $path, ?array $body=null): array {
     $curl=curl_init($base.$path);
     curl_setopt_array($curl,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT_MS=>min(2000,$timeoutMs),CURLOPT_TIMEOUT_MS=>$timeoutMs,CURLOPT_HTTPHEADER=>['Content-Type: application/json','Authorization: Bearer '.alphanoConfig('ai_api_key')],CURLOPT_PROXY=>'',CURLOPT_FOLLOWLOCATION=>false]);
     if ($body!==null) { curl_setopt_array($curl,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($body,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]); }
-    $raw=curl_exec($curl);$code=curl_getinfo($curl,CURLINFO_HTTP_CODE);curl_close($curl);
+    $raw=curl_exec($curl);$code=curl_getinfo($curl,CURLINFO_HTTP_CODE);
     if ($raw===false || $code!==200) { throw new AiEngineRuntimeException('Il motore locale non risponde.'); }
     return json_decode($raw,true,64,JSON_THROW_ON_ERROR);
 }

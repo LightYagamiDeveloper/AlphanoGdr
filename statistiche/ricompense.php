@@ -28,7 +28,7 @@
 
     $query="SELECT sessioni.id,sessioni.nome,logs_adminpg.obj,logs_adminpg.azione,logs_adminpg.qta,logs_adminpg.esecutore AS master,master.nome AS nomemaster,destinatario.nome AS nomedestinatario,destinatario.id AS destinatario FROM `logs_adminpg`,sessioni,utenti AS destinatario,utenti AS master WHERE logs_adminpg.azione LIKE 'ricompensa%' AND destinatario.id=logs_adminpg.destinatario AND master.id=logs_adminpg.esecutore AND logs_adminpg.chat=sessioni.chat AND $condition";
     $res=$db->query($query, $params);
-    $sessioni=array();
+    $sessioni=[];
     while($dati=legacyFetchRow($res)) {
         $sessioni[$dati["id"]]["nome"]=$dati["nome"];
         $sessioni[$dati["id"]]["master"][$dati["master"]]["nome"]=$dati["nomemaster"];

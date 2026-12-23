@@ -59,12 +59,12 @@ function aiUploadPortrait(array $file): string {
     if (!$image) { throw new DomainException('Immagine non valida.',422); }
     $ratio=min(1,800/max($info[0],$info[1]));$width=max(1,(int)($info[0]*$ratio));$height=max(1,(int)($info[1]*$ratio));
     $clean=imagecreatetruecolor($width,$height);imagealphablending($clean,false);imagesavealpha($clean,true);
-    imagecopyresampled($clean,$image,0,0,0,0,$width,$height,$info[0],$info[1]);imagedestroy($image);
+    imagecopyresampled($clean,$image,0,0,0,0,$width,$height,$info[0],$info[1]);
     $dir=aiPortraitDirectory();
     if (!is_dir($dir) && !mkdir($dir,0700,true) && !is_dir($dir)) { throw new AiQuestRuntimeException('Cartella dei ritratti non disponibile.'); }
     $name=bin2hex(random_bytes(16)).'.png';
-    try { if (!imagepng($clean,$dir.'/'.$name)) { throw new AiQuestRuntimeException('Salvataggio del ritratto non riuscito.'); }chmod($dir.'/'.$name,0600); }
-    finally { imagedestroy($clean); }
+    if (!imagepng($clean,$dir.'/'.$name)) { throw new AiQuestRuntimeException('Salvataggio del ritratto non riuscito.'); }
+    chmod($dir.'/'.$name,0600);
     return '/api/ai.php?action=portrait&file='.$name;
 }
 

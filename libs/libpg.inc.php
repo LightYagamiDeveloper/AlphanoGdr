@@ -1383,7 +1383,6 @@ function alphanoSaveBadge(array $file, string $relative): bool
             $resource = imagecreatefromstring(file_get_contents($file['tmp_name']));
             if ($resource) {
                 $result = imagegif($resource, $path);
-                imagedestroy($resource);
             } else {
                 $result = false;
             }

@@ -300,12 +300,11 @@ function delPosta(
 
     // costruisci WHERE dinamico
     $conds = [];
-    switch ($invio) {
-        case 'ric':
-        case 'dest':  $conds[] = "iddestinatario = $id"; break;
-        case 'both':  $conds[] = "(iddestinatario = $id OR idmittente = $id)"; break;
-        default:      $conds[] = "idmittente = $id"; break;
-    }
+    $conds[] = match ($invio) {
+        'ric', 'dest' => "iddestinatario = $id",
+        'both' => "(iddestinatario = $id OR idmittente = $id)",
+        default => "idmittente = $id",
+    };
     if ($baule === 'si') {
         $conds[] = "baule = '1'";
     } elseif ($baule === 'no') {
