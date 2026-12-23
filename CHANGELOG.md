@@ -1,8 +1,13 @@
 # Registro delle modifiche
 
-- Presentazione V1.0, screenshot reali delle cinque palette e kit per forum. Demo pubblica con accessi di gioco e gestione completa; anteprime dei colori limitate alla richiesta, senza modificare il tema salvato.
+## Non rilasciato
+
+- README con indice e collegamenti a `CONTRIBUTING.md` e `SECURITY.md`.
+- Modelli di issue (problema, funzione) e di pull request in `.github/`.
 
 ## V1.0 · aggiornamento del 1 novembre 2026
+
+- Presentazione V1.0, screenshot reali delle cinque palette e kit per forum. Demo pubblica con accessi di gioco e gestione completa; anteprime dei colori limitate alla richiesta, senza modificare il tema salvato.
 
 - Barra della homepage compatta con la sola A della favicon; eliminata la barra con logo e collegamenti rapidi della gestione.
 - Mappa interattiva a pieno contenitore, senza titolo esterno, ritorno al luogo o fasce inferiori; destinazioni accessibili dal selettore flottante.

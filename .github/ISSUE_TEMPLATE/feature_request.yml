@@ -1,0 +1,32 @@
+name: Proposta di una funzione
+description: Un'idea o un miglioramento
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Il problema
+      description: Cosa manca o cosa è scomodo oggi? Chi ne è toccato?
+    validations:
+      required: true
+  - type: textarea
+    id: soluzione
+    attributes:
+      label: Soluzione proposta
+      description: Cosa vorresti che succedesse, in gioco o nella gestione.
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Alternative considerate
+      description: Altri modi di risolverlo, o cosa usi oggi come aggiramento.
+    validations:
+      required: false
+  - type: textarea
+    id: contesto
+    attributes:
+      label: Contesto aggiuntivo
+      description: Bozze, screenshot, esempi di altri giochi.
+    validations:
+      required: false
