@@ -232,3 +232,12 @@ test('manuali: inizializzazione con configurazione pubblica', async () => {
   await flush();
   assert.ok(ids['manual-library'], 'libreria manuali inizializzata');
 });
+
+test('statistiche master: il nome resta testo e non inietta markup', () => {
+  const env = environment();
+  load('js/master-stats.js', env, 'globalThis.__masterNameHtml = masterNameHtml;');
+  assert.equal(globalThis.__masterNameHtml('Mario'), 'Mario');
+  assert.equal(globalThis.__masterNameHtml('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
+  assert.equal(globalThis.__masterNameHtml("O'Neil & <b>"), 'O&#39;Neil &amp; &lt;b&gt;');
+  assert.equal(globalThis.__masterNameHtml(null), '');
+});
