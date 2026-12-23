@@ -42,6 +42,7 @@
         <TITLE>Statistiche Master <?=TITOLO_SITO?></TITLE>
 
         <SCRIPT language="JavaScript" src="/js/global.js"></SCRIPT>
+        <SCRIPT language="JavaScript" src="/js/master-stats.js"></SCRIPT>
         <SCRIPT language="JavaScript">
             var orderby = new String();
             var ordersort = true;
@@ -196,7 +197,7 @@
                 }
                 out += "</TD></TR>";
                 for(var i = 0; i < master.length; i++) {
-                    out += "<TR><TD class=\"Valore align-center\"><A href=\"javascript:openProfileId('" + master[i]["id"] + "')\">" + master[i]["nome"] + "</A></TD><TD class=\"Valore align-right\">" + master[i]["sessioni"] + "</TD><TD class=\"Valore align-right\"><A href=\"ricompense.php?master=" + master[i]["id"] + "\">" + master[i]["ricompense"] + "</A></TD><TD class=\"Valore align-right\">" + master[i]["media"] + "</TD><TD class=\"Valore align-right\">" + master[i]["somma"] + "<TD class=\"Valore align-right\">" + master[i]["numero"] + "</TD></TR><TR><TD class=\"column-width-100\" height=\"1\" colspan=\"6\"></TD></TR>";
+                    out += "<TR><TD class=\"Valore align-center\"><A href=\"javascript:openProfileId('" + master[i]["id"] + "')\">" + masterNameHtml(master[i]["nome"]) + "</A></TD><TD class=\"Valore align-right\">" + master[i]["sessioni"] + "</TD><TD class=\"Valore align-right\"><A href=\"ricompense.php?master=" + master[i]["id"] + "\">" + master[i]["ricompense"] + "</A></TD><TD class=\"Valore align-right\">" + master[i]["media"] + "</TD><TD class=\"Valore align-right\">" + master[i]["somma"] + "<TD class=\"Valore align-right\">" + master[i]["numero"] + "</TD></TR><TR><TD class=\"column-width-100\" height=\"1\" colspan=\"6\"></TD></TR>";
                 }
                 document.getElementById("lista").innerHTML = out + "</TABLE>";
             }
