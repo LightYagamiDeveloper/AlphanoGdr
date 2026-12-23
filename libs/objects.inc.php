@@ -697,7 +697,7 @@ class AlphanoBase {
 
     //classe per istanziare tutte le classi derivate da AlphanoBase
     class AlphanoProxy {
-        private $classes = array();
+        private $classes = [];
         /*l'array delle classi e' attualmente inutile visto che l'istanziamento e' on demand
         private $classNames = array(
         "Accademia",
@@ -780,9 +780,9 @@ class AlphanoBase {
                 $this->classes[$class]= new $class();//istanziamento on demand
             }
             if(!is_array($params)) {
-                $params=array(0 => $params);
+                $params=[0 => $params];
             }
-            return call_user_func_array(array($this->classes[$class], $function), $params);
+            return call_user_func_array([$this->classes[$class], $function], $params);
         }
 
         public static function call($class, $function, $params=null) {

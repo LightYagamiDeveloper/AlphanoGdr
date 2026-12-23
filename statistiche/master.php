@@ -10,7 +10,7 @@
     $db=connectDB();
     $query="SELECT id,nome FROM utenti WHERE fatepower='1'";
     $res=$db->query($query);
-    $master=$masters=array();
+    $master=$masters=[];
     while($dati=legacyFetchRow($res)) {
         $masters[]=$dati["id"];
         $master[$dati["id"]]=["nome"=>$dati["nome"],"ricompense"=>0];
@@ -24,14 +24,14 @@
 
     $query="SELECT id,masterin FROM sessioni WHERE masterin=masterout AND masterin IN ('".implode("','",$masters)."') AND run=0";
     $res=$db->query($query);
-    $sessioni=array();
+    $sessioni=[];
     while($dati=legacyFetchRow($res)) {
         $sessioni[$dati["masterin"]][]=$dati["id"];
     }
 
     $query="SELECT sessione,parere FROM parerisessioni";
     $res=$db->query($query);
-    $parerisessioni=array();
+    $parerisessioni=[];
     while($dati=legacyFetchRow($res)) {
         $parerisessioni[$dati["sessione"]][]=$dati["parere"];
     }

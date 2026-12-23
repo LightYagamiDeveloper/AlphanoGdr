@@ -22,7 +22,7 @@ function alphanoRegistrationIsLocal(): bool
  */
 function validkey(string $lettera): bool
 {
-    $ord = ord($lettera);
+    $ord = ord($lettera[0] ?? "\0");
     return ($ord >= 48 && $ord <= 57)
         || ($ord >= 65 && $ord <= 90)
         || ($ord >= 97 && $ord <= 122)

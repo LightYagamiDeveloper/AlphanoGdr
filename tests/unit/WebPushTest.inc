@@ -63,13 +63,13 @@ final class WebPushTest extends \PHPUnit\Framework\TestCase
 	}
 
 	/**
-	 * Punto pubblico P-256 non compresso generato con OpenSSL.
+	 * Punto pubblico P-256 non compresso: punto generatore della curva.
 	 */
 	private static function publicPoint(): string
 	{
-		$key = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
-		$ec = openssl_pkey_get_details($key)['ec'];
-		return "\x04".str_pad($ec['x'], 32, "\0", STR_PAD_LEFT).str_pad($ec['y'], 32, "\0", STR_PAD_LEFT);
+		$gx = hex2bin('6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296');
+		$gy = hex2bin('4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5');
+		return "\x04".$gx.$gy;
 	}
 
 	public function testDecodificaBase64UrlValida(): void

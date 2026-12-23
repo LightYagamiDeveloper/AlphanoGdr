@@ -4,7 +4,13 @@
          bootstrap="vendor/autoload.php"
          cacheDirectory="tests/runtime/.phpunit.cache"
          colors="true"
-         failOnWarning="true">
+         failOnAllIssues="true"
+         displayDetailsOnAllIssues="true">
+  <php>
+    <ini name="error_reporting" value="E_ALL"/>
+    <ini name="display_errors" value="1"/>
+    <ini name="display_startup_errors" value="1"/>
+  </php>
   <testsuites>
     <testsuite name="unit">
       <directory suffix="Test.inc">tests/unit</directory>

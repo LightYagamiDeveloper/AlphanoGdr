@@ -77,7 +77,7 @@ function aiLocalModelCall(string $method,string $path,?array $body=null):array {
     if($method==='POST') {
         curl_setopt_array($curl,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($body,JSON_THROW_ON_ERROR)]);
     }
-    $raw=curl_exec($curl);$code=curl_getinfo($curl,CURLINFO_HTTP_CODE);curl_close($curl);
+    $raw=curl_exec($curl);$code=curl_getinfo($curl,CURLINFO_HTTP_CODE);
     if($raw===false) {
         throw new DomainException('Controllore locale non raggiungibile. Il modello attuale resta attivo.',503);
     }
