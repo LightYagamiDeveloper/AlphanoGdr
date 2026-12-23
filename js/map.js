@@ -7,7 +7,7 @@
     var _extend = function() {
         for (var i=1; i<arguments.length; i++) {
             for (var key in arguments[i]) {
-                if (arguments[i].hasOwnProperty(key)) {
+                if (Object.prototype.hasOwnProperty.call(arguments[i], key)) {
                     arguments[0][key] = arguments[i][key];
                 }
             }
@@ -127,7 +127,7 @@
             };
             for (var prefix of prefixes) {
                 for (var key in styles) {
-                    if (styles.hasOwnProperty(key)){
+                    if (Object.prototype.hasOwnProperty.call(styles, key)){
                         this.el.style[prefix+key] = styles[key];
                     }
                 }

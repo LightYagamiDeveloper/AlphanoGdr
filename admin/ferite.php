@@ -306,7 +306,7 @@ foreach ($inChat as $pg) {
   <label for="fer-ricompensa-pg">Personaggio</label>
   <select id="fer-ricompensa-pg" name="pg" required>
     <option value="">– seleziona –</option>
-    <?php foreach ($inChat as $p): if ($p['id'] != $idpg): ?>
+    <?php foreach ($inChat as $p): if ((int)$p['id'] !== (int)$idpg): ?>
       <option value="<?=$p['id']?>"><?=htmlspecialchars($p['nome'])?></option>
     <?php endif; endforeach; ?>
   </select>
@@ -322,7 +322,7 @@ foreach ($inChat as $pg) {
   <label for="fer-oggetto-pg">Personaggio</label>
   <select id="fer-oggetto-pg" name="pg" required>
     <option value="">– seleziona –</option>
-    <?php foreach ($inChat as $p): if ($p['id'] != $idpg): ?>
+    <?php foreach ($inChat as $p): if ((int)$p['id'] !== (int)$idpg): ?>
       <option value="<?=$p['id']?>"><?=htmlspecialchars($p['nome'])?></option>
     <?php endif; endforeach; ?>
   </select>

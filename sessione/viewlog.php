@@ -27,10 +27,11 @@ if (IsAdmin($idpg)) {
 }
 
 $isSessionAdmin=IsAdmin($idpg);
-foreach(array_merge($_GET,$_POST) as $value){ if(!is_string($value)){ alphanoFail('Parametri non validi.',400); } }
+$params=array_merge($_GET,$_POST);
+foreach($params as $value){ if(!is_string($value)){ alphanoFail('Parametri non validi.',400); } }
 // accetta GET e POST
-$azione = $_REQUEST['azione'] ?? '';
-$id     = (string)($_REQUEST['id'] ?? '');
+$azione = $params['azione'] ?? '';
+$id     = (string)($params['id'] ?? '');
 if ($id !== '' && !ctype_digit($id)) { http_response_code(400); exit('Sessione non valida'); }
 
 if($azione==='storico'){require_once __DIR__.'/../libs/historical-sessions.inc.php';ghPage();}

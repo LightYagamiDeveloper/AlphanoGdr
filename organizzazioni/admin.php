@@ -324,7 +324,7 @@ $db      = connectDB();
         <td>
           <?php if ($d['pgorg']): ?>
             <button type="button" class="u-link-button" onclick="openProfileId('<?=$d['pgorg']?>')"><?=htmlspecialchars(GetPGFromID($d['pgorg']),ENT_QUOTES)?></button>
-          <?php elseif ($d['corp']!=$corp): ?>
+          <?php elseif ((int)$d['corp'] !== (int)$corp): ?>
             <form method="post" class="inline"><input type="hidden" name="org" value="<?= (int)$org ?>">
               <input type="hidden" name="action" value="prendiincarico">
               <input type="hidden" name="_request_key" value="<?=bin2hex(random_bytes(16))?>">
