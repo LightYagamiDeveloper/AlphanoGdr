@@ -1,5 +1,5 @@
 # AlphanoGdr V1.0
-![CI](https://github.com/LightYagami28/AlphanoGdr/actions/workflows/verify.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagami28/AlphanoGdr) ![Stars](https://img.shields.io/github/stars/LightYagami28/AlphanoGdr)
+![CI](https://github.com/LightYagamiDeveloper/AlphanoGdr/actions/workflows/verify.yml/badge.svg) ![License](https://img.shields.io/github/license/LightYagamiDeveloper/AlphanoGdr) ![Stars](https://img.shields.io/github/stars/LightYagamiDeveloper/AlphanoGdr)
 
 **Versione corrente: V1.0** · [Licenza GNU AGPL-3.0](LICENSE) · [Registro delle modifiche](CHANGELOG.md)
 
@@ -11,7 +11,7 @@ Motore open source per giochi di ruolo testuali via browser, scritto in PHP e My
 
 Sul server non servono Composer, SSH, terminale, Node.js, Python, Docker o modelli di intelligenza artificiale. Occorrono uno spazio PHP compatibile e un database MySQL vuoto, già disponibili presso il provider. La configurazione del database e dell’amministratore si inserisce dal browser; non è richiesta una chiave di installazione.
 
-[Pacchetti pronti in GitHub Actions](https://github.com/Aikanairo/AlphanoGdr/actions/workflows/verify.yml) · [Installazione dettagliata e AlterVista](docs/HOSTING.md) · [Personalizzazione grafica](docs/TEMPLATE.md) · [Immagini incluse](docs/DEFAULT-ART.md)
+[Pacchetti pronti in GitHub Actions](https://github.com/LightYagamiDeveloper/AlphanoGdr/actions/workflows/verify.yml) · [Installazione dettagliata e AlterVista](docs/HOSTING.md) · [Personalizzazione grafica](docs/TEMPLATE.md) · [Immagini incluse](docs/DEFAULT-ART.md)
 
 ## Origini e autori
 
@@ -235,7 +235,9 @@ python3 tests/release_audit.py
 python3 bin/package.py --include-vendor
 ```
 
-Il risultato è `dist/AlphanoGdr-hosting.zip`, con le dipendenze incluse e senza configurazioni private, upload, dump o cronologia Git. La procedura stampa l’impronta SHA-256.
+Il risultato è `dist/AlphanoGdr-hosting.zip`, con le dipendenze incluse e senza configurazioni private, upload, dump o cronologia Git. La procedura stampa l'impronta SHA-256.
+
+Con le dipendenze di sviluppo installate (`composer install`), la workflow SonarCloud esegue i test unitari PHP con `vendor/bin/phpunit` (copertura inclusa) e quelli JavaScript con `node --test tests/js-behavior.test.cjs`.
 
 [Test isolati e pacchetti](docs/TESTING.md) · [Architettura ed estensioni](docs/ARCHITECTURE.md) · [Limiti e compatibilità](docs/LIMITATIONS.md).
 
