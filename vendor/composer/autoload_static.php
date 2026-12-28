@@ -8,6 +8,7 @@ class ComposerStaticInitb604be005a028bd1929ff95988da62a8
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
+        'e69f7f6ee287b969198c3c9d6777bd38' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/bootstrap.php',
         'a4a119a56e50fbb293281d9a48007e0e' => __DIR__ . '/..' . '/symfony/polyfill-php80/bootstrap.php',
         '5897ea0ac4cccf14d323035e65887801' => __DIR__ . '/..' . '/symfony/polyfill-php82/bootstrap.php',
         '0174385c3be07e86008907d06ee66531' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Rule/Rule.php',
@@ -22,6 +23,7 @@ class ComposerStaticInitb604be005a028bd1929ff95988da62a8
             'Symfony\\Polyfill\\Php83\\' => 23,
             'Symfony\\Polyfill\\Php82\\' => 23,
             'Symfony\\Polyfill\\Php80\\' => 23,
+            'Symfony\\Polyfill\\Intl\\Normalizer\\' => 33,
             'Svg\\' => 4,
             'SpomkyLabs\\Pki\\' => 15,
             'Sabberworm\\CSS\\' => 15,
@@ -84,6 +86,10 @@ class ComposerStaticInitb604be005a028bd1929ff95988da62a8
         'Symfony\\Polyfill\\Php80\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php80',
+        ),
+        'Symfony\\Polyfill\\Intl\\Normalizer\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer',
         ),
         'Svg\\' =>
         array (
@@ -194,6 +200,7 @@ class ComposerStaticInitb604be005a028bd1929ff95988da62a8
         'DateObjectError' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateObjectError.php',
         'DateRangeError' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateRangeError.php',
         'Dompdf\\Cpdf' => __DIR__ . '/..' . '/dompdf/dompdf/lib/Cpdf.php',
+        'Normalizer' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/Resources/stubs/Normalizer.php',
         'Override' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/Override.php',
         'PHPUnit\\Event\\Application\\Finished' => __DIR__ . '/..' . '/phpunit/phpunit/src/Event/Events/Application/Finished.php',
         'PHPUnit\\Event\\Application\\FinishedSubscriber' => __DIR__ . '/..' . '/phpunit/phpunit/src/Event/Events/Application/FinishedSubscriber.php',
@@ -1551,6 +1558,7 @@ class ComposerStaticInitb604be005a028bd1929ff95988da62a8
         'SebastianBergmann\\CodeCoverage\\CodeCoverage' => __DIR__ . '/..' . '/phpunit/php-code-coverage/src/CodeCoverage.php',
         'SebastianBergmann\\CodeCoverage\\CodeCoverageCannotBeCollectedException' => __DIR__ . '/..' . '/phpunit/php-code-coverage/src/Exception/CodeCoverageCannotBeCollectedException.php',
         'SebastianBergmann\\CodeCoverage\\DataNotFilteredUsingTargetsNotCollectedException' => __DIR__ . '/..' . '/phpunit/php-code-coverage/src/Exception/DataNotFilteredUsingTargetsNotCollectedException.php',
+        'SebastianBergmann\\CodeCoverage\\Data\\ForeachLoopNormalizer' => __DIR__ . '/..' . '/phpunit/php-code-coverage/src/Data/ForeachLoopNormalizer.php',
         'SebastianBergmann\\CodeCoverage\\Data\\HitMap' => __DIR__ . '/..' . '/phpunit/php-code-coverage/src/Data/HitMap.php',
         'SebastianBergmann\\CodeCoverage\\Data\\ProcessedBranchCoverageData' => __DIR__ . '/..' . '/phpunit/php-code-coverage/src/Data/ProcessedBranchCoverageData.php',
         'SebastianBergmann\\CodeCoverage\\Data\\ProcessedClassType' => __DIR__ . '/..' . '/phpunit/php-code-coverage/src/Data/ProcessedClassType.php',
