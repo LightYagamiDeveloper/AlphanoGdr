@@ -22,7 +22,7 @@ jobs:
           tools: composer:v2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '26'
       - run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
       - run: sudo apt-get update && sudo apt-get install -y mariadb-server mariadb-client
       - run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
