@@ -20,7 +20,7 @@ function alphanoMediaUpload(array $file,string $folder,?int $size=null,?array $d
  if($dimensions){[$w,$h]=$dimensions;$canvas=imagecreatetruecolor($w,$h);imagealphablending($canvas,false);imagesavealpha($canvas,true);$ratio=max($w/imagesx($image),$h/imagesy($image));$sw=(int)round($w/$ratio);$sh=(int)round($h/$ratio);imagecopyresampled($canvas,$image,0,0,(int)((imagesx($image)-$sw)/2),(int)((imagesy($image)-$sh)/2),$w,$h,$sw,$sh);$image=$canvas;}
  if(!preg_match('~^[a-z0-9/-]+$~D',$folder)||str_contains($folder,'..')){ throw new AlphanoDomainException('Archivio immagini non valido.',422); }
  $path='/uploads/'.$folder.'/'.bin2hex(random_bytes(16)).'.png';$dest=rtrim(HTMLROOT,'/').$path;$dir=dirname($dest);
- try{if(!is_dir($dir)&&!mkdir($dir,0755,true)){ throw new AlphanoStorageException('Archivio immagini non disponibile.'); }imagesavealpha($image,true);if(!imagepng($image,$dest)){ throw new AlphanoStorageException('Salvataggio immagine non riuscito.'); }}
+ if(!is_dir($dir)&&!mkdir($dir,0755,true)){ throw new AlphanoStorageException('Archivio immagini non disponibile.'); }imagesavealpha($image,true);if(!imagepng($image,$dest)){ throw new AlphanoStorageException('Salvataggio immagine non riuscito.'); }
  return $path;
 }
 function alphanoMediaLibrary():array {
