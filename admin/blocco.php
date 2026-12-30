@@ -35,7 +35,7 @@ $userRows = $db->query(
       WHERE id = ?",
     [$pgid]
 );
-if (!isset($userRows[0])) {
+if (isset($userRows[0]) === false) {
     die('❗ Utente non trovato');
 }
 $row = $userRows[0];
@@ -76,10 +76,10 @@ switch ($_POST['azione'] ?? '') {
         if (
             $target
             && $target !== $pgid
-            && !empty($_POST['giorno'])
-            && !empty($_POST['mese'])
-            && !empty($_POST['anno'])
-            && !empty($_POST['motivo'])
+            && empty($_POST['giorno']) === false
+            && empty($_POST['mese']) === false
+            && empty($_POST['anno']) === false
+            && empty($_POST['motivo']) === false
         ) {
             $fine = mktime(
                 0,0,0,
@@ -136,7 +136,7 @@ switch ($_POST['azione'] ?? '') {
     case 'ricercato':
         $wanted = GetPGID($_POST['pg'] ?? '');
         $wantedBoard=(int)($_POST['bacheca'] ?? 0);
-        if ($wanted && !empty($_POST['motivo']) && in_array($wantedBoard,array_map(static fn($board)=>(int)$board['id'],$wantedBoards),true)) {
+        if ($wanted && empty($_POST['motivo']) === false && in_array($wantedBoard,array_map(static fn($board)=>(int)$board['id'],$wantedBoards),true) === true) {
             $ok = inserisciThread((string)$wantedBoard, $pgid, 'Ricercato: '.GetPGFromID((int)$wanted), (string)$_POST['motivo'], false);
             $msg = $ok
                  ? 'Ricercato inserito correttamente'

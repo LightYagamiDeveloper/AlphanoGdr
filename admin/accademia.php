@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -52,17 +52,17 @@ $resurgo   = isset($_POST['resurgo']);
 $cerimonia = isset($_POST['cerimonia']);
 $ferite    = isset($_POST['ferite']);
 
-if (in_array($azione, ['approva','cancella','approvamodif','cancellamodif','setflagorg'], true) && !$admin) {
+if (in_array($azione, ['approva','cancella','approvamodif','cancellamodif','setflagorg'], true) === true && !$admin) {
     http_response_code(403);
     exit('Solo gli amministratori possono decidere sulle proposte');
 }
-if (in_array($azione, ['vota','modifyvoto'], true) && !in_array($voto, ['0','1'], true)) {
+if (in_array($azione, ['vota','modifyvoto'], true) === true && in_array($voto, ['0','1'], true) === false) {
     http_response_code(400);
     exit('Seleziona un voto positivo o negativo');
 }
 $academyActions=['showvoti','vota','modifyvoto','approva','cancella','approvamodif','cancellamodif','setflagorg'];
 $academyTargets=array_filter(['org'=>(int)$org,'corp'=>(int)$corp,'obj'=>(int)$obj,'giocata'=>(int)$giocata],static fn($target)=>$target>0); // nosemgrep -- static closure only
-if ($azione!=='' && (!in_array($azione,$academyActions,true) || count($academyTargets)!==1 || ($azione==='setflagorg' && !$org))) {
+if ($azione!=='' && (in_array($azione,$academyActions,true) === false || count($academyTargets)!==1 || ($azione==='setflagorg' && !$org))) {
     http_response_code(400); exit('Seleziona una sola proposta valida');
 }
 $academyKind=$academyTargets ? array_key_first($academyTargets) : '';
@@ -131,7 +131,7 @@ switch ($azione) {
     case 'modifyvoto':
         if ($org) { $column='org'; } elseif ($corp) { $column='corp'; } elseif ($obj) { $column='obj'; } else { $column='giocata'; }
         $target=(int)($org ?: ($corp ?: ($obj ?: $giocata)));
-        if ($target>0 && in_array($voto,['0','1'],true) && ($voto==='1' || $motivo!=='')) {
+        if ($target>0 && in_array($voto,['0','1'],true) === true && ($voto==='1' || $motivo!=='')) {
             getDB()->execute("UPDATE accademia SET voto=?,motivo=? WHERE idpg=? AND {$column}=?",[$voto==='1' ? 'vpos' : 'vneg',$motivo,$pgId,$target]);
             $msg='Voto aggiornato';
         } else { $msg='Voto non valido'; }
@@ -182,13 +182,13 @@ switch ($azione) {
 }
 
 $academyAfter=$academyState();
-if ($academyBefore!==$academyAfter && in_array($azione,['vota','modifyvoto','approva','cancella','approvamodif','cancellamodif','setflagorg'],true)) {
-    if ($azione==='setflagorg') { $section='funzioni-organizzazioni'; } elseif (in_array($azione,['approvamodif','cancellamodif'],true)) { $section='modifiche'; } else { $section='proposte'; }
+if ($academyBefore!==$academyAfter && in_array($azione,['vota','modifyvoto','approva','cancella','approvamodif','cancellamodif','setflagorg'],true) === true) {
+    if ($azione==='setflagorg') { $section='funzioni-organizzazioni'; } elseif (in_array($azione,['approvamodif','cancellamodif'],true) === true) { $section='modifiche'; } else { $section='proposte'; }
     $audiences=[['scope'=>'accademia','id'=>0,'section'=>$section,'role'=>'admin']];
     $owner=(int)($academyProposal['idmaster'] ?? $academyProposal['idcreatore'] ?? $academyProposal['idpg'] ?? 0);
-    if ($owner>0 && !in_array($azione,['vota','modifyvoto'],true)) { $audiences[]=['scope'=>'personale','id'=>$owner,'section'=>'accademia','role'=>'member']; }
-    if(!in_array($azione,['vota','modifyvoto'],true)){
-        if(in_array($academyKind,['org','corp'],true)){ $audiences[]=['scope'=>$academyKind==='org'?'organizzazioni':'corporazioni','id'=>(int)$academyTarget,'section'=>$azione==='setflagorg'?'flag':'statuto','role'=>'admin']; }
+    if ($owner>0 && in_array($azione,['vota','modifyvoto'],true) === false) { $audiences[]=['scope'=>'personale','id'=>$owner,'section'=>'accademia','role'=>'member']; }
+    if(in_array($azione,['vota','modifyvoto'],true) === false){
+        if(in_array($academyKind,['org','corp'],true) === true){ $audiences[]=['scope'=>$academyKind==='org'?'organizzazioni':'corporazioni','id'=>(int)$academyTarget,'section'=>$azione==='setflagorg'?'flag':'statuto','role'=>'admin']; }
         elseif($academyKind==='obj'&&(int)($academyProposal['corp']??0)>0){ $audiences[]=['scope'=>'corporazioni','id'=>(int)$academyProposal['corp'],'section'=>'catalogo','role'=>'catalogue']; }
     }
     $titles=['vota'=>'Voto dell’Accademia registrato','modifyvoto'=>'Voto dell’Accademia aggiornato','approva'=>'Proposta approvata','cancella'=>'Proposta respinta','approvamodif'=>'Modifica approvata','cancellamodif'=>'Modifica respinta','setflagorg'=>'Funzioni dell’organizzazione aggiornate'];

@@ -5,11 +5,11 @@ require_once __DIR__.'/../libs/libpg.inc.php';
 alphanoRequireLogin();
 $root=realpath(__DIR__.'/galleria');
 $requested=(string)($_POST['dir'] ?? $_GET['dir'] ?? './galleria');
-if (str_starts_with($requested,'./galleria')) { $requested=substr($requested,10); }
+if (str_starts_with($requested,'./galleria') === true) { $requested=substr($requested,10); }
 $directory=$root ? realpath($root.'/'.ltrim($requested,'/')) : false;
-if (!$directory || ($directory!==$root && !str_starts_with($directory,$root.DIRECTORY_SEPARATOR))) { $directory=$root; }
+if (!$directory || ($directory!==$root && str_starts_with($directory,$root.DIRECTORY_SEPARATOR) === false)) { $directory=$root; }
 $entries=[];
-if ($directory && is_readable($directory)) {
+if ($directory && is_readable($directory) === true) {
     if ($directory!==$root) { $entries[]=['name'=>'..','directory'=>true,'path'=>dirname($directory)]; }
     foreach (new DirectoryIterator($directory) as $entry) {
         if ($entry->isDot() || $entry->isLink()) { continue; }

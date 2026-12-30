@@ -4,13 +4,13 @@
     require_once "../libs/libequip.inc.php";
     alphanoRequireLogin();
     $user = alphanoUser();
-    if (!$user || (empty($user['admin']) && empty($user['fatepower']))) {
+    if (!$user || (empty($user['admin']) === true && empty($user['fatepower']) === true)) {
         alphanoFail('Accesso riservato ai Master e agli Amministratori.', 403);
     }
     $db=connectDB();
 
-    $master = isset($_GET["master"]) ? (int)$_GET["master"] : null;
-    $sessione = isset($_GET["sessione"]) ? (int)$_GET["sessione"] : null;
+    $master = isset($_GET["master"]) === true ? (int)$_GET["master"] : null;
+    $sessione = isset($_GET["sessione"]) === true ? (int)$_GET["sessione"] : null;
     $condition = "";
     $params = [];
 
@@ -122,11 +122,11 @@
 ?>
             <DIV class="align-center">
 <?PHP
-        if (isset($_GET["master"])) {
+        if (isset($_GET["master"]) === true) {
 ?>
                 Nessuna ricompensa trovata per il master selezionato.
 <?PHP
-        } elseif (isset($_GET["sessione"])) {
+        } elseif (isset($_GET["sessione"]) === true) {
 ?>
                 Nessuna ricompensa trovata per la sessione selezionata.
 <?PHP

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -39,7 +39,7 @@ if ((bool)$user['admin']) {
 }
 
 // Gestione richiesta di ammissione
-if (!empty($_POST['corp']) && $corporazione === 0) {
+if (empty($_POST['corp']) === false && $corporazione === 0) {
     MakeRichiestaCorp((int)$_POST['corp'], $pgId);
 }
 

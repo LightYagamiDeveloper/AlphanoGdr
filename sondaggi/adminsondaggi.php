@@ -21,7 +21,7 @@ $db = connectDB();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { alphanoRequireCsrf(); }
 
 // 1) Elimina sondaggio
-if (!empty($_POST['elimina'])) {
+if (empty($_POST['elimina']) === false) {
     $toDelete = (int)($_POST['id'] ?? 0);
     if ($toDelete > 0) {
         deleteSondaggio($toDelete);
@@ -29,7 +29,7 @@ if (!empty($_POST['elimina'])) {
 }
 
 // 2) Aggiorna sondaggi esistenti
-if (!empty($_POST['aggiorna'])) {
+if (empty($_POST['aggiorna']) === false) {
     $rawIds = $_POST['ids'] ?? '';
     // implode/explode style: "1;2;5;7"
     // la funzione aggiorna internamente i singoli ID
@@ -37,7 +37,7 @@ if (!empty($_POST['aggiorna'])) {
 }
 
 // 3) Inserisci nuovo sondaggio
-if (!empty($_POST['inserisci'])) {
+if (empty($_POST['inserisci']) === false) {
     $tema     = trim((string)($_POST['tema']     ?? ''));
     $risposte = trim((string)($_POST['risposte'] ?? ''));
     if ($tema !== '' && $risposte !== '') {

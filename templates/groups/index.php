@@ -22,7 +22,7 @@ $territories=array_values(array_unique(array_filter(array_column($groups,'city')
    <a class="registry-action registry-action-statute" data-icon="book" href="/<?=$scope?>/showstatuto.php?<?=$groupPage['parameter']?>=<?=$gid?>#statuto">Statuto</a>
    <?php if($isCorp): ?><a class="registry-action registry-action-catalogue" data-icon="coins" href="/corporazioni/catalogo.php?corp=<?=$gid?>">Catalogo</a><?php else: ?><a class="registry-action registry-action-members" data-icon="users" href="/ricerca/?organizzazione=<?=$gid?>">Membri</a><?php endif; ?>
    <?php if(alphanoCan('admin')): ?><a class="registry-action registry-action-manage" data-icon="settings" href="/<?=$scope?>/admin.php?<?=$groupPage['parameter']?>=<?=$gid?>">Gestisci</a><?php if($isCorp): ?><a class="registry-action registry-action-trade" data-icon="scroll" href="/corporazioni/trasferimenti.php?corp=<?=$gid?>">Commercio</a><?php endif; ?><a class="registry-action registry-action-art" data-icon="shield" href="/gruppi/identita.php?scope=<?=$scope?>&amp;id=<?=$gid?>">Identità grafica</a><?php endif; ?>
-   <?php if(!empty($g['sito'])): ?><a class="registry-action registry-action-external" data-icon="compass" href="<?=$h($g['sito'])?>" target="_blank" rel="noopener">Sito</a><?php endif; ?>
+   <?php if(empty($g['sito']) === false): ?><a class="registry-action registry-action-external" data-icon="compass" href="<?=$h($g['sito'])?>" target="_blank" rel="noopener">Sito</a><?php endif; ?>
   </div></nav></div>
  </article><?php endforeach; ?></div>
  <p class="ui-empty" data-registry-empty hidden>Nessun risultato. Prova un altro nome o territorio.</p>

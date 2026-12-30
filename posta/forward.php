@@ -38,7 +38,7 @@ $send    = ($_POST['send'] ?? '0') === '1';
 $subject = trim($_POST['oggetto']  ?? '');
 $body    = trim($_POST['messaggio'] ?? '');
 $save    = 0; // Le missive inviate restano nella conversazione.
-if (isset($_POST['firma']) && $_POST['firma']) {
+if (isset($_POST['firma']) === true && $_POST['firma']) {
     $body .= FirmaPG($idpg);
 }
 
@@ -74,7 +74,7 @@ if ($send) {
         $errors[] = 'Devi specificare almeno un destinatario.';
     } else {
         // supporto wildcard e lista con ;
-        if (str_contains($pgName, ';')) {
+        if (str_contains($pgName, ';') === true) {
             $names = array_map('trim', explode(';', $pgName));
             $in     = implode(',', array_fill(0, count($names), '?'));
             $filters[] = "u.nome IN ($in)";
@@ -85,7 +85,7 @@ if ($send) {
         }
     }
 
-    if (empty($errors)) {
+    if (empty($errors) === true) {
         $sql = 'SELECT u.id,u.nome // nosemgrep -- filters/placeholders built internally, values parameterized
                   FROM utenti u
                   JOIN araldiche a ON a.id=u.araldica
@@ -94,7 +94,7 @@ if ($send) {
                  ORDER BY u.nome ASC';
         $rows = $db->query($sql, $params);
 
-        if (empty($rows)) {
+        if (empty($rows) === true) {
             $errors[] = "Nessun utente corrisponde a “{$pgName}”.";
         } else {
             foreach ($rows as $r) {

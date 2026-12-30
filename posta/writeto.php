@@ -53,7 +53,7 @@ $salva      = 0; // Le risposte restano nella conversazione.
 // ———————————————————————————
 $user = $db->query('SELECT * FROM utenti WHERE id = ?', [$idpg])[0] ?? null;
 if (!$user) { die('❗ Utente non trovato'); }
-if (!empty($user['admin'])) {
+if (empty($user['admin']) === false) {
     EnsureAdmin();
 }
 
@@ -127,7 +127,7 @@ if ($categoria!=='') {
         'Guaritori'=>'adminferite','Resurrettori'=>'adminmorti','Cerimonieri'=>'adminstatosociale',
         'Sindaci'=>'sindaco'
     ];
-    if (isset($mapCat[$categoria])) {
+    if (isset($mapCat[$categoria]) === true) {
         $conditions[] = "utenti.{$mapCat[$categoria]} = 1";
     }
 }
@@ -161,15 +161,15 @@ if ($send) {
     }
     // Render each part independently: GML reply, signature, then the authorized quote.
     $messaggio = processText($messaggio);
-    if (!empty($_POST['firma'])) { $messaggio .= alphanoMailSignature($idpg); }
-    if (!empty($_POST['include_previous']) && $oldmessaggio !== '') {
+    if (empty($_POST['firma']) === false) { $messaggio .= alphanoMailSignature($idpg); }
+    if (empty($_POST['include_previous']) === false && $oldmessaggio !== '') {
         $messaggio .= '<div class="mail-quoted-history"><p class="mail-history-heading">Conversazione precedente</p><blockquote>'.alphanoMailRender($oldmessaggio).'</blockquote></div>';
     }
     $pass = $failed = [];
     foreach ($destRows as $row) {
         $toId = (int)$row['id'];
         $deliveryBody = $messaggio;
-        if ($replySource && in_array($toId,[(int)$replySource['idmittente'],(int)$replySource['iddestinatario']],true)) {
+        if ($replySource && in_array($toId,[(int)$replySource['idmittente'],(int)$replySource['iddestinatario']],true) === true) {
             $deliveryBody = '<span class="mail-parent-reference" id="mail-parent-'.(int)$replySource['id'].'"></span>'.$deliveryBody;
         }
         if (inviaMissiva($oggetto, $deliveryBody, $toId, $idpg, $salva)) {

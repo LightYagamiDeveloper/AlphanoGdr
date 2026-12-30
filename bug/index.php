@@ -25,7 +25,7 @@ $msg     = '';
 $results = null;
 
 // Attivazione via link email
-if (!empty($_GET['id']) && str_contains($_GET['id'],'@')) {
+if (empty($_GET['id']) === false && str_contains($_GET['id'],'@') === true) {
     [$bugId,$hash] = explode('@', $_GET['id'], 2) + [null,null];
     if ($bugId && $hash) {
         $r    = $db->query("SELECT descrizione FROM bug WHERE id=? AND attivato=0", [$bugId]);
@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         // where dinamico
         $where=[]; $params=[];
         $where[]="attivato=1";
-        if (!empty($_POST['descrizione'])) {
+        if (empty($_POST['descrizione']) === false) {
             $terms=explode(' ',trim($_POST['descrizione']));
             $clauses=[];
             foreach($terms as $i=>$t){
@@ -65,11 +65,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             }
             $where[] = '('.implode(' AND ',$clauses).')';
         }
-        if (!empty($_POST['sezione']) && isset($sezioni[$_POST['sezione']])) {
+        if (empty($_POST['sezione']) === false && isset($sezioni[$_POST['sezione']]) === true) {
             $where[]  = "sezione=?";
             $params[] = (int)$_POST['sezione'];
         }
-        if (isset($_POST['stato']) && $_POST['stato']!=='') {
+        if (isset($_POST['stato']) === true && $_POST['stato']!=='') {
             $where[]  = "stato=?";
             $params[] = (int)$_POST['stato'];
         }
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $pg    = $idpg;
         $sec   = (int)($_POST['sezione']??0);
         $desc  = trim($_POST['descrizione']??'');
-        if (($pg||$email)&&isset($sezioni[$sec])&&$desc!==''&&strlen($desc)<=100000) {
+        if (($pg||$email)&&isset($sezioni[$sec]) === true&&$desc!==''&&strlen($desc)<=100000) {
             $att = $pg?1:0;
             $db->query(
               "INSERT INTO bug(idpg,email,data,attivato,sezione,descrizione)
@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       <button class="btn">Cerca</button>
     </form>
 
-    <?php if(is_array($results)): ?>
+    <?php if(is_array($results) === true): ?>
       <div class="results">
         <?php foreach($results as $b): ?>
           <article class="result">

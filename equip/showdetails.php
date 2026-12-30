@@ -97,10 +97,10 @@ if (!$oggetto || (int)$oggetto['owner']!==$pgid) {
         <?php if($oggetto['peso']): ?>
           <li><strong>Peso:</strong> <?=round((float)$oggetto['peso'],2)?> kg</li>
         <?php endif;?>
-        <?php if($oggetto['mani']>0 && in_array(strtolower($oggetto['tipoG']),['arma','armasx','armadx'],true)): ?>
+        <?php if($oggetto['mani']>0 && in_array(strtolower($oggetto['tipoG']),['arma','armasx','armadx'],true) === true): ?>
           <li><strong>Mani richieste:</strong> <?=$oggetto['mani']?></li>
         <?php endif;?>
-        <?php if(!empty($oggetto['sacro'])): ?>
+        <?php if(empty($oggetto['sacro']) === false): ?>
           <li><strong>Proprietà:</strong> Oggetto sacro</li>
         <?php endif;?>
         <?php if($oggetto['restore']>0): ?>
@@ -128,7 +128,7 @@ if (!$oggetto || (int)$oggetto['owner']!==$pgid) {
         <?php if ($oggetto['slot']==='' && ($isSame||$admin||$fatepower)):
           // equipaggiabile?
           $canEquip = false;
-          if (in_array(strtolower($oggetto['tipoG']),['arma','armasx','armadx'],true)) {
+          if (in_array(strtolower($oggetto['tipoG']),['arma','armasx','armadx'],true) === true) {
             $canEquip = checkSlotWeapon($pgid, (int)$oggetto['mani']);
           } elseif ($oggetto['equipaggiabile']) {
             if ($oggetto['padre']) {

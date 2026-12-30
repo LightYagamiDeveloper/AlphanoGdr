@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_CORPORAZIONI_SHOWNEWSTATUTO_PHP_75FC02_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA')) { define('S1192_CORPORAZIONI_SHOWNEWSTATUTO_PHP_75FC02_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA', '<!DOCTYPE html><html lang="it"><body class="message-page">'); }
+if (defined('S1192_CORPORAZIONI_SHOWNEWSTATUTO_PHP_75FC02_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA') === false) { define('S1192_CORPORAZIONI_SHOWNEWSTATUTO_PHP_75FC02_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA', '<!DOCTYPE html><html lang="it"><body class="message-page">'); }
 
 require_once __DIR__ . '/../libs/kernel.inc.php';
 require_once __DIR__ . '/../libs/libgrafica.inc.php';

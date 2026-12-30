@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../libs/manuals.inc.php';
 
 function alphanoManualBeforeSection($db,array $in,array $user,string $action,?array $before,int $target):array {
-if(in_array($action,['update-section','delete-section','move-section'],true)){
+if(in_array($action,['update-section','delete-section','move-section'],true) === true){
 $target=(int)($in['sezione_edit']??$in['id']??0);
 $before=$db->query('SELECT * FROM regole WHERE id=? FOR UPDATE',[$target])[0]??null;
 if(!$before||!alphanoManualCanEdit($before,$user)){ throw new DomainException('Capitolo non modificabile.',403); }
@@ -12,7 +12,7 @@ if(!hash_equals(alphanoManualRevision($before),playerText($in,'revision',64,true
  return [$before,$target];
 }
 function alphanoManualBeforeGroup($db,array $in,array $user,string $action,?array $before,int $target):array {
-if(str_ends_with($action,'group')&&$action!=='insert-group'){
+if(str_ends_with($action,'group') === true&&$action!=='insert-group'){
 $target=(int)($in['gruppo_edit']??$in['id']??0);
 $before=$db->query('SELECT * FROM sezioniregole WHERE id=? FOR UPDATE',[$target])[0]??null;
 if(!$before){ throw new DomainException('Raccolta non trovata.',404); }
@@ -24,8 +24,8 @@ return [$before,$target];
  return [$before,$target];
 }
 function alphanoManualWriteBefore($db,array $in,array $user,string $action,?array $before,int $target):array {
- if(in_array($action,['update-section','delete-section','move-section'],true)){ [$before,$target]=alphanoManualBeforeSection($db,$in,$user,$action,$before,$target); }
- if(str_ends_with($action,'group')&&$action!=='insert-group'){ [$before,$target]=alphanoManualBeforeGroup($db,$in,$user,$action,$before,$target); }
+ if(in_array($action,['update-section','delete-section','move-section'],true) === true){ [$before,$target]=alphanoManualBeforeSection($db,$in,$user,$action,$before,$target); }
+ if(str_ends_with($action,'group') === true&&$action!=='insert-group'){ [$before,$target]=alphanoManualBeforeGroup($db,$in,$user,$action,$before,$target); }
  return [$before,$target];
 }
 
@@ -35,7 +35,7 @@ function alphanoManualWriteGroup($db,array $in,int $target,?array $before,string
  }elseif($action==='update-group'){
   $db->execute('UPDATE sezioniregole SET nome=? WHERE id=?',[playerText($in,'nome_edit_gruppo',255,true),$target]);
  }else{
-  if(!empty($before['manual_key'])){ throw new DomainException('Le raccolte della guida centrale si possono rinominare, ma non eliminare.',409); }
+  if(empty($before['manual_key']) === false){ throw new DomainException('Le raccolte della guida centrale si possono rinominare, ma non eliminare.',409); }
   $db->execute('DELETE FROM regole WHERE sezione=?',[$target]);$db->execute('DELETE FROM sezioniregole WHERE id=?',[$target]);
  }
  return $target;
@@ -45,7 +45,7 @@ $group=(int)($before['sezione']??$in['gruppo_select']??0);
 if(!$db->query('SELECT id FROM sezioniregole WHERE id=? FOR UPDATE',[$group])){ throw new DomainException('Raccolta non disponibile.',404); }
 foreach($action==='insert-section'?$db->query('SELECT * FROM regole WHERE sezione=?',[$group]):[] as $r){ if(!alphanoManualCanEdit($r,$user)){ throw new DomainException('Questa raccolta è riservata alla redazione amministrativa.',403); } }
 $audience=playerText($in,'audience',24)?:($before['audience']??'public');
-if(!array_key_exists($audience,alphanoManualAudiences())||!alphanoManualRole($audience,$user)||(empty($user['admin'])&&!in_array($audience,['public','academy'],true))){ throw new DomainException('Destinatari non consentiti.',403); }
+if(array_key_exists($audience,alphanoManualAudiences()) === false||!alphanoManualRole($audience,$user)||(empty($user['admin']) === true&&in_array($audience,['public','academy'],true) === false)){ throw new DomainException('Destinatari non consentiti.',403); }
 $definition=alphanoManualDefinition((string)($before['manual_key']??''));
 if($definition&&$definition['audience']!=='public'&&$audience!==$definition['audience']){ throw new DomainException('La destinazione di questa guida riservata è fissata dal suo incarico.',422); }
 $title=playerText($in,$action==='insert-section'?'titolo_sezione':'titolo_edit',255,true);
@@ -59,16 +59,16 @@ $db->execute('INSERT INTO regole(sezione,pos,oggetto,spiegazione,ultimamodifica,
  return $target;
 }
 function alphanoManualWriteDeleteSection($db,array $before,int $target):int {
-if(!empty($before['manual_key'])){ throw new DomainException('I capitoli della guida centrale si modificano dalla redazione; non possono essere eliminati.',409); }
+if(empty($before['manual_key']) === false){ throw new DomainException('I capitoli della guida centrale si modificano dalla redazione; non possono essere eliminati.',409); }
 $db->execute('DELETE FROM regole WHERE id=?',[$target]);
  return $target;
 }
 function alphanoManualWriteMove($db,array $in,array $user,array $before,int $target):int {
-$dir=playerText($in,'dir',4);if(!in_array($dir,['up','down'],true)){ throw new DomainException('Direzione non valida.',422); }
+$dir=playerText($in,'dir',4);if(in_array($dir,['up','down'],true) === false){ throw new DomainException('Direzione non valida.',422); }
 $rows=$db->query('SELECT * FROM regole WHERE sezione=? ORDER BY pos,id FOR UPDATE',[(int)$before['sezione']]);
 foreach($rows as $r){ if(!alphanoManualCanEdit($r,$user)){ throw new DomainException('Raccolta non modificabile.',403); } }
 $ids=array_map('intval',array_column($rows,'id'));$index=array_search($target,$ids,true);$other=$index+($dir==='up'?-1:1);
-if(isset($ids[$other])){ [$ids[$index],$ids[$other]]=[$ids[$other],$ids[$index]]; }
+if(isset($ids[$other]) === true){ [$ids[$index],$ids[$other]]=[$ids[$other],$ids[$index]]; }
 foreach($ids as $position=>$rid){ $db->execute('UPDATE regole SET pos=? WHERE id=?',[$position+1,$rid]); }
  return $target;
 }
@@ -88,7 +88,7 @@ playerApi(function():array {
         // Older cached readers submit POST even for reads. They still receive
         // only the guest projection; the public action gate below forbids writes.
         $method=$_SERVER['REQUEST_METHOD']??'GET';
-        if(!in_array($method,['GET','POST'],true)){ throw new DomainException('Metodo non consentito.',405); }
+        if(in_array($method,['GET','POST'],true) === false){ throw new DomainException('Metodo non consentito.',405); }
         $id=0;$user=alphanoManualGuest();$in=$method==='POST'?playerInput():$_GET;
     }else{$id=alphanoRequireLogin(true);$user=alphanoManualUser($id);$in=playerInput();}
     $db=connectDB();
@@ -97,13 +97,13 @@ playerApi(function():array {
     if($action===''){$out=alphanoManualData($user,false);return $public?alphanoManualPublicPayload($out):$out;}
     if($public){ throw new DomainException('Consultazione pubblica in sola lettura.',405); }
     playerMutation();
-    if(empty($user['admin'])&&empty($user['adminaccademia'])){ throw new DomainException('Permessi di redazione richiesti.',403); }
+    if(empty($user['admin']) === true&&empty($user['adminaccademia']) === true){ throw new DomainException('Permessi di redazione richiesti.',403); }
     $db->beginTransaction();
     try {
         $before=null;$target=0;
         [$before,$target]=alphanoManualWriteBefore($db,$in,$user,$action,$before,$target);
         $target=alphanoManualWriteAction($db,$in,$user,$action,$target,$before);
-        $after=$db->query('SELECT * FROM '.(str_ends_with($action,'group')?'sezioniregole':'regole').' WHERE id=?',[$target])[0]??null;
+        $after=$db->query('SELECT * FROM '.(str_ends_with($action,'group') === true?'sezioniregole':'regole').' WHERE id=?',[$target])[0]??null;
         $db->execute("INSERT INTO logs_adminpg(data,esecutore,destinatario,azione,descr,chat) VALUES(?,?,0,'manuali',?,?)",[time(),$id,$action.' #'.$target,json_encode(['before'=>$before,'after'=>$after],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
         $db->commit();
     }catch(Throwable $e){$db->rollBack();throw $e;}

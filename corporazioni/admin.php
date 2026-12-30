@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -47,7 +47,7 @@ $pgid = GetIDPG(0);
 $quality = QUALITY;
 
 $actor=alphanoUser();
-if(!empty($actor['admin'])&&empty($actor['corporazione'])&&!isset($_GET['corp'])&&!isset($_POST['corp'])&&($_SERVER['REQUEST_METHOD']??'GET')==='GET'){header('Location: /corporazioni/');exit;}
+if(empty($actor['admin']) === false&&empty($actor['corporazione']) === true&&isset($_GET['corp']) === false&&isset($_POST['corp']) === false&&($_SERVER['REQUEST_METHOD']??'GET')==='GET'){header('Location: /corporazioni/');exit;}
 try{$manageCorp=alphanoCorporationContext($actor,$_POST['corp']??$_GET['corp']??null);}catch(DomainException $e){alphanoFail($e->getMessage(),$e->getCode());}
 // --- Recupera dati utente + corporazione ---
 $userRows = $db->query(<<<'SQL'
@@ -73,17 +73,17 @@ $userRows = $db->query(<<<'SQL'
 SQL
 , [$manageCorp,$pgid]);
 $user = $userRows[0] ?? [];
-if (empty($user['corporazione'])) {
+if (empty($user['corporazione']) === true) {
     http_response_code(403);
     die('<div class="alert alert-danger m-3">Non puoi amministrare una corporazione senza possederne una</div>');
 }
-if (empty($actor['admin']) && !(bool)$user['admincorporazione']) {
+if (empty($actor['admin']) === true && !(bool)$user['admincorporazione']) {
     http_response_code(403);
     die('<div class="alert alert-danger m-3">Non sei amministratore di corporazione</div>');
 }
 
 // --- Costanti e variabili principali ---
-if (!defined('MAXPOINTVALUE')) {
+if (defined('MAXPOINTVALUE') === false) {
     define('MAXPOINTVALUE', 20);
 }
 
@@ -126,16 +126,16 @@ $msg = '';
 $datiflag = [];
 
 // --- Gestione POST (tutti i case) ---
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST['action']) === false) {
     $action=(string)$_POST['action'];
     $target=(int)($_POST['pg'] ?? $_POST['nome'] ?? 0);
-    if (in_array($action,['changecarica','setflag','visualizzaflag'],true) && !$db->query('SELECT 1 FROM utenti WHERE id=? AND corporazione=?',[$target,$corpId])) {
+    if (in_array($action,['changecarica','setflag','visualizzaflag'],true) === true && !$db->query('SELECT 1 FROM utenti WHERE id=? AND corporazione=?',[$target,$corpId])) {
         http_response_code(403); exit('Il personaggio non appartiene alla tua corporazione');
     }
-    if (in_array($action,['modifycarica','dropcarica'],true) && !$db->query('SELECT 1 FROM carichecorporazioni WHERE id=? AND corporazione=?',[(int)($_POST['carica'] ?? 0),$corpId])) {
+    if (in_array($action,['modifycarica','dropcarica'],true) === true && !$db->query('SELECT 1 FROM carichecorporazioni WHERE id=? AND corporazione=?',[(int)($_POST['carica'] ?? 0),$corpId])) {
         http_response_code(403); exit('Carica non appartenente alla tua corporazione');
     }
-    if (in_array($action,['addcarica','modifycarica'],true) && isset($_POST['nome'],$_POST['ramo']) && !$db->query('SELECT 1 FROM ramicorporazioni WHERE id=? AND corporazione=?',[(int)$_POST['ramo'],$corpId])) {
+    if (in_array($action,['addcarica','modifycarica'],true) === true && isset($_POST['nome'],$_POST['ramo']) === true && !$db->query('SELECT 1 FROM ramicorporazioni WHERE id=? AND corporazione=?',[(int)$_POST['ramo'],$corpId])) {
         http_response_code(403); exit('Ramo non appartenente alla tua corporazione');
     }
     $groupActionResult=alphanoGroupAdminAction('corporazioni',$corpId,$pgid,(string)$action,$_POST,$_FILES);
@@ -290,12 +290,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
                 $fields = [];
                 $vals   = [];
                 foreach (['admincorporazione','admintrasfcorp','admincatalogo','adminmorti','adminstatosociale','adminferite'] as $f) {
-                    if (in_array($f, ['adminmorti','adminstatosociale','adminferite'])) {
+                    if (in_array($f, ['adminmorti','adminstatosociale','adminferite']) === true) {
                         // queste tre NON vengono settate dalla form
                         continue;
                     }
                     $fields[] = "$f = ?";
-                    $vals[]   = !empty($_POST[$f]) ? 1 : 0;
+                    $vals[]   = empty($_POST[$f]) === false ? 1 : 0;
                 }
                 $vals[] = $uid;
                 $vals[] = $corpId;
@@ -331,7 +331,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
 
         case 'modifycarica':
             $cid=economiaIntero($_POST['carica'] ?? '',1);
-            if ($cid && !isset($_POST['nome'])) {
+            if ($cid && isset($_POST['nome']) === false) {
                 $daticarica=$db->query(ALPHANO_CORP_ROLE_QUERY,[$cid,$corpId])[0] ?? [];
                 break;
             }
@@ -374,7 +374,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
 
         case 'modifypvt':
             $ct = (int)($_POST['city'] ?? 0);
-            if (isset($listacity[$ct])) {
+            if (isset($listacity[$ct]) === true) {
                 $enc = base64_encode(trim(stripslashes($_POST['pvt'] ?? '')));
                 $ok  = $db->execute(
                     "UPDATE corporazioni
@@ -398,7 +398,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             break;
 
         case 'setmetodo':
-            $st=!empty($_POST['stipendi'])?1:0;$pv=!empty($_POST['provvigioni'])?1:0;
+            $st=empty($_POST['stipendi']) === false?1:0;$pv=empty($_POST['provvigioni']) === false?1:0;
             if (!$st && !$pv) {$msg='Devi selezionare almeno un metodo di pagamento';break;}
             $ok=economiaAzioneModulo(static fn(): bool => economiaBool(static function() use($db,$corpId,$pgid,$st,$pv): bool {
                 if (!alphanoOperationOnce('corporation-payment-method',$pgid,$_POST['_request_key'] ?? null,[$corpId,$st,$pv])) {
@@ -419,7 +419,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             $selection=[];$valid=true;
             foreach ($subtipi as $sid=>$sname) {
                 $value=economiaIntero($_POST['produzione'.$sid] ?? 0,0);
-                if ($value===null || !isset($quality[$value])) {$valid=false;break;}
+                if ($value===null || isset($quality[$value]) === false) {$valid=false;break;}
                 $selection[$sid]=$value;
             }
             if (!$valid) {http_response_code(400);$msg='Qualità non valida';break;}
@@ -488,7 +488,7 @@ $lista2     = listaPrestitiPGCorp($pgid, $corpId);  // prestiti in entrata
         e.preventDefault();
         activate(a.getAttribute('href').substring(1));
       }));
-      const defaultTab = <?= !empty($datiflag) ? "'flag'" : "'iscritti'" ?>;
+      const defaultTab = <?= empty($datiflag) === false ? "'flag'" : "'iscritti'" ?>;
       const initial=location.hash.slice(1);activate([...panes].some(p=>p.id===initial)?initial:defaultTab);
 
       const maxpointvalue = <?= MAXPOINTVALUE ?>;

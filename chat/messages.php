@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP')) { define('S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP', '/../libs/ai.inc.php'); }
-if (!defined('S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL')) { define('S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL', 'Identificativo già usato per un altro messaggio.'); }
+if (defined('S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP') === false) { define('S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP', '/../libs/ai.inc.php'); }
+if (defined('S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL') === false) { define('S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL', 'Identificativo già usato per un altro messaggio.'); }
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: private, no-store');
@@ -11,7 +11,7 @@ try {
     require_once __DIR__ . '/libs/http-chat.php';
     require_once __DIR__ . '/../libs/ai-quest.inc.php';
     $method = $_SERVER['REQUEST_METHOD'];
-    if (!in_array($method, ['GET', 'POST'], true)) {
+    if (in_array($method, ['GET', 'POST'], true) === false) {
         header('Allow: GET, POST');
         throw new DomainException('Metodo non consentito', 405);
     }
@@ -21,7 +21,7 @@ try {
     }
     if ($method === 'GET') { session_write_close(); }
     $chat = $_GET['chat'] ?? '';
-    if (!is_string($chat)) { throw new DomainException('Chat non valida',400); }
+    if (is_string($chat) === false) { throw new DomainException('Chat non valida',400); }
     $room = httpChatRoom($chat, $idpg);
     $db = getDB();
     $user = $db->query('SELECT id, bloccato, chat, lastmove, razza FROM utenti WHERE id = ?', [$idpg])[0] ?? null;
@@ -41,21 +41,21 @@ try {
             $db->execute('UPDATE utenti SET lastmove = ? WHERE id = ? AND chat = ?', [time(), $idpg, $chat]);
         }
         $initial = ($_GET['initial'] ?? '') === '1';
-        require_once __DIR__.S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP;if(!isset($room['private_kind'])){ aiQuestTick($chat); }
+        require_once __DIR__.S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP;if(isset($room['private_kind']) === false){ aiQuestTick($chat); }
         $result = httpChatHistory($chat, $since, $idpg, $initial, (int)$user['razza']);
         require_once __DIR__.S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP;
-        $result['typing']=!isset($room['private_kind'])||companionshipRoomNpc($chat,$idpg)?aiPendingPublic($chat):[];
-        $result['quest']=isset($room['private_kind'])?null:aiQuestPublic($chat,$idpg);
+        $result['typing']=isset($room['private_kind']) === false||companionshipRoomNpc($chat,$idpg)?aiPendingPublic($chat):[];
+        $result['quest']=isset($room['private_kind']) === true?null:aiQuestPublic($chat,$idpg);
         $revision=$result['quest']?($result['quest']['id'].':'.$result['quest']['version'].':'.$result['quest']['round']):'';
         if($revision!==''&&$revision!==($_GET['questVersion']??'')){require_once __DIR__.'/../libs/chat-presentation.inc.php';$result['characters']=[];foreach($db->query('SELECT kind,actor_id FROM ai_quest_cast WHERE session_id=?',[(int)$result['quest']['id']]) as $c){$sheet=alphanoChatCharacter($c['kind'],(int)$c['actor_id']);if($sheet){ $result['characters'][]=$sheet; }}}
         $result['questVersion']=$revision;
-        if(array_key_exists('relationSince',$_GET)){
+        if(array_key_exists('relationSince',$_GET) === true){
             $relationSince=filter_var($_GET['relationSince'],FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);if($relationSince===false){ throw new DomainException('Cursore dei rapporti non valido.',400); }
             $result['relations']=aiRelationNotices($chat,$idpg,$relationSince,$initial);
         }
-        if (!$initial && !$result['messages'] && !$result['more'] && !$result['typing'] && !$result['quest'] && empty($result['relations']['events']) && empty($result['relations']['more'])) {
+        if (!$initial && !$result['messages'] && !$result['more'] && !$result['typing'] && !$result['quest'] && empty($result['relations']['events']) === true && empty($result['relations']['more']) === true) {
             header('X-Chat-Cursor: ' . $result['lastId']);
-            if(isset($result['relations'])){ header('X-Relation-Cursor: '.$result['relations']['cursor']); }
+            if(isset($result['relations']) === true){ header('X-Relation-Cursor: '.$result['relations']['cursor']); }
             http_response_code(204);
         } else {
             echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
@@ -65,18 +65,18 @@ try {
 
     $isJson = str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json');
     $input = $GLOBALS['alphano_legacy_ai_request'] ?? ($isJson ? alphanoRequestJson() : $_POST);
-    if (!is_array($input) || array_is_list($input)) {
+    if (is_array($input) === false || array_is_list($input) === true) {
         throw new DomainException('Richiesta non valida', 400);
     }
     alphanoRequireCsrf(true);
     $requestId = $input['requestId'] ?? ($isJson ? '' : bin2hex(random_bytes(16)));
-    if (!is_string($requestId) || !preg_match('/^[a-zA-Z0-9-]{16,80}$/D', $requestId)) {
+    if (is_string($requestId) === false || !preg_match('/^[a-zA-Z0-9-]{16,80}$/D', $requestId)) {
         throw new DomainException('Identificativo invio non valido', 400);
     }
     $text = $input['msg'] ?? $input['message'] ?? $input['frase'] ?? null;
     $location = $input['location'] ?? '';
-    if (!is_string($text) || trim($text) === '' || strlen($text) > 16000
-        || !is_string($location) || strlen($location) > 255) {
+    if (is_string($text) === false || trim($text) === '' || strlen($text) > 16000
+        || is_string($location) === false || strlen($location) > 255) {
         throw new DomainException('Messaggio vuoto o troppo lungo', 400);
     }
     $abilityId=filter_var($input['rpg_ability_id']??0,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
@@ -87,19 +87,19 @@ try {
     $workId=rpgInt($input['work_id']??0,0,2147483647,'Lavoro');
     $workQuote=rpgText($input['work_quote']??'',64);
     $workConfirmed=rpgBool($input['work_confirmed']??false);
-    if($workId&&($abilityId||$itemId||isset($room['private_kind']))){ throw new DomainException('Il lavoro richiede un’azione pubblica separata da abilità e oggetti.',422); }
-    if(!$workId&&str_starts_with(ltrim($text),'+')&&$db->query('SELECT id FROM lavori WHERE chat=? AND azione=? LIMIT 1',[$chat,trim(substr(ltrim($text),1))])){ throw new DomainException('Questa è un’azione lavoro: selezionala dal menu Lavori e raccolta e conferma il tentativo.',409); }
-    if(!$workId&&!$itemId&&!$abilityId&&!isset($room['private_kind'])&&(aiRoom($chat)['quest_rules']??'legacy')==='alphano_scene_v1'){ $abilityId=rpgCombatInferAbility($idpg,$text); }
+    if($workId&&($abilityId||$itemId||isset($room['private_kind']) === true)){ throw new DomainException('Il lavoro richiede un’azione pubblica separata da abilità e oggetti.',422); }
+    if(!$workId&&str_starts_with(ltrim($text),'+') === true&&$db->query('SELECT id FROM lavori WHERE chat=? AND azione=? LIMIT 1',[$chat,trim(substr(ltrim($text),1))])){ throw new DomainException('Questa è un’azione lavoro: selezionala dal menu Lavori e raccolta e conferma il tentativo.',409); }
+    if(!$workId&&!$itemId&&!$abilityId&&isset($room['private_kind']) === false&&(aiRoom($chat)['quest_rules']??'legacy')==='alphano_scene_v1'){ $abilityId=rpgCombatInferAbility($idpg,$text); }
     $hasDeclaration=$abilityId||$itemId;if($itemId&&$abilityId){ throw new DomainException('Scegli un oggetto oppure un’abilità per questa azione.',422); }
-    $autoAddress=array_key_exists('ai_auto',$input)?filter_var($input['ai_auto'],FILTER_VALIDATE_BOOLEAN):!array_key_exists('ai_request',$input);
+    $autoAddress=array_key_exists('ai_auto',$input) === true?filter_var($input['ai_auto'],FILTER_VALIDATE_BOOLEAN):array_key_exists('ai_request',$input) === false;
     if($workId){$autoAddress=false;}
     $atomicChat=$hasDeclaration||$workId>0||(!isset($room['private_kind'])&&alphanoWorkPending($idpg));
-    $skillHash=hash('sha256',json_encode([$text,$location,$submittedAbilityId,...($itemId?[$itemId,$itemOperation,$itemProvider]:[]),(int)($input['umore']??0),(int)($input['ai_npc_id']??0),...(array_key_exists('ai_auto',$input)?[$autoAddress]:[]),...($workId?[$workId,$workQuote,$workConfirmed]:[])],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+    $skillHash=hash('sha256',json_encode([$text,$location,$submittedAbilityId,...($itemId?[$itemId,$itemOperation,$itemProvider]:[]),(int)($input['umore']??0),(int)($input['ai_npc_id']??0),...(array_key_exists('ai_auto',$input) === true?[$autoAddress]:[]),...($workId?[$workId,$workQuote,$workConfirmed]:[])],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
     // Il lock della sessione serializza gli invii dello stesso giocatore.
     // Una risposta HTTP persa può essere richiesta di nuovo senza ripetere azioni/ricompense.
     $receiptKey = $chat . ':' . $requestId;
     $receipt = $_SESSION['chat_receipts'][$receiptKey] ?? null;
-    if(isset($_SESSION['chat_receipt_hashes'][$receiptKey])&&!hash_equals($_SESSION['chat_receipt_hashes'][$receiptKey],$skillHash)){ throw new DomainException(S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL,409); }
+    if(isset($_SESSION['chat_receipt_hashes'][$receiptKey]) === true&&!hash_equals($_SESSION['chat_receipt_hashes'][$receiptKey],$skillHash)){ throw new DomainException(S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL,409); }
     if(!$hasDeclaration){$saved=$db->query('SELECT payload_hash,response_json FROM rpg_chat_receipts WHERE player_id=? AND chat_key=? AND request_key=?',[$idpg,$chat,$requestId])[0]??null;if($saved){if(!hash_equals($saved['payload_hash'],$skillHash)){ throw new DomainException(S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL,409); }session_write_close();echo strip_tags(json_encode(json_decode($saved['response_json'], true, 512, JSON_THROW_ON_ERROR),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));exit;}}
     if ($receipt !== null && !$hasDeclaration) {
         session_write_close();
@@ -108,26 +108,26 @@ try {
     }
     require_once __DIR__ . '/libs/chat-core.php';
     require_once __DIR__.S1192_CHAT_MESSAGES_PHP_56E465_LIBS_AI_INC_PHP;
-    if(!isset($room['private_kind'])){
+    if(isset($room['private_kind']) === false){
       $guard=alphanoSessionGuard($chat);
       if(!(int)$db->query('SELECT GET_LOCK(?,5) acquired',[$guard])[0]['acquired']){ throw new DomainException('Regia occupata, riprova.',409); }
       register_shutdown_function(static function()use($db,$guard){$db->query('SELECT RELEASE_LOCK(?)',[$guard]);});
       aiQuestTick($chat);
 
-      if(str_starts_with(trim($text),'#')){ $s=alphanoSessionCurrent($chat);if($s&&!alphanoSessionCanManage($idpg,$chat)){ throw new DomainException('La regia di questa sessione appartiene al Master che la dirige.',403); } $q=aiQuestRow($chat);if($q&&$q['mode']==='human'&&((int)$q['conductor_id']!==$idpg||!aiConductorCan($idpg,$chat))){ throw new DomainException('La regia di questa quest appartiene al Master che l’ha presa in carico.',403); } }
+      if(str_starts_with(trim($text),'#') === true){ $s=alphanoSessionCurrent($chat);if($s&&!alphanoSessionCanManage($idpg,$chat)){ throw new DomainException('La regia di questa sessione appartiene al Master che la dirige.',403); } $q=aiQuestRow($chat);if($q&&$q['mode']==='human'&&((int)$q['conductor_id']!==$idpg||!aiConductorCan($idpg,$chat))){ throw new DomainException('La regia di questa quest appartiene al Master che l’ha presa in carico.',403); } }
     }
     if($atomicChat){
-        if($hasDeclaration&&(isset($room['private_kind'])||preg_match('/^(?:\/\/|[$&#])/u',ltrim($text)))){ throw new DomainException('Seleziona un’abilità soltanto per un’azione pubblica in gioco.',422); }
+        if($hasDeclaration&&(isset($room['private_kind']) === true||preg_match('/^(?:\/\/|[$&#])/u',ltrim($text)))){ throw new DomainException('Seleziona un’abilità soltanto per un’azione pubblica in gioco.',422); }
         $db->beginTransaction();
         $db->query('SELECT chat_key FROM ai_rooms WHERE chat_key=? FOR UPDATE',[$chat]);
         $db->query('SELECT id FROM utenti WHERE id=? FOR UPDATE',[$idpg]);
         $saved=$db->query('SELECT payload_hash,response_json FROM rpg_chat_receipts WHERE player_id=? AND chat_key=? AND request_key=?',[$idpg,$chat,$requestId])[0]??null;
         if($saved){if(!hash_equals($saved['payload_hash'],$skillHash)){ throw new DomainException(S1192_CHAT_MESSAGES_PHP_C9C1E4_IDENTIFICATIVO_GIA_USATO_PER_UN_AL,409); }$db->commit();session_write_close();echo strip_tags(json_encode(json_decode($saved['response_json'], true, 512, JSON_THROW_ON_ERROR),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));exit;}
         if($abilityId){$ability=rpgGetAbility('pg',$idpg,$abilityId);rpgCombatAssertEquipment('pg',$idpg,$ability);}if($itemId){require_once __DIR__.'/../libs/item-engine.inc.php';itemInstance($itemId,$idpg,true);if(!aiQuestRow($chat)){ throw new DomainException('Per dichiarare un oggetto dalla chat serve una quest attiva. Fuori quest usa l’equipaggiamento.',409); }}
-        if($hasDeclaration&&!str_starts_with(ltrim($text),'+')){ $text='+'.ltrim($text); }
+        if($hasDeclaration&&str_starts_with(ltrim($text),'+') === false){ $text='+'.ltrim($text); }
     }
     $workPrepared=$workId?alphanoWorkPrepare($idpg,$chat,$workId,$text,$workConfirmed,$workQuote):null;
-    if(!isset($room['private_kind'])){ aiQuestCheckTurn($chat,$idpg,$text); }
+    if(isset($room['private_kind']) === false){ aiQuestCheckTurn($chat,$idpg,$text); }
     $GLOBALS['vampiredamage'] = (bool)$room['vampiredamage'];
     $GLOBALS['private_chat'] = isset($room['private_kind']);
     if($atomicChat){ $GLOBALS['alphano_defer_chat_log']=true; }
@@ -142,7 +142,7 @@ try {
     if($abilityId){ $parsed['html'].=rpgCombatBadge($ability); }
     clearOldMessages($chat);
     $messageId = insertHtml($chat, $parsed['html'], $idpg, (int)$parsed['dest'], $parsed['location'], $parsed['lican']);
-    if(!isset($room['private_kind'])){ alphanoSessionCaptureMessage($chat,$messageId,$idpg,$text,(int)$parsed['dest']); }
+    if(isset($room['private_kind']) === false){ alphanoSessionCaptureMessage($chat,$messageId,$idpg,$text,(int)$parsed['dest']); }
     require_once __DIR__.'/../libs/board-games.inc.php';bgNarrative($chat,$idpg,(int)$parsed['dest'],$text,$messageId);
     $result = ['ok'=>true, 'id' => $messageId, 'location' => $parsed['location']];
     if($workPrepared){$result['work']=alphanoWorkComplete($idpg,$chat,$requestId,$messageId,$workPrepared);}
@@ -163,7 +163,7 @@ try {
     session_write_close();
     echo json_encode($result, JSON_THROW_ON_ERROR); // nosemgrep -- escaped/sanitized output
 } catch (Throwable $e) {
-    if(isset($db)&&$db->inTransaction()){ $db->rollBack(); }
+    if(isset($db) === true&&$db->inTransaction()){ $db->rollBack(); }
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_write_close();
     }
@@ -177,7 +177,7 @@ try {
         error_log($entry."\n",3,dirname(__DIR__).'/private/chat-errors.log');
     }
     $failure=['error' => $status === 500 ? 'Invio non riuscito. Riprova.' : $e->getMessage()];
-    if(isset($reference)){ $failure['reference']=$reference; }
+    if(isset($reference) === true){ $failure['reference']=$reference; }
     if($e instanceof AlphanoRentalExpired){ $failure['rental_expired']=$e->rental; }
     if(class_exists('AIQuestTurnException',false)&&$e instanceof AIQuestTurnException){
         try{$failure['notice']=['kind'=>'quest_turn','quest'=>aiQuestPublic($chat,$idpg)];}catch(Throwable $ignored){/* L'errore originale resta disponibile anche senza lo stato aggiornato. */}

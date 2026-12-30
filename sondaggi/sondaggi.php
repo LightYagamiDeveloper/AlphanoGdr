@@ -10,9 +10,9 @@ $db=connectDB();
 $message='';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST') {
     alphanoRequireCsrf();
-    if (isset($_POST['vota']) || isset($_POST['id'])) {
+    if (isset($_POST['vota']) === true || isset($_POST['id']) === true) {
         $answer=$_POST['vota'] ?? '';$pollId=$_POST['id'] ?? '';
-        if (!is_scalar($answer) || !is_scalar($pollId) || !preg_match('/^[1-9]\d*$/D',(string)$answer) || !preg_match('/^[1-9]\d*$/D',(string)$pollId)) {
+        if (is_scalar($answer) === false || is_scalar($pollId) === false || !preg_match('/^[1-9]\d*$/D',(string)$answer) || !preg_match('/^[1-9]\d*$/D',(string)$pollId)) {
             alphanoFail('Scegli una risposta valida.',400);
         }
         try { vote((int)$answer,(int)$pollId,$pgid);$message='Il tuo voto è registrato.'; }

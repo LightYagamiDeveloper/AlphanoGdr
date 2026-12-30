@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_API_TRASFERIMENTI_PHP_D8A7D6_PARAMETRI_NON_ESAURIENTI')) { define('S1192_API_TRASFERIMENTI_PHP_D8A7D6_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
-if (!defined('S1192_API_TRASFERIMENTI_PHP_6EC092_PERMESSI_INSUFFICIENTI')) { define('S1192_API_TRASFERIMENTI_PHP_6EC092_PERMESSI_INSUFFICIENTI', 'Permessi insufficienti'); }
+if (defined('S1192_API_TRASFERIMENTI_PHP_D8A7D6_PARAMETRI_NON_ESAURIENTI') === false) { define('S1192_API_TRASFERIMENTI_PHP_D8A7D6_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
+if (defined('S1192_API_TRASFERIMENTI_PHP_6EC092_PERMESSI_INSUFFICIENTI') === false) { define('S1192_API_TRASFERIMENTI_PHP_6EC092_PERMESSI_INSUFFICIENTI', 'Permessi insufficienti'); }
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         header('Content-Type: application/json; charset=utf-8'); echo json_encode(['success'=>false,'error'=>true,'message'=>'Parametri non validi']);
         exit;
@@ -55,7 +55,7 @@ try {
     )[0] ?? null;
 
     if (!$user) { respond(['success'=>false,'error'=>true,'message'=>'Utente non trovato']); }
-    if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true)) { http_response_code(403); respond(['success'=>false,'error'=>true,'message'=>'Non puoi amministrare i tuoi soldi quando sei morto']); }
+    if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true) === true) { http_response_code(403); respond(['success'=>false,'error'=>true,'message'=>'Non puoi amministrare i tuoi soldi quando sei morto']); }
 
     $corp          = (int)$user['corporazione'];
     $pgname        =  (string)$user['nome'];
@@ -71,9 +71,9 @@ try {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST') { alphanoRequireCsrf(true); }
 
 
-    if (in_array($azione,['adminorder','admintransf','consegna','prendiincarico'],true)) {
+    if (in_array($azione,['adminorder','admintransf','consegna','prendiincarico'],true) === true) {
         foreach (['id','prezzo','qta'] as $field) {
-            if (isset($_POST[$field]) && commercioIntero($_POST[$field],1,$field==='qta' ? 10000 : 2147483647)===null) {
+            if (isset($_POST[$field]) === true && commercioIntero($_POST[$field],1,$field==='qta' ? 10000 : 2147483647)===null) {
                 http_response_code(400); respond(['success'=>false,'error'=>true,'message'=>alphanoCurrencyText('Inserisci quantità e Corone intere nei limiti consentiti')]);
             }
         }
@@ -141,7 +141,7 @@ try {
         $isOwner = $row && ((int)$row['pg'] === $idpg);
 
         // 1) ACCETTA (sia corp che proprietario)
-        if (isset($_POST['accetta'])) {
+        if (isset($_POST['accetta']) === true) {
             if (!$isAdminTransf && !$isOwner) {
                 respond(['success'=>false,'error'=>true,'message'=>S1192_API_TRASFERIMENTI_PHP_6EC092_PERMESSI_INSUFFICIENTI]);
             }
@@ -149,7 +149,7 @@ try {
         }
 
         // 2) ELIMINA (corp o pg proprietario)
-        if (isset($_POST['elimina'])) {
+        if (isset($_POST['elimina']) === true) {
             if (!$isAdminTransf && !$isOwner) {
                 respond(['success'=>false,'error'=>true,'message'=>S1192_API_TRASFERIMENTI_PHP_6EC092_PERMESSI_INSUFFICIENTI]);
             }
@@ -163,7 +163,7 @@ try {
         }
 
         // 3) CONTRO-PROPOSTA (prezzo) – corp o pg
-        if (isset($_POST['prezzo'])
+        if (isset($_POST['prezzo']) === true
             && is_numeric($_POST['prezzo'])
             && (float)$_POST['prezzo'] > 0
         ) {
@@ -177,7 +177,7 @@ try {
                 $idpg,
                 (float)$_POST['prezzo'],
                 $newState,
-                isset($_POST['qta']) ? (int)$_POST['qta'] : null
+                isset($_POST['qta']) === true ? (int)$_POST['qta'] : null
             );
             respond([
                 'success'=>$ok,

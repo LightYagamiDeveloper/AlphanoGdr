@@ -30,34 +30,34 @@ $profileFields = [
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     alphanoRequireCsrf();
     $input = $_POST;
-    if (isset($input['azione']) && !is_string($input['azione'])) { alphanoFail('Azione non valida.', 400); }
+    if (isset($input['azione']) === true && is_string($input['azione']) === false) { alphanoFail('Azione non valida.', 400); }
     $action = $input['azione'] ?? '';
     if ($action === 'cancel') {
         header('Location: ./?Id=' . $idpg);
         exit;
     }
-    foreach (['txtpass', 'current_password'] as $passwordField) { if (isset($input[$passwordField]) && !is_string($input[$passwordField])) { alphanoFail('Password non valida.', 400); } }
+    foreach (['txtpass', 'current_password'] as $passwordField) { if (isset($input[$passwordField]) === true && is_string($input[$passwordField]) === false) { alphanoFail('Password non valida.', 400); } }
     if ($action === 'loadfile') {
         $upload = $_FILES['fileprofilo'] ?? [];
         if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ($upload['size'] ?? 0) > min(MAX_UPLOAD_FILE_SIZE, 1048576)
-            || !is_uploaded_file($upload['tmp_name'] ?? '') || strtolower(pathinfo($upload['name'] ?? '', PATHINFO_EXTENSION)) !== 'json') {
+            || is_uploaded_file($upload['tmp_name'] ?? '') === false || strtolower(pathinfo($upload['name'] ?? '', PATHINFO_EXTENSION)) !== 'json') {
             alphanoFail('Carica un file JSON valido (massimo 1 MB).', 400);
         }
         try { $decoded=json_decode(ltrim(file_get_contents($upload['tmp_name']), "\xEF\xBB\xBF"), true, 64, JSON_THROW_ON_ERROR); }
         catch (JsonException $e) { alphanoFail('Il backup JSON non è valido.',400); }
-        if (!isset($decoded['profilo']) || !is_array($decoded['profilo'])) { alphanoFail('Il backup non contiene un profilo.',400); }
+        if (isset($decoded['profilo']) === false || is_array($decoded['profilo']) === false) { alphanoFail('Il backup non contiene un profilo.',400); }
         $input = $decoded['profilo'];
         // Backups from the old controller used txtamicizie/txtstoriapg/txtprovincia.
         foreach (['txtamicizie'=>'txtamici','txtstoriapg'=>'txtstoria','txtprovincia'=>'provincia'] as $old=>$new) {
-            if (isset($input[$old]) && !isset($input[$new])) { $input[$new]=$input[$old]; }
+            if (isset($input[$old]) === true && isset($input[$new]) === false) { $input[$new]=$input[$old]; }
         }
     }
     if ($action === 'savefile') {
         $export=[];
         foreach ($profileFields as $field=>$key) {
-            if (isset($input[$key]) && !is_scalar($input[$key])) { alphanoFail('Valore non valido per '.$key,400); }
+            if (isset($input[$key]) === true && is_scalar($input[$key]) === false) { alphanoFail('Valore non valido per '.$key,400); }
             $export[$key]=(string)($input[$key] ?? $row[$field] ?? '');
-            if(in_array($field,['telegram','discord'],true)){try{$export[$key]=alphanoProfileContactValue($field,$export[$key]);}catch(DomainException $e){alphanoFail($e->getMessage(),400);}}
+            if(in_array($field,['telegram','discord'],true) === true){try{$export[$key]=alphanoProfileContactValue($field,$export[$key]);}catch(DomainException $e){alphanoFail($e->getMessage(),400);}}
         }
         header('Content-Type: application/json; charset=utf-8');
         header('Content-Disposition: attachment; filename="profilo_'.$idpg.'.json"');
@@ -66,43 +66,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $sets=[]; $params=[];
     foreach ($profileFields as $field=>$key) {
-        if (!array_key_exists($key,$input)) { continue; }
-        if (!is_scalar($input[$key])) { alphanoFail('Valore non valido per '.$key,400); }
+        if (array_key_exists($key,$input) === false) { continue; }
+        if (is_scalar($input[$key]) === false) { alphanoFail('Valore non valido per '.$key,400); }
         $value=(string)$input[$key];
-        if(in_array($field,['telegram','discord'],true)){
+        if(in_array($field,['telegram','discord'],true) === true){
             if(!alphanoProfileContactsReady()){ alphanoFail('Contatti temporaneamente non disponibili.',503); }
             try{$value=alphanoProfileContactValue($field,$value);}catch(DomainException $e){alphanoFail($e->getMessage(),400);}
         }
         if (strlen($value)>100000) { alphanoFail('Testo troppo lungo.',400); }
-        if (in_array($field,['avatar','avatar2','banner','banner2','musica','musica2'],true)) {
+        if (in_array($field,['avatar','avatar2','banner','banner2','musica','musica2'],true) === true) {
             $value=trim($value);
             if (strlen($value)>255 || ($value!=='' && preg_match('/[\x00-\x20<>"\x27]/',$value))
                 || ($value!=='' && preg_match('/^[a-z][a-z0-9+.-]*:/i',$value) && !preg_match('#^https?://#i',$value))) { alphanoFail('Indirizzo immagine o audio non valido.',400); }
         }
-        if (in_array($field,['provincia','contatti'],true) && strlen($value)>($field==='provincia'?50:255)) { alphanoFail('Campo troppo lungo: '.$key,400); }
+        if (in_array($field,['provincia','contatti'],true) === true && strlen($value)>($field==='provincia'?50:255)) { alphanoFail('Campo troppo lungo: '.$key,400); }
         $sets[]='`'.$field.'`=?'; $params[]=$value;
     }
-    if (!empty($input['txtpass']) && $action !== 'loadfile') {
+    if (empty($input['txtpass']) === false && $action !== 'loadfile') {
         $password=(string)$input['txtpass'];
         if (strlen($password)<8 || strlen($password)>200) { alphanoFail('La password deve contenere almeno 8 caratteri.',400); }
         if (!alphanoPasswordVerify((string)($input['current_password'] ?? ''), $row['password'])) { alphanoFail('La password attuale non è corretta.',400); }
         $sets[]='password=?'; $params[]=password_hash($password,PASSWORD_DEFAULT);
     }
-    if (empty($row['upload'])) {
+    if (empty($row['upload']) === true) {
         foreach (['filemusica','filemusica2'] as $key) { if (($_FILES[$key]['error'] ?? UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE) { alphanoFail('Caricamento file non abilitato per questo profilo.',403); } }
     }
     {
         foreach (['avatar'=>'fileavatar','avatar2'=>'fileavatar2','banner'=>'filebanner','banner2'=>'filebanner2','musica'=>'filemusica','musica2'=>'filemusica2'] as $field=>$key) {
-            if(str_starts_with($field,'musica')&&empty($row['upload'])){ continue; }
+            if(str_starts_with($field,'musica') === true&&empty($row['upload']) === true){ continue; }
             $file=$_FILES[$key] ?? [];
             if (($file['error'] ?? UPLOAD_ERR_NO_FILE)===UPLOAD_ERR_NO_FILE) { continue; }
-            if (($file['error'] ?? -1)!==UPLOAD_ERR_OK || ($file['size'] ?? 0)>MAX_UPLOAD_FILE_SIZE || !is_uploaded_file($file['tmp_name'] ?? '')) { alphanoFail('Caricamento non riuscito o file troppo grande.',400); }
+            if (($file['error'] ?? -1)!==UPLOAD_ERR_OK || ($file['size'] ?? 0)>MAX_UPLOAD_FILE_SIZE || is_uploaded_file($file['tmp_name'] ?? '') === false) { alphanoFail('Caricamento non riuscito o file troppo grande.',400); }
             $mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-            $types=(str_starts_with($field,'avatar')||str_starts_with($field,'banner')) ? ['image/jpeg'=>'jpg','image/png'=>'png','image/gif'=>'gif','image/webp'=>'webp'] : ['audio/mpeg'=>'mp3','audio/ogg'=>'ogg','application/ogg'=>'ogg','audio/wav'=>'wav','audio/x-wav'=>'wav'];
-            if (!isset($types[$mime])) { alphanoFail('Formato file non consentito.',400); }
-            if(str_starts_with($mime,'image/')){$dimensions=@getimagesize($file['tmp_name']);if(!$dimensions||$dimensions[0]*$dimensions[1]>36000000){ alphanoFail('Immagine non valida o troppo grande (massimo 36 megapixel).',400); }}
+            $types=(str_starts_with($field,'avatar') === true||str_starts_with($field,'banner') === true) ? ['image/jpeg'=>'jpg','image/png'=>'png','image/gif'=>'gif','image/webp'=>'webp'] : ['audio/mpeg'=>'mp3','audio/ogg'=>'ogg','application/ogg'=>'ogg','audio/wav'=>'wav','audio/x-wav'=>'wav'];
+            if (isset($types[$mime]) === false) { alphanoFail('Formato file non consentito.',400); }
+            if(str_starts_with($mime,'image/') === true){$dimensions=@getimagesize($file['tmp_name']);if(!$dimensions||$dimensions[0]*$dimensions[1]>36000000){ alphanoFail('Immagine non valida o troppo grande (massimo 36 megapixel).',400); }}
             $directory=HTMLROOT.'/profili/pg/'.$idpg;
-            if (!is_dir($directory) && !mkdir($directory,0755,true)) { throw new AlphanoProfileException('Impossibile creare la cartella del profilo'); }
+            if (is_dir($directory) === false && !mkdir($directory,0755,true)) { throw new AlphanoProfileException('Impossibile creare la cartella del profilo'); }
             $filename=$field.'-'.bin2hex(random_bytes(8)).'.'.$types[$mime];
             if (!move_uploaded_file($file['tmp_name'],$directory.'/'.$filename)) { throw new AlphanoProfileException('Caricamento non riuscito'); }
             $sets[]='`'.$field.'`=?'; $params[]='/profili/pg/'.$idpg.'/'.$filename;
@@ -111,10 +111,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db->beginTransaction();
     try {
         if ($sets) { $params[]=$idpg; $db->execute('UPDATE utenti SET '.implode(',',$sets).' WHERE id=?',$params); }
-        if (isset($input['experience_present'])) {
+        if (isset($input['experience_present']) === true) {
             $patch=[];
             foreach (['map_effects','map_lighting','ambient_sound','notification_sound'] as $key) {
-                if (isset($input[$key]) && $input[$key] !== '1') { alphanoFail('Preferenza non valida.',400); }
+                if (isset($input[$key]) === true && $input[$key] !== '1') { alphanoFail('Preferenza non valida.',400); }
                 $patch[$key]=isset($input[$key]);
             }
             foreach (['ambient_volume','notification_volume'] as $key) {
@@ -123,8 +123,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $patch[$key]=$value;
             }
             $patch['sound_theme']=$input['sound_theme']??'';
-            if(isset($input['relationship_effects'])){ $patch['relationship_effects']=$input['relationship_effects']; }
-            if(isset($input['chess_skin'])){ $patch['chess_skin']=$input['chess_skin']; }
+            if(isset($input['relationship_effects']) === true){ $patch['relationship_effects']=$input['relationship_effects']; }
+            if(isset($input['chess_skin']) === true){ $patch['chess_skin']=$input['chess_skin']; }
             foreach(alphanoEmailCategories() as $key=>$_){ $patch['email_'.$key]=isset($input['email_'.$key]); }
             alphanoExperienceSave($idpg,$patch);
         }

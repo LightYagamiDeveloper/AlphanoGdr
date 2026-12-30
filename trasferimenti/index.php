@@ -24,7 +24,7 @@ $user = $db->query(
 if (!$user) {
     die('Utente non trovato.');
 }
-if (in_array((int)$user['razza'], [ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT], true)) {
+if (in_array((int)$user['razza'], [ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT], true) === true) {
     http_response_code(403);
     die('Non puoi amministrare i tuoi soldi quando sei morto.');
 }

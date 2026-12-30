@@ -10,9 +10,9 @@ foreach (['8.3.36'=>false,'8.4.0'=>false,'8.4.26'=>false,'8.4.27'=>true,'8.5.0'=
     if (alphanoPhpSupported($version) && (alphanoRuntimeWarning($version)!=='')===$patched) throw new RuntimeException('Unexpected warning: '.$version);
 }
 $warning=alphanoRuntimeWarning('8.4.26');
-if (!str_contains($warning,'Puoi continuare') || !str_contains($warning,'non corregge le vulnerabilità')) throw new RuntimeException('Missing clear nonblocking warning.');
+if (str_contains($warning,'Puoi continuare') === false || str_contains($warning,'non corregge le vulnerabilità') === false) throw new RuntimeException('Missing clear nonblocking warning.');
 ob_start();alphanoStatusPage('Prova <titolo>', '<script>alert(1)</script>');$html=ob_get_clean();
-if (str_contains($html,'<script>') || !str_contains($html,'&lt;script&gt;') || !str_contains($html,'account-recovery-card') || !str_contains($html,'data-page-heading')) throw new RuntimeException('Unsafe or unstyled system message.');
+if (str_contains($html,'<script>') === true || str_contains($html,'&lt;script&gt;') === false || str_contains($html,'account-recovery-card') === false || str_contains($html,'data-page-heading') === false) throw new RuntimeException('Unsafe or unstyled system message.');
 echo "PASS PHP compatibility, nonblocking security recommendations and styled escaped feedback\n";
 
 require dirname(__DIR__).'/libs/runtime-setup.inc.php';
@@ -22,7 +22,7 @@ $original="AddHandler av-php8 .php\n# Existing rules\nRewriteEngine On\nRewriteR
 try {
  file_put_contents($folder.'/.htaccess',$original);
  alphanoRuntimeSelectPhp84($folder);$updated=file_get_contents($folder.'/.htaccess');
- if(file_get_contents($folder.'/private/php-runtime-original.htaccess')!==$original || !str_contains($updated,trim($original)) || !str_contains($updated,'AddHandler av-php84 .php')) throw new RuntimeException('PHP selector did not preserve configuration and backup.');
+ if(file_get_contents($folder.'/private/php-runtime-original.htaccess')!==$original || str_contains($updated,trim($original)) === false || str_contains($updated,'AddHandler av-php84 .php') === false) throw new RuntimeException('PHP selector did not preserve configuration and backup.');
  alphanoRuntimeSelectPhp84($folder);
  if(file_get_contents($folder.'/.htaccess')!==$updated) throw new RuntimeException('PHP selection must be idempotent.');
  file_put_contents($folder.'/config/local.php','<?php return [];');$refused=false;

@@ -22,7 +22,7 @@ $db   = db();
 // ------------------------------------------------------------------
 // RESET “ho letto tutto”
 // ------------------------------------------------------------------
-if (isset($_GET['action']) && $_GET['action'] === 'reset') {
+if (isset($_GET['action']) === true && $_GET['action'] === 'reset') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') { error('Metodo non consentito',405); }
     alphanoRequireCsrf(true);
     $now = time();
@@ -111,7 +111,7 @@ if ($tmp) {
 // ------------------------------------------------------------------
 // 12) Nessun evento?
 // ------------------------------------------------------------------
-if (empty($items)) {
+if (empty($items) === true) {
     $items[] = 'Nessun Nuovo Evento da segnalare.';
 }
 

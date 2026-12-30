@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_79D460_PERMESSI_INSUFFICIENTI')) { define('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_79D460_PERMESSI_INSUFFICIENTI', 'Permessi insufficienti'); }
-if (!defined('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_D5A049_PARAMETRI_NON_ESAURIENTI')) { define('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_D5A049_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
+if (defined('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_79D460_PERMESSI_INSUFFICIENTI') === false) { define('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_79D460_PERMESSI_INSUFFICIENTI', 'Permessi insufficienti'); }
+if (defined('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_D5A049_PARAMETRI_NON_ESAURIENTI') === false) { define('S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_D5A049_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         header('Content-Type: application/json; charset=utf-8'); echo json_encode(['success'=>false,'error'=>true,'message'=>'Parametri non validi']);
         exit;
@@ -49,14 +49,14 @@ try {
         [$idpg]
     )[0] ?? null;
 
-    if (!$user || (!$user['corporazione'] && empty($user['admin']))) {
+    if (!$user || (!$user['corporazione'] && empty($user['admin']) === true)) {
         respond(['success'=>false,'error'=>true,'message'=>'Nessuna corporazione selezionata']);
     }
 
     try{$corp=alphanoCorporationContext($user,$_POST['corp']??$_GET['corp']??null);}catch(DomainException $e){http_response_code($e->getCode());respond(['success'=>false,'error'=>true,'message'=>$e->getMessage()]);}
     $pgname        = $user['nome'];
     $isAdminTransf = !empty($user['admin']) || (bool)$user['admintrasfcorp'] || (bool)$user['admincorporazione'];
-    if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true)) { http_response_code(403); respond(['success'=>false,'error'=>true,'message'=>'Non puoi gestire il commercio quando sei morto']); }
+    if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true) === true) { http_response_code(403); respond(['success'=>false,'error'=>true,'message'=>'Non puoi gestire il commercio quando sei morto']); }
     $isAdminCorp   = !empty($user['admin']) || (bool)$user['admincorporazione'];
 
     // ─── leggi azione ────────────────────────────────────────────────────────
@@ -67,9 +67,9 @@ try {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST') { alphanoRequireCsrf(true); }
 
 
-    if (in_array($azione,['adminorder','admintransf','consegna','prendiincarico'],true)) {
+    if (in_array($azione,['adminorder','admintransf','consegna','prendiincarico'],true) === true) {
         foreach (['id','prezzo','qta'] as $field) {
-            if (isset($_POST[$field]) && commercioIntero($_POST[$field],1,$field==='qta' ? 10000 : 2147483647)===null) {
+            if (isset($_POST[$field]) === true && commercioIntero($_POST[$field],1,$field==='qta' ? 10000 : 2147483647)===null) {
                 http_response_code(400); respond(['success'=>false,'error'=>true,'message'=>alphanoCurrencyText('Inserisci quantità e Corone intere nei limiti consentiti')]);
             }
         }
@@ -104,12 +104,12 @@ case 'admintransf':
         respond(['success'=>false,'error'=>true,'message'=>S1192_API_CORPORAZIONI_TRASFERIMENTI_PHP_D5A049_PARAMETRI_NON_ESAURIENTI]);
     }
 
-    if (isset($_POST['accetta'])) {
+    if (isset($_POST['accetta']) === true) {
         $msg = finalizeTransf($id, $idpg);
         respond(['success'=>in_array($msg,['Trasferimento avvenuto correttamente','Ordine accettato con successo'],true),'message'=>$msg]);
     }
 
-    if (isset($_POST['elimina'])) {
+    if (isset($_POST['elimina']) === true) {
         $ok  = rejectTransf($id, $idpg);
         $msg = $ok
              ? 'Trasferimento eliminato con successo'
@@ -214,7 +214,7 @@ case 'admintransf':
         $tras = $db->query("SELECT id FROM trasferimenti WHERE corp = ?", [$corp]);
         $ids  = [];
         foreach ($tras as $r) {
-            if (isset($_POST[$r['id']]) && $_POST[$r['id']] === 's') {
+            if (isset($_POST[$r['id']]) === true && $_POST[$r['id']] === 's') {
                 $ids[] = (int)$r['id'];
             }
         }

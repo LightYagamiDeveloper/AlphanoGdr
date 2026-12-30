@@ -5,9 +5,9 @@ require_once __DIR__ . '/../libs/libpg.inc.php';
 require_once __DIR__ . '/../libs/libgrafica.inc.php';
 $idpg=GetIDPG(true);
 $user=alphanoUser();
-if (empty($user['admin']) && empty($user['sindaco'])) { alphanoFail('Accesso negato.',403); }
+if (empty($user['admin']) === true && empty($user['sindaco']) === true) { alphanoFail('Accesso negato.',403); }
 $mayorCity=null;
-if (empty($user['admin'])) {
+if (empty($user['admin']) === true) {
     $mayorCity=getDB()->query('SELECT c.city FROM city c JOIN araldiche a ON a.city=c.id WHERE a.id=?',[(int)$user['araldica']])[0]['city'] ?? null;
     if (!$mayorCity) { alphanoFail('Città non trovata.',404); }
 }

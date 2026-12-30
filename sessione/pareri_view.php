@@ -1,15 +1,15 @@
 <?php
-if (!isset($id,$db,$idpg)) { http_response_code(404); exit('Apri i pareri dalla lista sessioni'); }
+if (isset($id,$db,$idpg) === false) { http_response_code(404); exit('Apri i pareri dalla lista sessioni'); }
 $id = (int)$id;
 $session = $db->query('SELECT * FROM sessioni WHERE id=? AND run=0', [$id])[0] ?? null;
 if (!$session) { http_response_code(404); exit('Sessione chiusa non trovata'); }
 $participants = array_filter(explode(';', $session['partecipanti']));
 $canVote = in_array((string)$idpg,$participants,true) && $idpg !== (int)$session['masterin'] && $idpg !== (int)$session['masterout'];
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($azione,['aggiungiparere','modificaparere'],true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($azione,['aggiungiparere','modificaparere'],true) === true) {
     alphanoRequireCsrf();
     if (!$canVote) { http_response_code(403); exit('Non puoi votare questa sessione'); }
     $vote = filter_var($_POST['parere'] ?? null,FILTER_VALIDATE_INT);
-    if (!in_array($vote,[-1,0,1],true)) { http_response_code(400); exit('Voto non valido'); }
+    if (in_array($vote,[-1,0,1],true) === false) { http_response_code(400); exit('Voto non valido'); }
     $motivation = trim((string)($_POST['motivazione'] ?? ''));
     $old = $db->query('SELECT pg FROM parerisessioni WHERE sessione=? AND pg=?', [$id,$idpg]);
     if ($old) { $db->execute('UPDATE parerisessioni SET parere=?,motivazione=? WHERE sessione=? AND pg=?', [$vote,$motivation,$id,$idpg]); }

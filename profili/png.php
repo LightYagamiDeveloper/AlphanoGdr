@@ -9,13 +9,13 @@ require_once __DIR__.'/../libs/npc-mortality.inc.php';
 alphanoRequireLogin();
 $viewer = alphanoUser();
 $rawId = $_GET['Id'] ?? '';
-if (!is_string($rawId) || filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) { alphanoFail('Personaggio non valido.', 400); }
+if (is_string($rawId) === false || filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) { alphanoFail('Personaggio non valido.', 400); }
 $id = (int)$rawId;
 $death=alphanoNpcDeath($id);
 $npc = aiDb()->query('SELECT n.*,COALESCE(m.title,n.chat_key) AS title,m.chat AS public_chat FROM ai_npcs n LEFT JOIN mappe m ON m.chat_key=n.chat_key COLLATE utf8mb4_unicode_ci WHERE n.id=?', [$id])[0] ?? null;
 // The immutable memorial remains reachable even if a location or live cast row is retired.
 if(!$npc&&$death){ $npc=['id'=>$id,'name'=>$death['npc_name'],'chat_key'=>$death['chat_key'],'title'=>$death['place_name'],'active'=>0,'profile'=>$death['profile_snapshot'],'public_chat'=>0]; }
-if (!$npc || (!$death&&empty($npc['public_chat'])) || (!(int)$npc['active'] && !$death && !alphanoRelationsStaff((int)$viewer['id']) && (int)aiNpcProfile($npc)['hit_points']>0)) { alphanoFail('Personaggio non disponibile.', 404); }
+if (!$npc || (!$death&&empty($npc['public_chat']) === true) || (!(int)$npc['active'] && !$death && !alphanoRelationsStaff((int)$viewer['id']) && (int)aiNpcProfile($npc)['hit_points']>0)) { alphanoFail('Personaggio non disponibile.', 404); }
 $profile = aiNpcProfile($npc);
 if($death||(int)$profile['hit_points']<=0){require __DIR__.'/../templates/profiles/npc-memorial.php';closePage();exit;}
 $profile['money']=aiNpcBalance($id);
@@ -54,14 +54,14 @@ $sheet = [
 $game=aiNpcGame($id);
 $sheet['design']=alphanoProfileDesign(['name'=>$npc['name'],'sex'=>$profile['sex'],'race'=>$profile['race_id'],'corp'=>$profile['corporation_id'],'org'=>$profile['organization_id'],'corp_rank'=>$game['corporation_office_id'],'org_rank'=>$game['organization_office_id'],'heraldry'=>$profile['heraldry_id'],'alignment_code'=>$profile['alignment'],'alignment'=>processAl($profile['alignment']),'hp'=>$profile['hit_points'],'location'=>$npc['title']]);
 $ethnicityName=GetEtnia((int)$profile['ethnicity_id'])?:'Origine non indicata';
-$sheet['origin_label']=$ethnicityName.(!empty($profile['age'])?' · '.(int)$profile['age'].' anni':'');
+$sheet['origin_label']=$ethnicityName.(empty($profile['age']) === false?' · '.(int)$profile['age'].' anni':'');
 $sheet['origin_image']=alphanoEthnicityArt($ethnicityName);
 $sheet['status_label']='Personaggio di scena';
 $sheet['relations_staff']=alphanoRelationsStaff((int)$viewer['id']);
 $selectedPlayer=(int)$viewer['id'];
-if(isset($_GET['player'])){
+if(isset($_GET['player']) === true){
     if(!$sheet['relations_staff']){ alphanoFail('Consultazione riservata allo staff di gioco.',403); }
-    if(!is_string($_GET['player'])||!ctype_digit($_GET['player'])||(int)$_GET['player']<1){ alphanoFail('Personaggio non valido.',400); }
+    if(is_string($_GET['player']) === false||ctype_digit($_GET['player']) === false||(int)$_GET['player']<1){ alphanoFail('Personaggio non valido.',400); }
     $selectedPlayer=(int)$_GET['player'];
 }
 $sheet['relation_read_only']=$sheet['relations_staff']&&isset($_GET['player']);
@@ -72,7 +72,7 @@ if($sheet['relations_staff']){ $sheet['relation_overview']=$sheet['npc_social'][
 $sheet['npc_id']=$id;$sheet['npc_rules']=aiSocialRules($id);
 $sheet['rpg_kind']='npc';$sheet['rpg_id']=$id;$sheet['race_id']=(int)$profile['race_id'];
 array_splice($sheet['sections'],1,0,[['id'=>'progressione','title'=>'Caratteristiche e abilità','icon'=>'swords','rows'=>[],'template'=>'progression']]);
-if (!empty($viewer['admin'])) { $sheet['actions'][] = ['title' => 'Modifica personaggio', 'icon' => 'settings', 'url' => '/admin/master-ia.php?chat=' . rawurlencode($npc['chat_key']) . '&npc=' . $id]; }
+if (empty($viewer['admin']) === false) { $sheet['actions'][] = ['title' => 'Modifica personaggio', 'icon' => 'settings', 'url' => '/admin/master-ia.php?chat=' . rawurlencode($npc['chat_key']) . '&npc=' . $id]; }
 $sheet['sections']=alphanoProfileCompactSections($sheet['sections']);
 array_unshift($sheet['sections'],['id'=>'conoscenza','title'=>'Conoscenza','icon'=>'users','rows'=>[],'template'=>'npc-knowledge']);
 $banner=alphanoProfileDefaultBanner();$sheet['art']=['url'=>$banner,'default'=>$banner];

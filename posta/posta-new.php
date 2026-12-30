@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/kernel.inc.php';
 alphanoRequireLogin();
 foreach (array_merge($_GET, $_POST) as $value) {
-    if (!is_scalar($value)) { alphanoFail('Parametri della posta non validi.', 400); }
+    if (is_scalar($value) === false) { alphanoFail('Parametri della posta non validi.', 400); }
 }
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     alphanoRequireCsrf();
@@ -15,7 +15,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         require_once __DIR__ . '/writeto.php';
         exit;
     }
-    if (in_array($action, ['delete0', 'delete1', 'move'], true)) {
+    if (in_array($action, ['delete0', 'delete1', 'move'], true) === true) {
         require_once __DIR__ . '/deletesel.php';
         exit;
     }

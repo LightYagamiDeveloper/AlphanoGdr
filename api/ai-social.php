@@ -1,22 +1,22 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_API_AI_SOCIAL_PHP_414BE2_GIOCATORE_NON_DISPONIBILE')) { define('S1192_API_AI_SOCIAL_PHP_414BE2_GIOCATORE_NON_DISPONIBILE', 'Giocatore non disponibile.'); }
+if (defined('S1192_API_AI_SOCIAL_PHP_414BE2_GIOCATORE_NON_DISPONIBILE') === false) { define('S1192_API_AI_SOCIAL_PHP_414BE2_GIOCATORE_NON_DISPONIBILE', 'Giocatore non disponibile.'); }
 require_once __DIR__.'/../libs/ai.inc.php';
 require_once __DIR__.'/../libs/revelations.inc.php';
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: private, no-store');
 $db=aiDb();
 try{
     $uid=alphanoRequireLogin(true);$viewer=alphanoUser();$admin=!empty($viewer['admin']);$method=$_SERVER['REQUEST_METHOD'];
-    if(!in_array($method,['GET','POST'],true)){ throw new DomainException('Metodo non consentito.',405); }
-    if($method!=='POST'){ $in=$_GET; }elseif(str_contains($_SERVER['CONTENT_TYPE']??'','application/json')){ $in=alphanoRequestJson(); }else{ $in=$_POST; }
+    if(in_array($method,['GET','POST'],true) === false){ throw new DomainException('Metodo non consentito.',405); }
+    if($method!=='POST'){ $in=$_GET; }elseif(str_contains($_SERVER['CONTENT_TYPE']??'','application/json') === true){ $in=alphanoRequestJson(); }else{ $in=$_POST; }
     if($method==='POST'){ alphanoRequireCsrf(true); }
     $action=aiField($in,'action',40,true);
     if($action==='preferences'&&$method==='GET'){
         echo json_encode($db->query('SELECT character_age,romance_enabled,intimacy_enabled FROM ai_player_preferences WHERE player_id=?',[$uid])[0]??['character_age'=>0,'romance_enabled'=>0,'intimacy_enabled'=>0]);exit;
     }
     if($action==='preferences'&&$method==='POST'){
-        $age=aiInteger($in,'character_age',0,2000);$enabled=aiInteger($in,'romance_enabled',0,1);$intimacy=isset($in['intimacy_enabled'])?aiInteger($in,'intimacy_enabled',0,1):0;
+        $age=aiInteger($in,'character_age',0,2000);$enabled=aiInteger($in,'romance_enabled',0,1);$intimacy=isset($in['intimacy_enabled']) === true?aiInteger($in,'intimacy_enabled',0,1):0;
         if(($enabled||$intimacy)&&$age<18){ throw new DomainException('Le trame romantiche richiedono un personaggio adulto di età dichiarata.',422); }
         $db->beginTransaction();
         $db->execute('INSERT IGNORE INTO ai_player_preferences(player_id,character_age,romance_enabled,updated_at) VALUES(?,0,0,?)',[$uid,time()]);
@@ -43,7 +43,7 @@ try{
     }
     if($action==='admin_load'&&$method==='GET'){
         if(!$admin){ throw new DomainException('Accesso riservato.',403); }
-        $player=isset($in['player_id'])?aiInteger($in,'player_id',1,PHP_INT_MAX):$uid;
+        $player=isset($in['player_id']) === true?aiInteger($in,'player_id',1,PHP_INT_MAX):$uid;
         $identity=aiPlayerIdentity($player);if(!$identity){ throw new DomainException(S1192_API_AI_SOCIAL_PHP_414BE2_GIOCATORE_NON_DISPONIBILE,404); }
         echo json_encode(['npc'=>['id'=>$nid,'name'=>$npc['name']],'rules'=>aiSocialRules($nid),'balance'=>aiNpcBalance($nid),'relation'=>aiRelation($nid,$player), // nosemgrep -- escaped/sanitized output
             'bond'=>aiRelationSummary(aiRelation($nid,$player),aiRomanceAllowed($npc,$identity,aiSocialRules($nid))),'current_context'=>aiRelationContextCurrent($nid,$player),
@@ -54,10 +54,10 @@ try{
             'debts'=>$db->query('SELECT d.*,u.nome FROM ai_npc_debts d JOIN utenti u ON u.id=d.player_id WHERE d.npc_id=?',[$nid])],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
     }
     if($method!=='POST'){ throw new DomainException('Azione non consentita.',405); }
-    if(str_starts_with($action,'admin_')&&!$admin&&!($action==='admin_relation'&&alphanoRelationsEditor($uid))){ throw new DomainException('Accesso riservato.',403); }
+    if(str_starts_with($action,'admin_') === true&&!$admin&&!($action==='admin_relation'&&alphanoRelationsEditor($uid))){ throw new DomainException('Accesso riservato.',403); }
     $db->beginTransaction();$receipt=null;
     if($action==='admin_rules'){
-        if(!is_array($in['settings']??null)||array_is_list($in['settings'])){ throw new DomainException('Impostazioni non valide.',422); }
+        if(is_array($in['settings']??null) === false||array_is_list($in['settings']) === true){ throw new DomainException('Impostazioni non valide.',422); }
         $rules=aiSocialValidate($in['settings']);
         $db->execute('INSERT INTO ai_npc_rules(npc_id,settings,updated_by,updated_at) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE settings=VALUES(settings),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)',[$nid,json_encode($rules,JSON_UNESCAPED_UNICODE),$uid,time()]);
         // Rules belong to the NPC, not the entire room. Existing public turns
@@ -67,11 +67,11 @@ try{
 
         $reason=aiField($in,'reason',500,true);$description=aiField($in,'context_description',AI_RELATION_CONTEXT_MAX);$db->execute('INSERT IGNORE INTO ai_relationships(npc_id,player_id,created_at,updated_at) VALUES(?,?,?,?)',[$nid,$player,time(),time()]);
         $before=$db->query('SELECT * FROM ai_relationships WHERE npc_id=? AND player_id=? FOR UPDATE',[$nid,$player])[0];$after=$before;
-        if(isset($in['revision'])||!$admin||$description!==''){$revision=$in['revision']??'';if(!is_string($revision)||!hash_equals(aiRelationRevision($before),$revision)){ throw new DomainException('Il rapporto o il contesto sono cambiati durante la modifica. Ricarica per conservare le nuove interazioni.',409); }}
+        if(isset($in['revision']) === true||!$admin||$description!==''){$revision=$in['revision']??'';if(is_string($revision) === false||!hash_equals(aiRelationRevision($before),$revision)){ throw new DomainException('Il rapporto o il contesto sono cambiati durante la modifica. Ricarica per conservare le nuove interazioni.',409); }}
         aiInvalidatePairWork($player,$nid,'Rapporto corretto dallo staff: interpretazione da aggiornare.',preserveDialogue:$description==='');
         foreach(AI_RELATION_METRICS as $k=>$_){ $after[$k]=aiInteger($in,$k,in_array($k,['sympathy','trust','respect','honor'],true)?-100:0,100); }
-        $state=aiField($in,'state',30,true);if(!in_array($state,AI_RELATION_STATES,true)){ throw new DomainException('Stato non valido.',422); }
-        if((in_array($state,['interesse','corteggiamento','innamoramento','relazione','crisi','riconciliazione'],true)||$after['attraction']||$after['love']||$after['jealousy'])&&!aiRomanceAllowed($npc,$identity,aiSocialRules($nid))){ throw new DomainException('Età, consenso o disponibilità non consentono una relazione romantica.',422); }
+        $state=aiField($in,'state',30,true);if(in_array($state,AI_RELATION_STATES,true) === false){ throw new DomainException('Stato non valido.',422); }
+        if((in_array($state,['interesse','corteggiamento','innamoramento','relazione','crisi','riconciliazione'],true) === true||$after['attraction']||$after['love']||$after['jealousy'])&&!aiRomanceAllowed($npc,$identity,aiSocialRules($nid))){ throw new DomainException('Età, consenso o disponibilità non consentono una relazione romantica.',422); }
         $after['state']=$state;$keys=[...array_keys(AI_RELATION_METRICS),'state'];
         $db->execute('UPDATE ai_relationships SET '.implode(',',array_map(static fn($k)=>$k.'=?',$keys)).',updated_at=? WHERE npc_id=? AND player_id=?',[...array_map(static fn($k)=>$after[$k],$keys),time(),$nid,$player]);
         if($description!==''){ $after['_context']=aiRelationContextCapture($description); }
@@ -96,7 +96,7 @@ try{
         $db->execute('INSERT INTO ai_relationship_events(npc_id,player_id,before_state,after_state,reason,actor_id,created_at) VALUES(?,?,?,?,?,?,?)',[$nid,$player,json_encode($old??[]),json_encode(['summary'=>$text,'visible'=>$visible,'active'=>$active]),'Correzione memoria: '.$reason,$uid,time()]);
     }elseif($action==='admin_reverse'){
         $original=$db->query('SELECT * FROM ai_npc_transactions WHERE id=? AND npc_id=? FOR UPDATE',[aiInteger($in,'transaction_id',1,PHP_INT_MAX),$nid])[0]??null;
-        if(!$original||str_starts_with($original['kind'],'reversal_')){ throw new DomainException('Movimento da stornare non valido.',422); }
+        if(!$original||str_starts_with($original['kind'],'reversal_') === true){ throw new DomainException('Movimento da stornare non valido.',422); }
         $key='reversal:'.$original['id'];$receipt=$db->query('SELECT * FROM ai_npc_transactions WHERE request_key=?',[$key])[0]??null;
         if(!$receipt){
             $reason=aiField($in,'reason',500,true);$target=(int)$original['player_id'];$amount=(int)$original['amount'];
@@ -110,7 +110,7 @@ try{
             if($po<0||$no<0){ throw new DomainException('Prestito già restituito: ricostruire prima i movimenti successivi.',409); }
             $db->execute('UPDATE ai_npc_debts SET player_owes=?,npc_owes=?,updated_at=? WHERE npc_id=? AND player_id=?',[$po,$no,time(),$nid,$target]);
         }
-    }elseif(in_array($action,['admin_fund','admin_withdraw','admin_theft'],true)){
+    }elseif(in_array($action,['admin_fund','admin_withdraw','admin_theft'],true) === true){
         $player=$action==='admin_theft'?aiInteger($in,'player_id',1,PHP_INT_MAX):$uid;
         $nonce=aiField($in,'request_id',80,true);if(!preg_match('/^[a-zA-Z0-9-]{16,80}$/D',$nonce)){ throw new DomainException('Identificativo non valido.',422); }
         $receipt=aiMoneyTransfer($nid,$player,['admin_fund'=>'fund','admin_withdraw'=>'withdraw','admin_theft'=>'theft_resolved'][$action],aiInteger($in,'amount',1,1000000000),aiField($in,'reason',500,true),'admin:'.$uid.':'.$nonce,['actor'=>$uid]);
@@ -119,7 +119,7 @@ try{
         if(($viewer['chat']??'')!==$npc['chat_key']){ throw new DomainException('Raggiungi il PNG nella sua chat.',403); }
         $nonce=aiField($in,'request_id',80,true);if(!preg_match('/^[a-zA-Z0-9-]{16,80}$/D',$nonce)){ throw new DomainException('Identificativo non valido.',422); }
         $receipt=aiMoneyTransfer($nid,$uid,'gift_to_npc',aiInteger($in,'amount',1,1000000),'Dono volontario del personaggio','gift:'.$uid.':'.$nonce,['actor'=>$uid]);
-    }elseif(in_array($action,['accept_offer','reject_offer'],true)){
+    }elseif(in_array($action,['accept_offer','reject_offer'],true) === true){
         $offer=$db->query('SELECT * FROM ai_npc_offers WHERE id=? AND npc_id=? AND player_id=? FOR UPDATE',[aiInteger($in,'offer_id',1,PHP_INT_MAX),$nid,$uid])[0]??null;
         if(!$offer){ throw new DomainException('Proposta non disponibile.',404); }
         if($offer['status']==='accepted'&&$action==='accept_offer'){ $receipt=$db->query('SELECT * FROM ai_npc_transactions WHERE offer_id=?',[(int)$offer['id']])[0]??null; }

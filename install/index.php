@@ -3,8 +3,8 @@ declare(strict_types=1);
 require_once dirname(__DIR__).'/libs/config-loader.inc.php';
 require_once dirname(__DIR__).'/libs/branding.inc.php';
 $root=dirname(__DIR__);
-if(is_file($root.'/config/local.php')||is_file($root.'/private/installed.lock')){
- if(($_SERVER['REQUEST_METHOD']??'GET')==='GET'&&is_file($root.'/config/local.php')){
+if(is_file($root.'/config/local.php') === true||is_file($root.'/private/installed.lock') === true){
+ if(($_SERVER['REQUEST_METHOD']??'GET')==='GET'&&is_file($root.'/config/local.php') === true){
   require_once $root.'/libs/kernel.inc.php';
   header('Cache-Control: no-store');
   header('Location: '.(alphanoCan('admin')?'/install/complete.php':'/'),true,303);exit;
@@ -20,7 +20,7 @@ header('Cache-Control: no-store');header('X-Content-Type-Options: nosniff');head
 session_name('alphano_setup_'.substr(hash('sha256',$root),0,12));session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Strict','cookie_secure'=>alphanoHttpsContext()]);$_SESSION['setup_csrf']??=bin2hex(random_bytes(32));
 $error='';$defaults=alphanoLoadConfig($root.'/config/app.php');
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
- if(!is_string($_POST['_csrf']??null)||!hash_equals($_SESSION['setup_csrf'],$_POST['_csrf'])){http_response_code(403);$error='Sessione scaduta. Ricarica la pagina.';}
+ if(is_string($_POST['_csrf']??null) === false||!hash_equals($_SESSION['setup_csrf'],$_POST['_csrf'])){http_response_code(403);$error='Sessione scaduta. Ricarica la pagina.';}
  else{try{
   $input=array_replace($defaults,$_POST);$input['registration_enabled']=false;
   alphanoInstall($input);
@@ -33,14 +33,14 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  }
 }
 $detectedHost=preg_match('/^[a-z0-9.-]+(?::\d+)?$/iD',$_SERVER['HTTP_HOST']??'')?$_SERVER['HTTP_HOST']:'localhost';
-$values=array_replace($defaults,['base_url'=>(alphanoHttpsContext()?'https':'http').'://'.$detectedHost,'db_host'=>'localhost','db_name'=>'','admin_name'=>'Admin','mail_transport'=>'disabled','support_email'=>'','mail_from'=>''],array_filter($_POST,static fn($k)=>!in_array($k,['db_pass','admin_password','admin_password_confirm','smtp_pass'],true),ARRAY_FILTER_USE_KEY));
+$values=array_replace($defaults,['base_url'=>(alphanoHttpsContext()?'https':'http').'://'.$detectedHost,'db_host'=>'localhost','db_name'=>'','admin_name'=>'Admin','mail_transport'=>'disabled','support_email'=>'','mail_from'=>''],array_filter($_POST,static fn($k)=>in_array($k,['db_pass','admin_password','admin_password_confirm','smtp_pass'],true) === false,ARRAY_FILTER_USE_KEY));
 function field(string $name,string $label,string $type='text',bool $required=true):void{global $values;echo '<label>'.alphanoEscape($label).'<input name="'.alphanoEscape($name).'" type="'.$type.'" '.($required?'required ':'').($name==='currency_name'?'maxlength="60" ':'').'value="'.alphanoEscape($type==='password'?'':($values[$name]??'')).'" '.($type==='password'?'autocomplete="new-password"':'').'></label>';} // nosemgrep -- escaped/sanitized output
 ?>
 <!doctype html><html lang="it"><head><?=alphanoFaviconLinks()?><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Installa AlphanoGdr <?=alphanoEscape(trim(file_get_contents($root.'/VERSION')))?> </title><link rel="stylesheet" href="/assets/engine.css"><link rel="stylesheet" href="/assets/portal.css?v=<?=substr(hash_file('sha256',$root.'/assets/portal.css'),0,12)?>"></head><body class="setup setup-install" data-palette="blue"><main class="setup-wrap"><p class="eyebrow">ALPHANO GDR <?=alphanoEscape(trim(file_get_contents($root.'/VERSION')))?> · AGPL-3.0</p><h1>Il tuo mondo comincia qui.</h1><p>Passaggio 1 · Impostazioni generali e account del gestore</p>
 
 <?php if($error):?><p class="error" role="alert"><?=alphanoEscape($error)?></p><?php endif;?>
 <?php if($warning=alphanoRuntimeWarning()):?><aside class="runtime-warning" role="note" aria-labelledby="runtime-warning-title"><span class="runtime-warning-symbol" aria-hidden="true">!</span><div><p class="eyebrow">Requisito compatibile · Aggiornamento consigliato</p><h2 id="runtime-warning-title">Puoi continuare l’installazione</h2><p><?=alphanoEscape($warning)?></p><a href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener noreferrer">Leggi l’avviso ufficiale PHP ↗</a></div></aside><?php endif;?>
-<details<?=in_array(false,alphanoInstallRequirements(),true)?' open':''?>><summary>Requisiti del server</summary><ul><?php foreach(alphanoInstallRequirements() as $label=>$ok):?><li><?=$ok?'✓':'✕'?> <?=alphanoEscape($label)?></li><?php endforeach;?></ul><p>Compatibilità: PHP 8.4 o successivo. Aggiornamenti di sicurezza consigliati: PHP 8.4.27+ oppure 8.5.12+.</p></details>
+<details<?=in_array(false,alphanoInstallRequirements(),true) === true?' open':''?>><summary>Requisiti del server</summary><ul><?php foreach(alphanoInstallRequirements() as $label=>$ok):?><li><?=$ok?'✓':'✕'?> <?=alphanoEscape($label)?></li><?php endforeach;?></ul><p>Compatibilità: PHP 8.4 o successivo. Aggiornamenti di sicurezza consigliati: PHP 8.4.27+ oppure 8.5.12+.</p></details>
 
 <form method="post" autocomplete="off"><input type="hidden" name="_csrf" value="<?=alphanoEscape($_SESSION['setup_csrf'])?>">
 <?php if(alphanoRuntimeWarning()!==''):?><label class="runtime-consent"><input type="checkbox" name="accept_php_risk" value="1" required <?=($_POST['accept_php_risk']??'')==='1'?'checked':''?>><span>Ho letto l’avviso, comprendo che il server potrebbe non includere tutte le correzioni di sicurezza e accetto il rischio di continuare l’installazione con questa versione PHP.</span></label><?php endif;?>

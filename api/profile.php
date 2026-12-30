@@ -15,15 +15,15 @@ use Alphano\Database\PDOMySQLDriver;
 
 function apiProfileFlags($db,array $row,array $flagsMap):array {
  $flags=[];
- foreach ($flagsMap as $field => $label) { if (!empty($row[$field])) { $flags[] = $label; } }
- if (!empty($row['imprigionato'])) {
+ foreach ($flagsMap as $field => $label) { if (empty($row[$field]) === false) { $flags[] = $label; } }
+ if (empty($row['imprigionato']) === false) {
   $city = $db->query('SELECT city FROM city WHERE id = ?', [(int)$row['imprigionato']])[0]['city'] ?? '';
   $flags[] = "Imprig. a $city";
  }
  return $flags;
 }
 function apiProfileNotes($db,int $profileId):array {
- $notesRaw = (!empty(alphanoUser()['admin']) || !empty(alphanoUser()['fatepower'])) ? $db->query(
+ $notesRaw = (empty(alphanoUser()['admin']) === false || empty(alphanoUser()['fatepower']) === false) ? $db->query(
   'SELECT data, master, nota FROM notepg WHERE pg = ? ORDER BY id', [$profileId]) : [];
  $notes=[];
  foreach ($notesRaw as $n) {
@@ -75,7 +75,7 @@ if (!$row) {
 // Determino quale avatar scegliere
 $visibleRace = alphanoVisibleRace($row);
 $isAlt     = alphanoProfileUsesAltArt($row);
-$avatarUrl = ($isAlt && !empty($row['avatar2'])) ? $row['avatar2'] : $row['avatar'];
+$avatarUrl = ($isAlt && empty($row['avatar2']) === false) ? $row['avatar2'] : $row['avatar'];
 $mottoKey  = $isAlt ? 'motto2' : 'motto';
 $musicKey  = $isAlt ? 'musica2' : 'musica';
 $motto     = $row[$mottoKey] ?? '';

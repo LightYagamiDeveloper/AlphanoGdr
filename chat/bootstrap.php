@@ -21,10 +21,10 @@ $master  = (bool)($utente['fatepower']||$utente['admin']);
 
 
 // 3) Chiave chat da ?chat=
-if (empty($_GET['chat'])) {
+if (empty($_GET['chat']) === true) {
     alphanoFail('Seleziona un luogo dalla mappa.', 400);
 }
-if (!is_string($_GET['chat'])) { alphanoFail('Luogo non valido.',400); }
+if (is_string($_GET['chat']) === false) { alphanoFail('Luogo non valido.',400); }
 $chat = $_GET['chat'];
 
 // 4) Carica da mappe
@@ -45,7 +45,7 @@ $posizione     = $config['position'];
 $vampiredamage = (bool)$config['vampiredamage'];
 // I vecchi record possono indicare asset rinominati: niente immagini rotte nella scheda.
 $mapFallback='';
-$sceneIcon=isset(ALPHANO_SCENE_ICONS[$config['scene_icon']??''])?$config['scene_icon']:'compass';
+$sceneIcon=isset(ALPHANO_SCENE_ICONS[$config['scene_icon']??'']) === true?$config['scene_icon']:'compass';
 $imgs = [
     'scene_image'=>alphanoMediaFile($config['scene_image']??'')? $config['scene_image']:'',
     'scene_thumbnail'=>alphanoMediaFile($config['scene_thumbnail']??'')? $config['scene_thumbnail']:'',
@@ -68,7 +68,7 @@ if ($isChat
 ) {
     if (!$utente['admin'] && !$master) { alphanoFail('Privilegi insufficienti.', 403); }
     alphanoRequireCsrf();
-    if (!is_string($_POST['txtdescrizione'])) { alphanoFail('Descrizione non valida.',400); }
+    if (is_string($_POST['txtdescrizione']) === false) { alphanoFail('Descrizione non valida.',400); }
     $txt = trim($_POST['txtdescrizione']);
     $db->execute(
         "UPDATE mappe SET descrizione = ? WHERE chat_key = ?",

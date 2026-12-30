@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_API_CORPORAZIONI_CATALOGO_PHP_4C8579_PARAMETRI_NON_ESAURIENTI')) { define('S1192_API_CORPORAZIONI_CATALOGO_PHP_4C8579_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
+if (defined('S1192_API_CORPORAZIONI_CATALOGO_PHP_4C8579_PARAMETRI_NON_ESAURIENTI') === false) { define('S1192_API_CORPORAZIONI_CATALOGO_PHP_4C8579_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         header('Content-Type: application/json; charset=utf-8'); echo json_encode(['success'=>false,'error'=>true,'message'=>'Parametri non validi']);
         exit;
@@ -24,10 +24,10 @@ $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 if (stripos($contentType, 'application/json') !== false) {
     $raw  = file_get_contents('php://input');
     $json = json_decode($raw, true);
-    if (json_last_error() === JSON_ERROR_NONE && is_array($json)) {
+    if (json_last_error() === JSON_ERROR_NONE && is_array($json) === true) {
         // anziché fare array_merge, cicliamo e castiamo a stringa
         foreach ($json as $k => $v) {
-            if (is_scalar($v)) {
+            if (is_scalar($v) === true) {
                 $_POST[$k] = (string)$v;
             } else {
                 // se ti aspetti anche array annidati, puoi far ricorsivo qui
@@ -61,8 +61,8 @@ try {
     function buildJsArray(iterable $rows): array {
         $out = [];$stocks=array_column(connectDB()->query('SELECT model_id,available FROM equipment_breeding'),'available','model_id');
         foreach ($rows as $i => $row) {
-            if(function_exists('getMateriePrime')){ $materie=getMateriePrime($row); }
-            elseif(isset($row['materie'])&&is_array($row['materie'])){ $materie=$row['materie']; }
+            if(function_exists('getMateriePrime') === true){ $materie=getMateriePrime($row); }
+            elseif(isset($row['materie']) === true&&is_array($row['materie']) === true){ $materie=$row['materie']; }
             else{ $materie=[]; }
             $out[] = [
                 'pos'          => $i,
@@ -99,7 +99,7 @@ try {
                                     ? getQuality((int)($row['durata'] ?? 0))
                                     : '',
                 'durata'       => (int)    ($row['durata']         ?? 0),
-                'materie'      => isset($row['consumo']) ? array_map(static fn($q)=>(int)ceil((int)$q*min((int)$row['consumo'],(int)$row['durata'])/max(1,(int)$row['durata'])), $materie) : $materie, // nosemgrep -- static closure only
+                'materie'      => isset($row['consumo']) === true ? array_map(static fn($q)=>(int)ceil((int)$q*min((int)$row['consumo'],(int)$row['durata'])/max(1,(int)$row['durata'])), $materie) : $materie, // nosemgrep -- static closure only
                 'approvato'    => isset($row['approvato'])
                                     ? (bool)$row['approvato']
                                     : true,
@@ -185,21 +185,21 @@ try {
 
     // ─── SWITCH AZIONE ─────────────────────────────────────────────────────────
     $azione = (string)($_POST['azione'] ?? 'list');
-    if (in_array($azione,['modifica','aggiungi'],true)) {
+    if (in_array($azione,['modifica','aggiungi'],true) === true) {
         if (!$admincatalogo) { http_response_code(403); respond(['success'=>false,'msg'=>'Permessi insufficienti']); }
         if ($azione==='modifica' && !$db->query('SELECT 1 FROM equip WHERE id=? AND corp=?',[(int)($_POST['id'] ?? 0),$corp])) { http_response_code(403); respond(['success'=>false,'msg'=>'Oggetto non appartenente alla corporazione']); }
         $production=$db->query('SELECT p.quality FROM tipo t JOIN produzionicorporazioni p ON p.produzione=t.subtipo AND p.corporazione=? WHERE t.id=?',[$corp,(int)($_POST['tipo'] ?? 0)])[0] ?? null;
         $quality=(int)($production['quality'] ?? 0);
         $maxDurata=QUALITY[$quality]['durata'] ?? 0;
         $invalid=$maxDurata<=0 || !is_numeric($_POST['peso'] ?? null) || (float)str_replace(',','.',(string)$_POST['peso'])<0 || !in_array((int)($_POST['taglia'] ?? -1),array_keys(TAGLIE),true) || !in_array((int)($_POST['mani'] ?? -1),[1,2],true) || (int)($_POST['restore'] ?? 0)<0;
-        foreach (MATERIE_PRIME as $material) { if (!ctype_digit((string)($_POST[$material] ?? '0'))) { $invalid=true; } }
+        foreach (MATERIE_PRIME as $material) { if (ctype_digit((string)($_POST[$material] ?? '0')) === false) { $invalid=true; } }
         if ($invalid) { http_response_code(400); respond(['success'=>false,'msg'=>'Tipo, qualità o proprietà dell’oggetto non validi']); }
     }
     switch ($azione) {
 
         // ─ ordina ────────────────────────────────────────────────────────────────
         case 'ordina':
-            if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true)) { http_response_code(403); respond(['success'=>false,'msg'=>'Non puoi ordinare oggetti quando sei morto']); }
+            if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true) === true) { http_response_code(403); respond(['success'=>false,'msg'=>'Non puoi ordinare oggetti quando sei morto']); }
             $id=commercioIntero($_POST['id'] ?? null);
             $qta=commercioIntero($_POST['qta'] ?? null,1,10000);
             if ($id===null || $qta===null) { http_response_code(400); respond(['success'=>false,'msg'=>'Inserisci una quantità intera tra 1 e 10000']); }
@@ -210,7 +210,7 @@ try {
 
         // ─ ripara ────────────────────────────────────────────────────────────────
         case 'ripara':
-            if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true)) { http_response_code(403); respond(['success'=>false,'msg'=>'Non puoi riparare oggetti quando sei morto']); }
+            if (in_array((int)$user['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true) === true) { http_response_code(403); respond(['success'=>false,'msg'=>'Non puoi riparare oggetti quando sei morto']); }
             $id=commercioIntero($_POST['id'] ?? null);
             if ($id !== null) {
                 $message=riparaOggetto($id,$idpg,$corp);
@@ -227,17 +227,17 @@ try {
             if ($admincatalogo && $id > 0 && $shortDesc !== '' && $desc !== '' && $count < MAXOBJINACCADEMIA) {
                 // destinazione
                 $pers = !empty($_POST['pers']);
-                if ($pers && !empty($_POST['destinatario'])) {
+                if ($pers && empty($_POST['destinatario']) === false) {
                     $destpg  = GetPGID(trim((string)$_POST['destinatario']));
                     $destorg = 0;
-                } elseif ($pers && is_numeric($_POST['destorg'] ?? null) && (int)$_POST['destorg']>0) {
+                } elseif ($pers && is_numeric($_POST['destorg'] ?? null) === true && (int)$_POST['destorg']>0) {
                     $destpg  = 0;
                     $destorg = (int)$_POST['destorg'];
                 } else {
                     $destpg = $destorg = 0;
                 }
                 // immagine
-                if (!empty($_FILES['immagine']['tmp_name']) && is_uploaded_file($_FILES['immagine']['tmp_name'])) {
+                if (empty($_FILES['immagine']['tmp_name']) === false && is_uploaded_file($_FILES['immagine']['tmp_name']) === true) {
                     $path = HTMLROOT . "/uploads/equipment-pending/{$id}";
                     resizeImage($_FILES['immagine']['tmp_name'],150,$path);
                     $imgField = "/uploads/equipment-pending/{$id}";
@@ -253,7 +253,7 @@ try {
                     'tipo'         => trim((string)($_POST['tipo'] ?? '')),
                     'taglia'       => trim((string)($_POST['taglia'] ?? '')),
                     'mani'         => (int)($_POST['mani'] ?? 1),
-                    'sacro'        => !empty($_POST['sacro']) ? 1 : 0,
+                    'sacro'        => empty($_POST['sacro']) === false ? 1 : 0,
                     'restore'      => (int)($_POST['restore'] ?? 0),
                     'lavorazione'  => trim((string)($_POST['lavorazione'] ?? '')),
                     'destinatario' => $destpg,
@@ -339,7 +339,7 @@ try {
                 [$sql, $params] = alphanoSqlInsert('equip', alphanoEquipInsertColumns(\MATERIE_PRIME), $fields);
                 $db->execute($sql, $params);
                 $newId = (int)$db->lastInsertID();
-                if (isset($tempImg) && $newId > 0) {
+                if (isset($tempImg) === true && $newId > 0) {
                     $path = HTMLROOT . "/uploads/equipment-pending/{$newId}";
                     resizeImage($tempImg,150,$path);
                     $db->execute('UPDATE equip SET immagine = ? WHERE id = ?', ["/uploads/equipment-pending/{$newId}", $newId]);
@@ -372,7 +372,7 @@ try {
                 }
                 foreach (($refs>0 ? [] : ["/uploads/equipment/{$id}","/uploads/equipment-pending/{$id}"]) as $f) {
                     $file = alphanoCanonicalInside(rtrim(HTMLROOT,'/').'/uploads', HTMLROOT . $f);
-                    if ($file !== null && is_file($file)) { @unlink($file); } // nosemgrep -- path canonicalized and bounded
+                    if ($file !== null && is_file($file) === true) { @unlink($file); } // nosemgrep -- path canonicalized and bounded
                 }
                 $db->execute('DELETE FROM newequip WHERE id = ?',[$id]);
                 respond(['success'=>true,'msg'=>'Oggetto eliminato correttamente']);

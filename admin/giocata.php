@@ -9,16 +9,16 @@ require_once __DIR__ . '/../libs/libposta.inc.php';
 $idpg = alphanoRequireLogin();
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') { alphanoRequireCsrf(); }
 $viewer = alphanoUser();
-if (empty($viewer['admin']) && empty($viewer['adminaccademia'])) { alphanoFail('Non hai i permessi per accedere.', 403); }
+if (empty($viewer['admin']) === true && empty($viewer['adminaccademia']) === true) { alphanoFail('Non hai i permessi per accedere.', 403); }
 $rawId = $_POST['giocata'] ?? $_GET['giocata'] ?? '';
-if (!is_string($rawId) || filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) { alphanoFail('Nessuna giocata selezionata.', 400); }
+if (is_string($rawId) === false || filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) { alphanoFail('Nessuna giocata selezionata.', 400); }
 $id = (int)$rawId;
 $row = connectDB()->query('SELECT id,nome,giocata FROM giocate WHERE id=?', [$id])[0] ?? null;
 if (!$row) { alphanoFail('Giocata non trovata.', 404); }
 $compressed = base64_decode((string)$row['giocata'], true);
 $lines = $compressed !== false ? getArrayFromBZXML($compressed, 'giocata') : false;
-if (!is_array($lines)) { alphanoFail('Errore nell’apertura della giocata.', 400); }
-foreach ($lines as $line) { if (!is_scalar($line) && $line !== null) { alphanoFail('Formato della giocata non valido.', 400); } }
+if (is_array($lines) === false) { alphanoFail('Errore nell’apertura della giocata.', 400); }
+foreach ($lines as $line) { if (is_scalar($line) === false && $line !== null) { alphanoFail('Formato della giocata non valido.', 400); } }
 $recording = [
     'id' => $id, 'title' => (string)($row['nome'] ?: 'Giocata #' . $id),
     'html' => alphanoArchiveContent(implode("<br>\n", array_map(static fn(mixed $line): string => (string)$line, $lines))), // nosemgrep -- static closure only

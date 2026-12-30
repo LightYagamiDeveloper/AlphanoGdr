@@ -8,7 +8,7 @@ $manualUser=alphanoManualUser(alphanoRequireLogin());
 if (session_status()===PHP_SESSION_ACTIVE) {
     session_write_close();
 }
-if (!is_file(__DIR__ . '/../vendor/autoload.php')) {
+if (is_file(__DIR__ . '/../vendor/autoload.php') === false) {
     alphanoFail('Generazione PDF non disponibile: installa le dipendenze Composer.',503);
 }
 require_once __DIR__ . '/../vendor/autoload.php';
@@ -16,7 +16,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 $db=getDB();
 $visible=alphanoManualData($manualUser,true);$groups=$visible['groups'];$rules=$visible['rules'];
 $chapter=$_GET['chapter']??'';
-if(!is_string($chapter)) {
+if(is_string($chapter) === false) {
     alphanoFail('Capitolo non disponibile.',404);
 }
 if($chapter!==''){
@@ -28,7 +28,7 @@ if($chapter!==''){
 $key=hash('sha256',json_encode([$groups,$rules,'dompdf-manuals-v4',hash_file('sha256',__DIR__.'/../css/theme/print.css')],JSON_INVALID_UTF8_SUBSTITUTE));
 $storage=(string)alphanoConfig('storage_root');
 $directory=dirname(__DIR__).'/private/pdf';
-if (!is_dir($directory) && !mkdir($directory,0700,true) && !is_dir($directory)) {
+if (is_dir($directory) === false && !mkdir($directory,0700,true) && is_dir($directory) === false) {
     throw new AlphanoPdfException('Cache PDF non disponibile');
 }
 $path=$directory.'/manuale-'.$key.'.pdf';
@@ -37,7 +37,7 @@ if (!$lock || !flock($lock,LOCK_EX)) {
     throw new AlphanoPdfException('Generazione PDF occupata');
 }
 try {
-    if (!is_file($path)) { // nosemgrep -- key is sha256 hash
+    if (is_file($path) === false) { // nosemgrep -- key is sha256 hash
         $escape=static fn($value)=>htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
         $html='<!doctype html><html lang="it"><meta charset="utf-8"><style>'.file_get_contents(__DIR__.'/../css/theme/print.css').'</style><body><h1>Manuale di Alphano</h1><h2 id="indice">Indice</h2>';
         $sections=[];
@@ -56,14 +56,14 @@ try {
             // Only local administrator-supplied media can enter the PDF.
             $content=preg_replace_callback('~<img\b[^>]*\bsrc=["\x27]([^"\x27]+)["\x27][^>]*>~i',static function($match) use ($escape) {
                 $src=html_entity_decode($match[1],ENT_QUOTES,'UTF-8');
-                if(str_ends_with(strtolower($src),'.webp')&&!function_exists('imagecreatefromwebp')) {
+                if(str_ends_with(strtolower($src),'.webp') === true&&function_exists('imagecreatefromwebp') === false) {
                     return '';
                 }
                 $source=realpath(dirname(__DIR__).'/'.ltrim($src,'/'));
                 if(!$source) {
                     $source=realpath(HTMLROOT.'/'.ltrim($src,'/'));
                 }
-                if (str_starts_with($src,'/') && $source && (str_starts_with($source,dirname(__DIR__).'/uploads/')||str_starts_with($source,dirname(__DIR__).'/uploads/equipment/')||str_starts_with($source,dirname(__DIR__).'/profili/pg/')) && is_file($source)) {
+                if (str_starts_with($src,'/') === true && $source && (str_starts_with($source,dirname(__DIR__).'/uploads/') === true||str_starts_with($source,dirname(__DIR__).'/uploads/equipment/') === true||str_starts_with($source,dirname(__DIR__).'/profili/pg/') === true) && is_file($source) === true) {
                     return str_replace($match[1],$escape('file://'.$source),$match[0]);
                 }
                 return '';
@@ -73,7 +73,7 @@ try {
         $html.='</body></html>';
         // DejaVu supports the text repertoire; decorative supplementary emoji do not have PDF glyphs.
         $html=preg_replace('/[\x{1F000}-\x{1FAFF}\x{2700}-\x{27BF}\x{FE0E}\x{FE0F}\x{200D}]/u','',$html);
-        $html=preg_replace_callback('/&#(?:x([0-9a-f]+)|(\d+));/i',static function($m):string{ $code=isset($m[1]) && $m[1]!=='' ? hexdec($m[1]) : (int)$m[2]; return $code>0xFFFF ? '' : $m[0]; },$html);
+        $html=preg_replace_callback('/&#(?:x([0-9a-f]+)|(\d+));/i',static function($m):string{ $code=isset($m[1]) === true && $m[1]!=='' ? hexdec($m[1]) : (int)$m[2]; return $code>0xFFFF ? '' : $m[0]; },$html);
         $options=new \Dompdf\Options();
         $options->set('defaultFont','DejaVu Sans');
         $options->set('isRemoteEnabled',false);

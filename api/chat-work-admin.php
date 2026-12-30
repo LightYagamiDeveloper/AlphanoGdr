@@ -14,7 +14,7 @@ function alphanoWorkAdminSaveSettings($d,array $in):array {
 }
 function alphanoWorkAdminSaveJob($d,array $in):array {
  $target=rpgInt($in['id']??0,0,2147483647,'Attività');$chat=rpgText($in['chat']??'',50,true);$text=rpgText($in['azione']??'',255,true);$phrase=rpgText($in['frase']??'',1000);$prob=rpgInt($in['prob']??null,5,95,'Probabilità base');$res=rpgInt($in['res']??0,1,2147483647,'Materia prima');$quantity=rpgInt($in['quantity']??1,1,100,'Unità');$stat=rpgText($in['stat_key']??'',20,true);$enabled=rpgBool($in['enabled']??false);
- if(!in_array($stat,RPG_STATS,true)||!$d->query('SELECT id FROM mappe WHERE chat_key=? AND chat=1',[$chat])||!in_array($res,array_column(alphanoWorkResources(),'id'),true)){ throw new DomainException('Seleziona luogo, caratteristica e materia prima validi.',422); }
+ if(in_array($stat,RPG_STATS,true) === false||!$d->query('SELECT id FROM mappe WHERE chat_key=? AND chat=1',[$chat])||in_array($res,array_column(alphanoWorkResources(),'id'),true) === false){ throw new DomainException('Seleziona luogo, caratteristica e materia prima validi.',422); }
  if($d->query('SELECT id FROM lavori WHERE chat=? AND azione=? AND id<>?',[$chat,$text,$target])){ throw new DomainException('Esiste già questa attività nel luogo selezionato. Modifica quella esistente.',409); }
  $before=[];
  if($target){

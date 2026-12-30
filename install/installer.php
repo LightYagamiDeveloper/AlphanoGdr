@@ -32,7 +32,7 @@ function alphanoSeedInsert(PDO $pdo,string $table,array $values):int
 {
     // Trusted internal table names only. Fill required legacy columns for strict MySQL.
     foreach($pdo->query('SHOW COLUMNS FROM `'.$table.'`')->fetchAll(PDO::FETCH_ASSOC) as $c){
-        if(!array_key_exists($c['Field'],$values)&&$c['Null']==='NO'&&$c['Default']===null&&!str_contains($c['Extra'],'auto_increment')){
+        if(array_key_exists($c['Field'],$values) === false&&$c['Null']==='NO'&&$c['Default']===null&&str_contains($c['Extra'],'auto_increment') === false){
             $values[$c['Field']]=preg_match('/int|decimal|float|double/',$c['Type'])?0:'';
         }
     }
@@ -44,7 +44,7 @@ function alphanoSeedInsert(PDO $pdo,string $table,array $values):int
 
 function alphanoInstallValidate(array $in,string $root):array
 {
-    if(is_file($root.'/config/local.php')||is_file($root.ALPHANO_INSTALLED_LOCK)){
+    if(is_file($root.'/config/local.php') === true||is_file($root.ALPHANO_INSTALLED_LOCK) === true){
         throw new DomainException('Installazione già completata.');
     }
     foreach(alphanoInstallRequirements() as $label=>$ok){
@@ -55,7 +55,7 @@ function alphanoInstallValidate(array $in,string $root):array
     if(alphanoRuntimeWarning()!==''&&($in['accept_php_risk']??'')!=='1'){
         throw new DomainException('Per proseguire con questa versione PHP, leggi l’avviso e accetta esplicitamente il rischio. Nessuna tabella è stata creata.');
     }
-    if(($in['accept_license']??'')!=='1'||!is_string($in['license_hash']??null)||!hash_equals(hash_file('sha256',$root.'/LICENSE'),$in['license_hash'])){
+    if(($in['accept_license']??'')!=='1'||is_string($in['license_hash']??null) === false||!hash_equals(hash_file('sha256',$root.'/LICENSE'),$in['license_hash'])){
         throw new DomainException('Leggi e accetta la versione corrente della licenza prima di continuare. Nessuna tabella è stata creata.');
     }
     $settings=alphanoValidateSite($in,true);
@@ -65,7 +65,7 @@ function alphanoInstallValidate(array $in,string $root):array
     $pass=(string)($in['db_pass']??'');
     $socket=(string)($in['db_socket']??'');
     $port=filter_var($in['db_port']??3306,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>65535]]);
-    if(!preg_match('/^[a-zA-Z0-9_.:-]+$/D',$host)||!preg_match('/^[a-zA-Z0-9_-]{1,64}$/D',$name)||$user===''||strlen($user)>100||$port===false||preg_match('/[;\r\n\x00]/',$socket)||($socket!==''&&!str_starts_with($socket,'/'))){
+    if(!preg_match('/^[a-zA-Z0-9_.:-]+$/D',$host)||!preg_match('/^[a-zA-Z0-9_-]{1,64}$/D',$name)||$user===''||strlen($user)>100||$port===false||preg_match('/[;\r\n\x00]/',$socket)||($socket!==''&&str_starts_with($socket,'/') === false)){
         throw new DomainException('Parametri del database non validi.');
     }
     $admin=(string)($in['admin_name']??'');
@@ -138,7 +138,7 @@ function alphanoInstallSeed(PDO $pdo,string $root,array $context):array
     if(($in['sample_data']??'')==='1'){
         require_once __DIR__.'/demo-data.php';
         $demoMap=alphanoInstallDemoData($pdo,$id,$settings);
-        $previousMap=is_file($root.ALPHANO_WORLD_MAP)?file_get_contents($root.ALPHANO_WORLD_MAP):null;
+        $previousMap=is_file($root.ALPHANO_WORLD_MAP) === true?file_get_contents($root.ALPHANO_WORLD_MAP):null;
         alphanoManagedSave('world-map',$demoMap,alphanoManagedRevision('world-map'));
         $mapWritten=true;
     }
@@ -158,12 +158,12 @@ function alphanoInstallAcceptLicense(string $root,array $in,string $admin):void
 function alphanoInstallDirectories(string $root):void
 {
     foreach(['mail','sessions','temp'] as $dir){
-        if(!is_dir($root.'/private/'.$dir)){
+        if(is_dir($root.'/private/'.$dir) === false){
             mkdir($root.'/private/'.$dir,0700,true);
         }
     }
     foreach(['temp','profili/pg','uploads/world','uploads/equipment','uploads/equipment-pending','sessione/log'] as $dir){
-        if(!is_dir($root.'/'.$dir)){
+        if(is_dir($root.'/'.$dir) === false){
             mkdir($root.'/'.$dir,0755,true);
         }
     }
@@ -254,7 +254,7 @@ function alphanoInstall(array $in):void
         error_log('[Alphano setup] '.$e->getMessage());
         throw new DomainException('Installazione non completata. Le nuove tabelle sono state rimosse; consultare il log PHP e riprovare.');
     }finally{
-        if($tempConfig && is_file($tempConfig)){
+        if($tempConfig && is_file($tempConfig) === true){
             $tempRoot = realpath(dirname($tempConfig));
             $configRoot = realpath($root.'/config');
             if ($tempRoot !== false && $configRoot !== false && $tempRoot === $configRoot) {

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 $root=dirname(__DIR__);
-$local=is_file(__DIR__.'/local.php')?($GLOBALS['ALPHANO_LOCAL_CONFIG_CACHE'] ??= require_once __DIR__.'/local.php'):[];
-$site=is_file($root.'/private/settings.json')?json_decode(file_get_contents($root.'/private/settings.json'),true,32,JSON_THROW_ON_ERROR):[];
+$local=is_file(__DIR__.'/local.php') === true?($GLOBALS['ALPHANO_LOCAL_CONFIG_CACHE'] ??= require_once __DIR__.'/local.php'):[];
+$site=is_file($root.'/private/settings.json') === true?json_decode(file_get_contents($root.'/private/settings.json'),true,32,JSON_THROW_ON_ERROR):[];
 $defaults=[
  'db_host'=>'127.0.0.1','db_port'=>3306,'db_socket'=>'','db_db'=>'','db_user'=>'','db_pass'=>'',
  'base_url'=>'http://localhost','storage_root'=>$root,'debug'=>false,'public_demo'=>false,
@@ -21,5 +21,5 @@ foreach($defaults as $key=>$value){$env=getenv('ALPHANO_'.strtoupper($key==='db_
 foreach(['debug','public_demo','smtp_tls','lineages_enabled','ai_enabled','abilities_enabled','registration_enabled','ethnicities_enabled','organizations_enabled','corporations_enabled'] as $key){ $values[$key]=filter_var($values[$key],FILTER_VALIDATE_BOOL); }
 foreach(['smtp_port','db_port','initial_race','initial_points','initial_innates','ai_timeout','ai_context'] as $key){ $values[$key]=(int)$values[$key]; }
 // Public demo palettes are request-local and never overwrite the game settings.
-if($values['public_demo']&&is_string($_GET['palette']??null)&&in_array($_GET['palette'],['blue','black','brown','red','purple'],true)){ $values['theme']=$_GET['palette']; }
+if($values['public_demo']&&is_string($_GET['palette']??null) === true&&in_array($_GET['palette'],['blue','black','brown','red','purple'],true) === true){ $values['theme']=$_GET['palette']; }
 return $GLOBALS['ALPHANO_CONFIG_CACHE'][__FILE__] = $values;

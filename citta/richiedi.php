@@ -7,7 +7,7 @@ $actor=alphanoRequireLogin();
 if(($_SERVER['REQUEST_METHOD']??'GET')!=='POST'){header('Allow: POST');alphanoFail('Metodo non consentito.',405);}
 alphanoRequireCsrf();
 $raw=$_POST['city']??null;
-if(!is_scalar($raw)||filter_var($raw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])===false){ alphanoFail('Città non valida.',400); }
+if(is_scalar($raw) === false||filter_var($raw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])===false){ alphanoFail('Città non valida.',400); }
 $city=(int)$raw;$db=connectDB();$db->beginTransaction();
 try{
  $user=$db->query('SELECT id,araldica FROM utenti WHERE id=? FOR UPDATE',[(int)$actor])[0]??null;

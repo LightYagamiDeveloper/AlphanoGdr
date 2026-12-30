@@ -72,8 +72,8 @@ try {
         alphanoRequireCsrf(true);
     }
 
-    if(array_key_exists('header_image',$in)){ alphanoBoardValidateImage((string)$in['header_image']); }
-    foreach(['location'=>255,'nome'=>255,'descrizione'=>100000] as $field=>$max){ if(isset($in[$field])&&(!is_string($in[$field])||mb_strlen($in[$field])>$max)){ throw new DomainException('Campo non valido o troppo lungo: '.$field,422); } }
+    if(array_key_exists('header_image',$in) === true){ alphanoBoardValidateImage((string)$in['header_image']); }
+    foreach(['location'=>255,'nome'=>255,'descrizione'=>100000] as $field=>$max){ if(isset($in[$field]) === true&&(is_string($in[$field]) === false||mb_strlen($in[$field])>$max)){ throw new DomainException('Campo non valido o troppo lungo: '.$field,422); } }
 
     // 3) CRUD
     if ($act !== '') {
@@ -98,7 +98,7 @@ try {
                 $loc  = trim((string)($in['location'] ?? ''));
                 $nome = trim((string)($in['nome'] ?? ''));
                 $desc = alphanoSanitizeHtml(trim((string)($in['descrizione'] ?? '')));
-                $clr  = !empty($in['clear']) ? 1 : 0;
+                $clr  = empty($in['clear']) === false ? 1 : 0;
                 if ($id <= 0 || $loc === '' || $nome === '' || trim(strip_tags($desc)) === '') {
                     throw new AlphanoBachecaException('Parametri mancanti', 400);
                 }
@@ -112,7 +112,7 @@ try {
                      WHERE id = ?',
                     [$loc, $nome, $desc, $clr, $id]
                 );
-                if(array_key_exists('header_image',$in)){ $db->execute('UPDATE luoghi SET header_image=? WHERE id=?',[alphanoBoardValidateImage((string)$in['header_image']),$id]); }
+                if(array_key_exists('header_image',$in) === true){ $db->execute('UPDATE luoghi SET header_image=? WHERE id=?',[alphanoBoardValidateImage((string)$in['header_image']),$id]); }
                 $msg = 'Bacheca modificata';
                 break;
 
@@ -152,7 +152,7 @@ try {
             case 'cancella':
                 $id  = (int)($in['id'] ?? 0);
                 // Cancellazione di un gruppo dal menu: elimina tutte le relative bacheche.
-                if (!$id && !empty($in['location'])) {
+                if (!$id && empty($in['location']) === false) {
                     $group = (string)$in['location'];
                     if (!$isAdmin) { throw new AlphanoBachecaException('Privilegi amministrativi richiesti',403); }
                     $db->beginTransaction();
@@ -166,7 +166,7 @@ try {
                     $msg = 'Gruppo di bacheche cancellato';
                     break;
                 }
-                $all = !empty($in['all']) ? 1 : 0;
+                $all = empty($in['all']) === false ? 1 : 0;
                 if ($id <= 0) { throw new AlphanoBachecaException(ALPHANO_MSG_ID_NON_VALIDO_B62E, 400); }
                 if (!$db->query(ALPHANO_MSG_SELECT_ID_FROM_LUOGHI_WHERE_ID_7250,[$id])) { throw new AlphanoBachecaException(ALPHANO_MSG_BACHECA_NON_TROVATA_6CD1,404); }
                 if ($cityFilter !== null) {
@@ -199,7 +199,7 @@ try {
                      VALUES (?, ?, ?, ?)',
                     [$loc, $nome, $desc, $clr]
                 );
-                $newBoard=(int)$db->lastInsertId();$cover=isset($in['header_image'])?alphanoBoardValidateImage((string)$in['header_image']):alphanoBoardImage(['location'=>$loc,'nome'=>$nome]);$db->execute('UPDATE luoghi SET header_image=? WHERE id=?',[$cover,$newBoard]);
+                $newBoard=(int)$db->lastInsertId();$cover=isset($in['header_image']) === true?alphanoBoardValidateImage((string)$in['header_image']):alphanoBoardImage(['location'=>$loc,'nome'=>$nome]);$db->execute('UPDATE luoghi SET header_image=? WHERE id=?',[$cover,$newBoard]);
                 $db->execute('INSERT INTO diritti(bacheca,`all`) VALUES(?,1)',[(string)$newBoard]);
                 $db->commit();
                 $msg = 'Bacheca creata';
@@ -256,7 +256,7 @@ try {
     exit;
 }
 catch (\Throwable $e) {
-    if(isset($db)&&$db->inTransaction()){ $db->rollBack(); }
+    if(isset($db) === true&&$db->inTransaction()){ $db->rollBack(); }
     $code = (int)$e->getCode();
     if ($code < 400 || $code >= 600) { $code = 500; }
     if($code===500){error_log('[Board admin] '.$e);$reference=alphanoErrorReference($e,'board-admin');}

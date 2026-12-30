@@ -4,11 +4,11 @@ require_once __DIR__.'/../libs/ai.inc.php';
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: private, no-store');$db=aiDb();
 try{
     $uid=alphanoRequireLogin(true);$user=alphanoUser();
-    if(empty($user['admin'])){ throw new DomainException('Il pannello tecnico IA è riservato agli amministratori. Usa la regia della sessione.',403); }
-    $method=$_SERVER['REQUEST_METHOD'];if(!in_array($method,['GET','POST'],true)){ throw new DomainException('Metodo non consentito.',405); }
+    if(empty($user['admin']) === true){ throw new DomainException('Il pannello tecnico IA è riservato agli amministratori. Usa la regia della sessione.',403); }
+    $method=$_SERVER['REQUEST_METHOD'];if(in_array($method,['GET','POST'],true) === false){ throw new DomainException('Metodo non consentito.',405); }
     $in=$method==='POST'?alphanoRequestJson():$_GET;if($method==='POST'){
         alphanoRequireCsrf(true);
-        if(!in_array(aiField($in,'action',20,true),['save','advance'],true)){ throw new DomainException('Azione non riconosciuta.',422); }
+        if(in_array(aiField($in,'action',20,true),['save','advance'],true) === false){ throw new DomainException('Azione non riconosciuta.',422); }
     }
     $sid=aiInteger($in,'quest_id',1,PHP_INT_MAX);if($method==='POST'){ $db->beginTransaction(); }
     $s=$db->query('SELECT * FROM sessioni WHERE id=?'.($method==='POST'?' FOR UPDATE':''),[$sid])[0]??null;
@@ -28,13 +28,13 @@ try{
     $action=aiField($in,'action',20,true);
     if($action==='save'){
         $notes=aiField($in,'notes',1500);$phase=aiField($in,'phase',20,true);$paused=aiInteger($in,'paused',0,1);
-        if(!in_array($phase,['narrazione','combattimento','attesa'],true)){ throw new DomainException('Fase non valida.',422); }
-        $order=$in['turn_order']??[];if(!is_array($order)||!array_is_list($order)||count($order)>30){ throw new DomainException('Massimo 30 partecipanti nella turnazione.',422); }
+        if(in_array($phase,['narrazione','combattimento','attesa'],true) === false){ throw new DomainException('Fase non valida.',422); }
+        $order=$in['turn_order']??[];if(is_array($order) === false||array_is_list($order) === false||count($order)>30){ throw new DomainException('Massimo 30 partecipanti nella turnazione.',422); }
         $clean=[];$seen=[];
         foreach($order as $entry){
-            if(!is_array($entry)||!in_array($entry['kind']??null,['pg','npc'],true)){ throw new DomainException('Partecipante non valido.',422); }
+            if(is_array($entry) === false||in_array($entry['kind']??null,['pg','npc'],true) === false){ throw new DomainException('Partecipante non valido.',422); }
             $id=aiInteger($entry,'id',1,PHP_INT_MAX);$kind=$entry['kind'];$key=$kind.':'.$id;
-            if(isset($seen[$key])){ throw new DomainException('Un partecipante compare due volte.',422); }$seen[$key]=true;
+            if(isset($seen[$key]) === true){ throw new DomainException('Un partecipante compare due volte.',422); }$seen[$key]=true;
             $exists=$kind==='pg'?$db->query('SELECT id FROM utenti WHERE id=? AND chat=? AND bloccato=0',[$id,$s['chat']]):$db->query('SELECT id FROM ai_npcs WHERE id=? AND chat_key=? AND active=1',[$id,$s['chat']]);
             if(!$exists){ throw new DomainException('Un partecipante non è presente nella chat.',422); }
             $clean[]=['kind'=>$kind,'id'=>$id];

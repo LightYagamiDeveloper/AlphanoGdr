@@ -10,7 +10,7 @@ require_once __DIR__ . '/../libs/libequip.inc.php';
 require_once __DIR__.'/../libs/corporation-commerce.inc.php';
 alphanoRequireLogin();
 $tradeUser=alphanoUser();
-if(!empty($tradeUser['admin'])&&empty($tradeUser['corporazione'])&&!isset($_GET['corp'])){header('Location: /corporazioni/');exit;}
+if(empty($tradeUser['admin']) === false&&empty($tradeUser['corporazione']) === true&&isset($_GET['corp']) === false){header('Location: /corporazioni/');exit;}
 try{$selectedCorp=alphanoCorporationContext($tradeUser,$_GET['corp']??null);}catch(DomainException $e){alphanoFail($e->getMessage(),$e->getCode());}
 
 // autenticazione

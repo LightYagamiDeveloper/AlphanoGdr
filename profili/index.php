@@ -20,7 +20,7 @@ alphanoTransformationSync($visitorId);
 $escape = static fn(mixed $value): string => htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $rawId = $_GET['Id'] ?? null;
 $rawName = $_GET['Nome'] ?? $_POST['Nome'] ?? '';
-if (($rawId !== null && (!is_string($rawId) || filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false)) || !is_string($rawName)) { alphanoFail('Personaggio non valido.', 400); }
+if (($rawId !== null && (is_string($rawId) === false || filter_var($rawId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false)) || is_string($rawName) === false) { alphanoFail('Personaggio non valido.', 400); }
 $cid = $rawId !== null ? (int)$rawId : null;
 $name = trim($rawName);
 if ($cid === null && $name === '') { $cid = $visitorId; }
@@ -40,10 +40,10 @@ $avatar = (string)(($row[$avatarKey] ?? '') ?: ($row['avatar'] ?? ''));
 $avatarDir = __DIR__ . '/pg/' . $cid;
 $avatarRoot = realpath($avatarDir);
 $avatarPath = ($avatarRoot !== false && $avatar !== '') ? realpath($avatarDir . '/' . $avatar) : false;
-if ($avatarPath !== false && str_starts_with($avatarPath, rtrim($avatarRoot, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR) && !empty($row['upload']) && is_file($avatarPath)) { $avatar = '/profili/pg/' . $cid . '/' . basename($avatarPath); }
+if ($avatarPath !== false && str_starts_with($avatarPath, rtrim($avatarRoot, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR) === true && empty($row['upload']) === false && is_file($avatarPath) === true) { $avatar = '/profili/pg/' . $cid . '/' . basename($avatarPath); }
 $doppiRaw = alphanoSqlIds(TrovaDoppi($cid) ?: []);
 $visits = (int)$row['visite'];
-if (!in_array($visitorId, $doppiRaw, true)) { $visits += IncrementaVisite($visitorId, $cid); }
+if (in_array($visitorId, $doppiRaw, true) === false) { $visits += IncrementaVisite($visitorId, $cid); }
 $doppi = [];
 if ($doppiRaw) {
     $placeholders = alphanoSqlPlaceholders(count($doppiRaw));
@@ -71,7 +71,7 @@ $sections = [
         ['label' => 'Personaggi collegati', 'html' => $doppi ? implode(' · ', $doppi) : 'Nessuno'],
     ]],
 ];
-if (!empty($viewer['admin']) || !empty($viewer['fatepower'])) {
+if (empty($viewer['admin']) === false || empty($viewer['fatepower']) === false) {
     $notes = $db->query('SELECT n.data,n.master,n.nota,u.nome AS author FROM notepg n LEFT JOIN utenti u ON u.id=n.master WHERE n.pg=? ORDER BY n.id', [$cid]);
     if ($notes) {
         $noteRows = [];
@@ -82,13 +82,13 @@ if (!empty($viewer['admin']) || !empty($viewer['fatepower'])) {
     }
 }
 $adminRows=[];
-if (!empty($viewer['admin']) || !empty($viewer['adminaccademia'])) {
+if (empty($viewer['admin']) === false || empty($viewer['adminaccademia']) === false) {
     $flags = [];
-    foreach (['admin' => 'Governatore', 'fatepower' => 'Master', 'adminmorti' => 'Resurrettore', 'adminferite' => 'Curatore', 'bloccato' => 'Bloccato', 'adminorganizzazione' => 'Responsabile organizzazione', 'admincorporazione' => 'Responsabile corporazione', 'adminaccademia' => 'Accademia', 'adminstatosociale' => 'Cerimoniere', 'infetto' => 'Infetto', 'ancestrale' => 'Ancestrale', 'admincatalogo' => 'Amministratore catalogo', 'sindaco' => 'Sindaco', 'upload' => 'Caricamento file', 'vacanza' => 'In vacanza'] as $key => $label) { if (!empty($row[$key])) { $flags[] = $label; } }
-    if (!empty($row['imprigionato'])) { $flags[] = 'Imprigionato a ' . ($db->query('SELECT city FROM city WHERE id=?', [(int)$row['imprigionato']])[0]['city'] ?? 'città non disponibile'); }
+    foreach (['admin' => 'Governatore', 'fatepower' => 'Master', 'adminmorti' => 'Resurrettore', 'adminferite' => 'Curatore', 'bloccato' => 'Bloccato', 'adminorganizzazione' => 'Responsabile organizzazione', 'admincorporazione' => 'Responsabile corporazione', 'adminaccademia' => 'Accademia', 'adminstatosociale' => 'Cerimoniere', 'infetto' => 'Infetto', 'ancestrale' => 'Ancestrale', 'admincatalogo' => 'Amministratore catalogo', 'sindaco' => 'Sindaco', 'upload' => 'Caricamento file', 'vacanza' => 'In vacanza'] as $key => $label) { if (empty($row[$key]) === false) { $flags[] = $label; } }
+    if (empty($row['imprigionato']) === false) { $flags[] = 'Imprigionato a ' . ($db->query('SELECT city FROM city WHERE id=?', [(int)$row['imprigionato']])[0]['city'] ?? 'città non disponibile'); }
     $adminRows = [$textRow('Abilitazioni', $flags ? implode(' · ', $flags) : 'Nessuna')];
-    if (!empty($viewer['admin'])) { array_unshift($adminRows, $textRow('E-mail', $row['email'])); }
-    if ($isOwner || !empty($viewer['admin'])) { $adminRows[] = $textRow('Provincia', $row['provincia'], 'Non dichiarata'); }
+    if (empty($viewer['admin']) === false) { array_unshift($adminRows, $textRow('E-mail', $row['email'])); }
+    if ($isOwner || empty($viewer['admin']) === false) { $adminRows[] = $textRow('Provincia', $row['provincia'], 'Non dichiarata'); }
 
 }
 $sections[]=['id'=>'admin','title'=>'Informazioni','icon'=>'scroll','rows'=>[$textRow('Registrazione',formatTimestamp((int)$row['dataregistrazione'])),$textRow('Ultimo ingresso',formatTimestamp((int)$row['ultimoingresso'],'Mai')),...($adminRows??[])]];
@@ -120,7 +120,7 @@ $sheet['status_label']=match($row['posizione']){'off'=>'Non connesso','online'=>
 $sheet['rpg_kind']='player';$sheet['rpg_id']=$cid;$sheet['race_id']=$visibleRace;
 array_splice($sheet['sections'],1,0,[['id'=>'progressione','title'=>'Caratteristiche e abilità','icon'=>'swords','rows'=>[],'template'=>'progression']]);
 if ($isOwner) { $sheet['actions'][] = ['title' => 'Modifica profilo', 'icon' => 'settings', 'url' => '/profili/modifyuser.php']; }
-if ($isOwner&&(!empty($transformation['visible'])||alphanoLycanCanGrant($row))) { $sheet['actions'][]=['title'=>!empty($transformation['visible'])?$transformation['label']:'Doni ancestrali','icon'=>'moon','url'=>'/admin/ancestrali.php']; }
+if ($isOwner&&(empty($transformation['visible']) === false||alphanoLycanCanGrant($row))) { $sheet['actions'][]=['title'=>empty($transformation['visible']) === false?$transformation['label']:'Doni ancestrali','icon'=>'moon','url'=>'/admin/ancestrali.php']; }
 $sheet['sections']=alphanoProfileCompactSections($sheet['sections']);
 $sheet['registration']=alphanoRegistrationLabel((int)$row['dataregistrazione']);
 $sheet['revelations']=alphanoRevelationsProfile('pg',$cid,$visitorId);

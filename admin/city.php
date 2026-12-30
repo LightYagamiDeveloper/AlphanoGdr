@@ -3,7 +3,7 @@ declare(strict_types=1);
 const ALPHANO_MSG_PARAMETRI_NON_ESAURIENTI_B98C = 'Parametri non esaurienti';
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -43,7 +43,7 @@ $userRow = $db->query(
     'SELECT chat, admin, sindaco, araldica FROM utenti WHERE id = ?',
     [$idpg]
 )[0] ?? null;
-if (!$userRow || (empty($userRow['admin'])&&empty($userRow['sindaco']))) {
+if (!$userRow || (empty($userRow['admin']) === true&&empty($userRow['sindaco']) === true)) {
     http_response_code(403);
     exit('Non possiedi i requisiti necessari a questa amministrazione');
 }
@@ -52,11 +52,11 @@ $araldica_id = (int)$userRow['araldica'];
 
 // A general administrator can select a city without acquiring its mayoral flag.
 $ownCity=(int)($db->query('SELECT city FROM araldiche WHERE id=?',[$araldica_id])[0]['city']??0);
-$availableCities=!empty($userRow['admin'])?$db->query('SELECT id,city FROM city ORDER BY city,id'):[];
-if(!$ownCity&&!empty($userRow['admin'])){ $ownCity=(int)($availableCities[0]['id']??0); }
+$availableCities=empty($userRow['admin']) === false?$db->query('SELECT id,city FROM city ORDER BY city,id'):[];
+if(!$ownCity&&empty($userRow['admin']) === false){ $ownCity=(int)($availableCities[0]['id']??0); }
 $rawCity=$_POST['_city']??$_GET['city']??$ownCity;
 $selectedCity=filter_var($rawCity,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-if(!$selectedCity||(empty($userRow['admin'])&&$selectedCity!==$ownCity)){http_response_code(403);exit('Mandato non valido per questa città.');}
+if(!$selectedCity||(empty($userRow['admin']) === true&&$selectedCity!==$ownCity)){http_response_code(403);exit('Mandato non valido per questa città.');}
 $cityData=$db->query('SELECT * FROM city WHERE id=?',[$selectedCity])[0]??null;
 if (!$cityData) {
     http_response_code(500);
@@ -86,7 +86,7 @@ if ($toFree) { $msg="Sono state liberate {$toFree} dimore appartenenti a persona
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['azione'] ?? '';
     $id=(int)($_POST['id'] ?? 0);
-    if ($id>0 && in_array($action,['modifyquartiere','eliminaquartiere','sfratta'],true)) {
+    if ($id>0 && in_array($action,['modifyquartiere','eliminaquartiere','sfratta'],true) === true) {
         $table=$action==='sfratta' ? 'dimore' : 'indirizzi';
         if (!$db->query("SELECT 1 FROM {$table} WHERE id=? AND city=?",[$id,$pgcity])) { http_response_code(403); exit('Elemento non appartenente alla tua città'); }
     }
@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'admitpg':
             $pg    = (int)($_POST['pg'] ?? 0);
             try {
-                if(!in_array($_POST['admit']??'',['0','1'],true)){ throw new DomainException('Scegli se accettare o respingere la richiesta.',422); }
+                if(in_array($_POST['admit']??'',['0','1'],true) === false){ throw new DomainException('Scegli se accettare o respingere la richiesta.',422); }
                 $result=alphanoGovernanceCityCitizenship($idpg,$pg,$pgcity,$_POST['admit']==='1'?'accept':'reject',(string)($_POST['reason']??''));
                 $msg.=$result['message'];
             } catch(DomainException $e){http_response_code($e->getCode());$msg.=$e->getMessage();}
@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'consegnastipendi':
             try { $msg .= consegnaStipendiCity($pgcity,$_POST['_request_key'] ?? null); }
             catch (RuntimeException $e) {
-                if (!in_array($e->getCode(),[400,409],true)) { throw $e; }
+                if (in_array($e->getCode(),[400,409],true) === false) { throw $e; }
                 http_response_code($e->getCode());$msg .= $e->getMessage();
             }
             break;
@@ -204,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $msg .= 'Errore nella modifica del Quartiere';
                     }
                 }
-            } elseif ($action!=='modifyquartiere' || isset($_POST['indirizzo'])) {
+            } elseif ($action!=='modifyquartiere' || isset($_POST['indirizzo']) === true) {
                 $msg .= ALPHANO_MSG_PARAMETRI_NON_ESAURIENTI_B98C;
             }
             break;
@@ -282,7 +282,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'eliminaquartiere'=>['quartieri','Quartiere eliminato'], 'sfratta'=>['quartieri','Dimora liberata'],
         'statuto'=>['statuto','Nuovo statuto proposto'],
     ];
-    if (isset($activityActions[$action]) && $activityBefore!==$activityAfter && ($action!=='sfratta' || !empty($freed))) {
+    if (isset($activityActions[$action]) === true && $activityBefore!==$activityAfter && ($action!=='sfratta' || empty($freed) === false)) {
         [$section,$title]=$activityActions[$action];
         $audiences=[['scope'=>'citta','id'=>$pgcity,'section'=>$section,'role'=>'admin']];
         if ($action==='admitpg') { $audiences[]=['scope'=>'personale','id'=>(int)$_POST['pg'],'section'=>'cittadinanza','role'=>'member']; }
@@ -301,7 +301,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Messaggio in chat
-    if ($msg !== ''&&!in_array($action,['admitpg','grantcitizenship'],true)) {
+    if ($msg !== ''&&in_array($action,['admitpg','grantcitizenship'],true) === false) {
         insertIntoChat(
             $chatRoom,
             '<div class="MasterKey">' . htmlspecialchars($msg) . '</div>'
@@ -383,7 +383,7 @@ $statuto         = $newStatuto !== ''
 <header class="ui-page-heading" data-page-heading data-header-image="/assets/placeholder.svg">
   <span data-icon="city" aria-hidden="true"></span>
   <div><div class="ui-eyebrow">Alphano · Governo cittadino</div><h1><?=htmlspecialchars((string)$cityData['city'])?></h1><p>Cittadinanze, richieste, cariche e risorse della comunità.</p></div>
-<?php if(!empty($userRow['admin'])): ?>
+<?php if(empty($userRow['admin']) === false): ?>
 <form method="get" class="ui-inline-form"><label>Città da amministrare <select name="city" aria-label="Città da amministrare"><?php foreach($availableCities as $c): ?><option value="<?=(int)$c['id']?>"<?=(int)$c['id']===$pgcity?' selected':''?>><?=htmlspecialchars((string)$c['city'])?></option><?php endforeach; ?></select></label><button type="submit" data-icon="city">Apri città</button></form>
 <?php endif; ?>
 <nav class="ui-module-toolbar" aria-label="Amministrazioni cittadine"><a class="action-btn" href="/governo/?scope=citta&amp;id=<?=(int)$pgcity?>" data-icon="coins">Governo, bilancio e stipendi</a><a class="action-btn" href="/citta/elezioni.php?city=<?=(int)$pgcity?>" data-icon="crown">Elezioni</a><a class="action-btn" href="#richieste-cittadinanza" data-icon="users">Cittadinanze e richieste</a><a class="action-btn" href="/admin/cariche.php" data-icon="shield">Cariche e cittadini</a><a class="action-btn" href="/admin/bacheche.php" data-icon="messages">Bacheche cittadine</a><a class="action-btn" href="/notifiche/?group=citta" data-icon="scroll">Cronaca del governo</a></nav></header>

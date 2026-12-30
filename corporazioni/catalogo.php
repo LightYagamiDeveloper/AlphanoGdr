@@ -32,7 +32,7 @@ if (!$user) { die("Utente non trovato"); }
 $nome    = $user['nome'];
 $orgId   = (int)$user['organizzazione'];
 $orgName = GetOrg($orgId, false);
-$corpId  = isset($_GET['corp']) ? (int)$_GET['corp'] : 0;
+$corpId  = isset($_GET['corp']) === true ? (int)$_GET['corp'] : 0;
 if (!$corpId) { die("Nessuna corporazione selezionata"); }
 
 // definisco i permessi evitando warning se i campi non esistono

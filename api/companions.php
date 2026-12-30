@@ -11,16 +11,16 @@ try {
             $npc=filter_var($_GET['npc_id']??null,FILTER_VALIDATE_INT);if ($npc===false || $npc<1) { throw new DomainException('Persona non valida.',422); }
             echo json_encode(companionshipInvitations($player,$npc),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
         }
-        $host=$_GET['host']??'';if (!is_string($host) || strlen($host)>100) { throw new DomainException('Luogo non valido.',400); }
+        $host=$_GET['host']??'';if (is_string($host) === false || strlen($host)>100) { throw new DomainException('Luogo non valido.',400); }
         echo json_encode(companionshipList($player,$host),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit; // nosemgrep -- escaped/sanitized output
     }
     if ($method!=='POST') { throw new DomainException('Metodo non consentito.',405); }
     alphanoRequireCsrf(true);$input=alphanoRequestJson();
-    foreach (['action','host','chat_key','request_id'] as $field) { if (isset($input[$field]) && !is_string($input[$field])) { throw new DomainException('Parametri non validi.',400); } }
+    foreach (['action','host','chat_key','request_id'] as $field) { if (isset($input[$field]) === true && is_string($input[$field]) === false) { throw new DomainException('Parametri non validi.',400); } }
     if (($input['action']??'')==='end') {
         echo json_encode(companionshipEnd($player,$input['chat_key']??''),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;
     }
-    if (!in_array($input['action']??'',['book','invite'],true)) { throw new DomainException('Azione non valida.',422); }
+    if (in_array($input['action']??'',['book','invite'],true) === false) { throw new DomainException('Azione non valida.',422); }
     $npc=filter_var($input['npc_id']??null,FILTER_VALIDATE_INT);if ($npc===false || $npc<1) { throw new DomainException('Persona non valida.',422); }
     $receipt=$input['action']==='invite'?companionshipInvite($player,$npc,$input['chat_key']??'',$input['request_id']??''):companionshipBook($player,$input['host']??'',$npc,$input['request_id']??'');
     echo json_encode($receipt,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

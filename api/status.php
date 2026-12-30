@@ -90,7 +90,7 @@ $menu[] = ['url'=>"/profili/?Id=$idpg",          'label'=>'Profilo',            
 $menu[] = ['url'=>"/equip/equip.php?pgid=$idpg", 'label'=>'Equipaggiamento',         'w'=>750,'h'=>700];
 
 /* ----- trasferimenti (no fantasmi/zombie) ----- */
-if (!in_array((int)$user['razza'], [ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT], true)) {
+if (in_array((int)$user['razza'], [ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT], true) === false) {
     $menu[] = ['url'=>'/trasferimenti/','label'=>'Trasferimenti','w'=>900,'h'=>850];
 }
 
@@ -143,7 +143,7 @@ if ($user['organizzazione']) {
     }
 }
 
-if(!empty($user['admin'])&&!$user['organizzazione']){ $menu[]=['url'=>'/governo/?scope=organizzazioni','label'=>'Admin Org','w'=>1100,'h'=>850]; }
+if(empty($user['admin']) === false&&!$user['organizzazione']){ $menu[]=['url'=>'/governo/?scope=organizzazioni','label'=>'Admin Org','w'=>1100,'h'=>850]; }
 /* ----- corporazione ----- */
 if ($user['corporazione']) {
     $corp = (int)$user['corporazione'];
@@ -156,7 +156,7 @@ if ($user['corporazione']) {
     $menu[] = ['url'=>'/corporazioni/trasferimenti.php', 'label'=>'Corporazione','w'=>1000,'h'=>500];
 }
 
-if(!empty($user['admin'])&&!$user['corporazione']){ $menu[]=['url'=>'/governo/?scope=corporazioni','label'=>'Admin Corp','w'=>1100,'h'=>850]; }
+if(empty($user['admin']) === false&&!$user['corporazione']){ $menu[]=['url'=>'/governo/?scope=corporazioni','label'=>'Admin Corp','w'=>1100,'h'=>850]; }
 /* ----- sindaco / città ----- */
 $mayorCity=(int)($db->query('SELECT city FROM araldiche WHERE id=?',[(int)$user['araldica']])[0]['city']??0);
 $menu[] = ['url'=>'/citta/elezioni.php'.($mayorCity>0?'?city='.$mayorCity:''),'label'=>'Elezioni pubbliche','w'=>1100,'h'=>850];
@@ -195,8 +195,8 @@ if (!$menu) {
 /* ------------------------------------------------------------------
  * 7) Output JSON
  * ----------------------------------------------------------------*/
-if(!empty($user['admin'])){ $menu[]=['url'=>'/admin/setup.php','label'=>'Configurazione del gioco','w'=>1100,'h'=>850];$menu[]=['url'=>'/admin/appearance.php','label'=>'Template e homepage','w'=>1200,'h'=>850];$menu[]=['url'=>'/admin/settings.php','label'=>'Impostazioni del gioco','w'=>1100,'h'=>850];$menu[]=['url'=>'/admin/world.php','label'=>'Gestione del mondo','w'=>1100,'h'=>850];$menu[]=['url'=>'/admin/world-map.php','label'=>'Mappa visiva','w'=>1400,'h'=>900];$menu[]=['url'=>'/admin/privacy.php','label'=>'Cookie e privacy','w'=>1100,'h'=>850];}
-if(!alphanoConfig('ai_enabled')){ $menu=array_values(array_filter($menu,static fn($item)=>!str_contains($item['url'],'ai')&&!str_contains($item['url'],'png-relazioni'))); }
+if(empty($user['admin']) === false){ $menu[]=['url'=>'/admin/setup.php','label'=>'Configurazione del gioco','w'=>1100,'h'=>850];$menu[]=['url'=>'/admin/appearance.php','label'=>'Template e homepage','w'=>1200,'h'=>850];$menu[]=['url'=>'/admin/settings.php','label'=>'Impostazioni del gioco','w'=>1100,'h'=>850];$menu[]=['url'=>'/admin/world.php','label'=>'Gestione del mondo','w'=>1100,'h'=>850];$menu[]=['url'=>'/admin/world-map.php','label'=>'Mappa visiva','w'=>1400,'h'=>900];$menu[]=['url'=>'/admin/privacy.php','label'=>'Cookie e privacy','w'=>1100,'h'=>850];}
+if(!alphanoConfig('ai_enabled')){ $menu=array_values(array_filter($menu,static fn($item)=>str_contains($item['url'],'ai') === false&&str_contains($item['url'],'png-relazioni') === false)); }
 $navigation=alphanoNavigation($menu);
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

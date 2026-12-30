@@ -1,7 +1,7 @@
 <?php
 /* Render actual values with the page; JavaScript adds training and live updates. */
 require_once __DIR__.'/../../libs/rpg.inc.php';
-$progressKind=rpgKind((string)($sheet['rpg_kind']??(isset($sheet['npc_id'])?'npc':'pg')));
+$progressKind=rpgKind((string)($sheet['rpg_kind']??(isset($sheet['npc_id']) === true?'npc':'pg')));
 $progressId=(int)($sheet['rpg_id']??$sheet['npc_id']??0);
 $progressIdentity=rpgIdentity($progressKind,$progressId);
 $progressState=rpgProgress($progressKind,$progressId);

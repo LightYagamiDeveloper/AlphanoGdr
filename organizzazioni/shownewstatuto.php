@@ -28,9 +28,9 @@ $db      = connectDB();
 
 /* ─────────────────── 2) Recupera ID organ­i­zazione ─────────────────── */
 $org = 0;
-if (!empty($_POST['org'])) {
+if (empty($_POST['org']) === false) {
     $org = (int)$_POST['org'];
-} elseif (!empty($_GET['org'])) {
+} elseif (empty($_GET['org']) === false) {
     $org = (int)$_GET['org'];
 }
 

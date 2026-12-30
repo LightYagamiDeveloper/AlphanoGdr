@@ -228,7 +228,7 @@ $canc = $db->query(
           </td>
           <td class="Valore">
             <?=($info['tot']??0)?> gioc.
-            <?= isset($info['spett']) ? '/ '.$info['spett'].' spett.' : '' ?>
+            <?= isset($info['spett']) === true ? '/ '.$info['spett'].' spett.' : '' ?>
           </td>
         </tr>
         <?php endforeach; else: ?>

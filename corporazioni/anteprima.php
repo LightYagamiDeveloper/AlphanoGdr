@@ -21,7 +21,7 @@ $oggetto['immagine'] = filter_input(INPUT_POST, 'imgurl', FILTER_SANITIZE_URL) ?
 $params = $_POST;
 unset($params['azione'], $params['imgurl']);
 foreach ($params as $k => $v) {
-    $oggetto[$k] = is_string($v) ? stripslashes($v) : $v;
+    $oggetto[$k] = is_string($v) === true ? stripslashes($v) : $v;
 }
 
 // 3) Estrarre e sanificare i campi
@@ -89,7 +89,7 @@ $valori  = array_values($mp);
               </button><br>
             <?php endif; ?>
             <?php if ($lavorazione): ?><strong>Lavorazione:</strong> <?= $lavorazione ?><br><?php endif; ?>
-            <?php if (!empty($oggetto['pers'])): ?>
+            <?php if (empty($oggetto['pers']) === false): ?>
               <?php if ($destinatario): ?><strong>Creato per:</strong> <?= $destinatario ?><br><?php endif; ?>
               <?php if ($destorg): ?><strong>Creato per Org:</strong> <?= htmlspecialchars(GetOrg($destorg), ENT_QUOTES) ?><br><?php endif; ?>
             <?php endif; ?>

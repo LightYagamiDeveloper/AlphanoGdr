@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -44,7 +44,7 @@ if ($isAdmin) {
 
 // Gestione richiesta di ammissione
 $msg = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['org']) && $org === 0) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['org']) === true && $org === 0) {
     $targetOrg = (int)$_POST['org'];
     try {
 $ok=MakeRichiestaOrg($targetOrg, $pgid);

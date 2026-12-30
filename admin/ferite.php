@@ -83,13 +83,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $guard=alphanoSessionGuard($chatRoom);
     if(!(int)($db->query('SELECT GET_LOCK(?,5) locked',[$guard])[0]['locked']??0)){ throw new DomainException('La regia sta aggiornando la scena. Riprova.',409); }
     register_shutdown_function(static function()use($db,$guard){$db->query('SELECT RELEASE_LOCK(?)',[$guard]);});
-    foreach ($_POST as $value) { if (!is_scalar($value)) { throw new InvalidArgumentException('Parametri non validi'); } }
+    foreach ($_POST as $value) { if (is_scalar($value) === false) { throw new InvalidArgumentException('Parametri non validi'); } }
     $action = (string)($_POST['azione'] ?? '');
-    if (!in_array($action,['uccidi','ferisci','resuscita','ricompensa','oggetto','consuma','addnote'],true)) { throw new InvalidArgumentException('Azione non valida'); }
+    if (in_array($action,['uccidi','ferisci','resuscita','ricompensa','oggetto','consuma','addnote'],true) === false) { throw new InvalidArgumentException('Azione non valida'); }
     $target = economiaIntero($_POST['pg'] ?? null,1);
     if ($target===null) { throw new InvalidArgumentException('Personaggio non valido'); }
-    $requestKey=isset($_POST['_request_key']) ? (string)$_POST['_request_key'] : null;
-    if(!$user['administrator']&&$canMaster&&(!in_array($action,['ferisci','uccidi'],true)||!$canHurt)){ alphanoSessionRequireManager($idpg,$chatRoom); }
+    $requestKey=isset($_POST['_request_key']) === true ? (string)$_POST['_request_key'] : null;
+    if(!$user['administrator']&&$canMaster&&(in_array($action,['ferisci','uccidi'],true) === false||!$canHurt)){ alphanoSessionRequireManager($idpg,$chatRoom); }
     if ($chatRoom === '' || !$db->query('SELECT id FROM utenti WHERE id=? AND chat=?', [$target,$chatRoom])) {
         http_response_code(400); exit('Il personaggio deve essere presente nella stessa chat');
     }
@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     } catch (Throwable $error) {
         $status=$error instanceof InvalidArgumentException ? 400 : (int)$error->getCode();
-        if (!in_array($status,[400,403,409],true)) {
+        if (in_array($status,[400,403,409],true) === false) {
             $status=500;
             error_log('[admin ferite] '.$error->getMessage());
         }

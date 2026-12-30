@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/libs/kernel.inc.php';
 require_once __DIR__.'/libs/transformations.inc.php';
 $identity=$_POST['identity']??$_GET['identity']??'';
-if (!is_string($identity)) { alphanoFail('Collegamento non valido.',400); }
+if (is_string($identity) === false) { alphanoFail('Collegamento non valido.',400); }
 $valid=preg_match('/^(\d+)@([a-f0-9]{64})$/D',$identity,$match);
 $message='Il link non è valido oppure è scaduto. Usa il link completo ricevuto via email.';
 $backup=null;
@@ -22,16 +22,16 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         set_error_handler(static function () { throw new DomainException('Il backup non è valido.'); });
         try { $queries=unserialize($locked['query'],['allowed_classes'=>false,'max_depth'=>32]); } // nosemgrep -- allowed_classes disabled and content validated/token-protected
         finally { restore_error_handler(); }
-        if (!is_array($queries) || !$queries) { throw new DomainException('Il backup non è valido.'); }
+        if (is_array($queries) === false || !$queries) { throw new DomainException('Il backup non è valido.'); }
         foreach ($queries as $query) {
-            if (!is_string($query) || !preg_match('/^INSERT\s+INTO\s+`?(utenti|equippg|armadio)`?\s*\(/i',$query)) { throw new DomainException('Il backup contiene un formato non supportato.'); }
+            if (is_string($query) === false || !preg_match('/^INSERT\s+INTO\s+`?(utenti|equippg|armadio)`?\s*\(/i',$query)) { throw new DomainException('Il backup contiene un formato non supportato.'); }
             $db->execute($query);
         }
         if (!$db->query('SELECT id FROM utenti WHERE id=?',[$backup['id']])) { throw new DomainException('Backup del personaggio incompleto.'); }
         $columns=$db->query('SHOW COLUMNS FROM utenti');$reset=[];
         foreach ($columns as $column) {
             $field=$column['Field'];
-            if (str_starts_with($field,'admin') || in_array($field,['fatepower','sindaco','infetto','ancestrale','senziente','vampire_human_form','organizzazione','ramoorganizzazione','caricaorganizzazione','corporazione','ramocorporazione','caricacorporazione','visite','ultimoingresso'],true)) { $reset[]="`$field`=0"; }
+            if (str_starts_with($field,'admin') === true || in_array($field,['fatepower','sindaco','infetto','ancestrale','senziente','vampire_human_form','organizzazione','ramoorganizzazione','caricaorganizzazione','corporazione','ramocorporazione','caricacorporazione','visite','ultimoingresso'],true) === true) { $reset[]="`$field`=0"; }
         }
         $db->execute('UPDATE utenti SET '.implode(',',$reset).',araldica=1,razza=?,dataregistrazione=? WHERE id=?',[alphanoHumanRaceId(),time(),$backup['id']]);
         $db->execute('DELETE FROM recuperopg WHERE id=?',[$backup['id']]);

@@ -1,10 +1,10 @@
 <?php
 /** Compact progression shares one API and one renderer in both the profile and standalone view. */
-$rpgKind=$sheet['rpg_kind']??(isset($sheet['npc_id'])?'npc':'player');
+$rpgKind=$sheet['rpg_kind']??(isset($sheet['npc_id']) === true?'npc':'player');
 $rpgId=(int)($sheet['rpg_id']??$sheet['npc_id']??0);
 ?>
-<div class="progression"<?php if(empty($sheet['header_progression'])): ?> data-rpg-profile data-kind="<?=$rpgKind==='npc'?'npc':'player'?>" data-id="<?=$rpgId?>"<?php endif; ?>>
- <?php if(empty($sheet['header_progression'])){ require_once __DIR__.'/progression-header.php'; } ?>
+<div class="progression"<?php if(empty($sheet['header_progression']) === true): ?> data-rpg-profile data-kind="<?=$rpgKind==='npc'?'npc':'player'?>" data-id="<?=$rpgId?>"<?php endif; ?>>
+ <?php if(empty($sheet['header_progression']) === true){ require_once __DIR__.'/progression-header.php'; } ?>
  <section class="racial-malus" data-rpg-malus></section>
  <div class="progression-section-heading"><h3>Grimorio delle abilità</h3><span class="rpg-learning-balance" data-rpg-learning-balance aria-live="polite"></span></div>
  <p data-rpg-abilities-summary class="progression-ability-summary"></p>

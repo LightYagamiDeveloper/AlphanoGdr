@@ -33,7 +33,7 @@ $db      = connectDB();
 // RACCOLTA PARAMETRI
 // ———————————————————————————
 $msgId  = (int)($_POST['id']    ?? 0);
-$inBaule= isset($_POST['baule']) ? (bool)$_POST['baule'] : false;
+$inBaule= isset($_POST['baule']) === true ? (bool)$_POST['baule'] : false;
 $delId  = (int)($_POST['delid'] ?? 0);
 
 // ———————————————————————————
@@ -77,7 +77,7 @@ if((int)$row['idmittente']===0&&preg_match('/\[alphano-trade:(\d+):(\d+)\]/',(st
 }
 // Archive changes are explicit; merely opening a conversation preserves the folder.
 $inBaule=(bool)$row['baule'];
-if($isDest&&isset($_POST['baule'])&&in_array((string)$_POST['baule'],['0','1'],true)){
+if($isDest&&isset($_POST['baule']) === true&&in_array((string)$_POST['baule'],['0','1'],true) === true){
  $inBaule=(bool)(int)$_POST['baule'];$db->execute('UPDATE mail SET baule=? WHERE id=? AND iddestinatario=?',[(int)$inBaule,$msgId,$idpg]);
 }
 // segna come letto se destinatario

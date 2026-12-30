@@ -161,7 +161,7 @@ $db      = connectDB();
                   <select name="carica" form="org-assignment" required aria-label="Seleziona carica">
                     <option value="">– seleziona carica –</option>
                     <?php foreach ($ramiList as $ramoId => $ramoNome): ?>
-                      <?php if (!empty($byRamo[$ramoId])): ?>
+                      <?php if (empty($byRamo[$ramoId]) === false): ?>
                       <optgroup label="<?=htmlspecialchars($ramoNome, ENT_QUOTES)?>">
                         <?php foreach ($byRamo[$ramoId] as $c): ?>
                           <option value="<?=$c['id']?>">
@@ -356,7 +356,7 @@ $db      = connectDB();
       <?php if ($prestitiPGOrg): foreach ($prestitiPGOrg as $d):
         $rimanente = alphanoOrgLoanRemaining($d);
       ?>
-        <?php if (in_array((int)$d['stato'], [1,2,4], true)): ?>
+        <?php if (in_array((int)$d['stato'], [1,2,4], true) === true): ?>
         <tr>
           <td><?=formatTimestamp($d['data'])?>
           <form id="org-loan-<?=(int)$d['id']?>" method="post"><input type="hidden" name="org" value="<?= (int)$org ?>">
@@ -438,7 +438,7 @@ $db      = connectDB();
         <option value="">– seleziona PG –</option>
         <?php foreach ($pginorg as $pid => $pn): ?>
           <option value="<?=$pid?>"
-            <?=isset($_POST['nome']) && (int)$_POST['nome']=== $pid ? 'selected':''?>>
+            <?=isset($_POST['nome']) === true && (int)$_POST['nome']=== $pid ? 'selected':''?>>
             <?=htmlspecialchars($pn,ENT_QUOTES)?>
           </option>
         <?php endforeach; ?>
@@ -446,24 +446,24 @@ $db      = connectDB();
       <button class="panel-button">Visualizza</button>
     </form>
 
-    <?php if (!empty($datiflag)): ?>
+    <?php if (empty($datiflag) === false): ?>
       <h2>Modifica Privilegi per <?=htmlspecialchars($pginorg[$datiflag['id']] ?? '',ENT_QUOTES)?></h2>
       <form method="post"><input type="hidden" name="org" value="<?= (int)$org ?>">
       <input type="hidden" name="_request_key" value="<?=bin2hex(random_bytes(16))?>">
         <input type="hidden" name="action" value="setflag">
         <input type="hidden" name="nome"   value="<?=htmlspecialchars($_POST['nome'],ENT_QUOTES)?>">
         <label>
-          <input type="checkbox" name="adminorg" <?=!empty($datiflag['adminorganizzazione'])?'checked':''?>>
+          <input type="checkbox" name="adminorg" <?=empty($datiflag['adminorganizzazione']) === false?'checked':''?>>
           Amministratore
         </label><br>
         <?php if ($resurgo): ?>
-          <label><input type="checkbox" name="resurgo" <?=!empty($datiflag['adminmorti'])?'checked':''?>> Resurgo</label><br>
+          <label><input type="checkbox" name="resurgo" <?=empty($datiflag['adminmorti']) === false?'checked':''?>> Resurgo</label><br>
         <?php endif; ?>
         <?php if ($cerimonia): ?>
-          <label><input type="checkbox" name="cerimonia" <?=!empty($datiflag['adminstatosociale'])?'checked':''?>> Cerimoniere</label><br>
+          <label><input type="checkbox" name="cerimonia" <?=empty($datiflag['adminstatosociale']) === false?'checked':''?>> Cerimoniere</label><br>
         <?php endif; ?>
         <?php if ($ferite): ?>
-          <label><input type="checkbox" name="ferite" <?=!empty($datiflag['adminferite'])?'checked':''?>> Guaritore</label><br>
+          <label><input type="checkbox" name="ferite" <?=empty($datiflag['adminferite']) === false?'checked':''?>> Guaritore</label><br>
         <?php endif; ?>
         <button class="panel-button">Salva</button>
       </form>

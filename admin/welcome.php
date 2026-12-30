@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         http_response_code($exception instanceof DomainException ? (int)$exception->getCode() : 500);
         $error=$exception instanceof DomainException ? $exception->getMessage() : 'Impossibile salvare il messaggio.';
         if (!($exception instanceof DomainException)) { error_log('[Benvenuto] '.$exception); }
-        foreach (['title','body','revision'] as $key) { if (isset($_POST[$key]) && is_string($_POST[$key])) { $form[$key]=$_POST[$key]; } }
+        foreach (['title','body','revision'] as $key) { if (isset($_POST[$key]) === true && is_string($_POST[$key]) === true) { $form[$key]=$_POST[$key]; } }
         $form['enabled']=($_POST['enabled']??'0')==='1';
     }
 }

@@ -4,7 +4,7 @@ require_once __DIR__.'/../libs/ai.inc.php';
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');
 try{
     aiAdmin();if(!aiLocalModelConfig()){ throw new DomainException('Funzione disponibile solo nella copia locale abilitata.',404); }
-    $method=$_SERVER['REQUEST_METHOD'];if(!in_array($method,['GET','POST'],true)){ throw new DomainException('Metodo non consentito.',405); }
+    $method=$_SERVER['REQUEST_METHOD'];if(in_array($method,['GET','POST'],true) === false){ throw new DomainException('Metodo non consentito.',405); }
     if($method==='POST'){ alphanoRequireCsrf(true); }
     $body=$method==='POST'?alphanoRequestJson():null;session_write_close();
     echo json_encode(aiLocalModelCall($method,$method==='POST'?'/switch':'/status',$body),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

@@ -3,14 +3,14 @@ declare(strict_types=1);
 require_once __DIR__.'/libs/config-loader.inc.php';
 require_once __DIR__.'/libs/kernel.inc.php';
 require_once __DIR__.'/libs/credits.inc.php';
-if(alphanoUser()&&!isset($_SESSION['alphano_login_error'])&&!(isset($_GET['preview'])&&alphanoCan('admin'))){header('Location: /main.php',true,303);exit;}
+if(alphanoUser()&&isset($_SESSION['alphano_login_error']) === false&&!(isset($_GET['preview']) === true&&alphanoCan('admin'))){header('Location: /main.php',true,303);exit;}
 header('Cache-Control: no-store');
 $failedLogin=$_SESSION['alphano_login_error']??null;unset($_SESSION['alphano_login_error']);
 $loginFailed=is_array($failedLogin)&&is_string($failedLogin['username']??null);
 $loginName=$loginFailed?$failedLogin['username']:'';
 $home=alphanoAppearance()['home']??[];
 $pinned=array_flip($home['manuals']??[]);
-$homeManuals=$pinned?array_values(array_filter(alphanoAppearancePublicManuals(),static fn($m)=>isset($pinned[(int)$m['id']]))):[];
+$homeManuals=$pinned?array_values(array_filter(alphanoAppearancePublicManuals(),static fn($m)=>isset($pinned[(int)$m['id']]) === true)):[];
 $csrf=alphanoCsrfToken();$config=alphanoLoadConfig(__DIR__.'/config/app.php');
 require_once __DIR__.'/libs/rpg.inc.php';$stats=rpgCatalog()['stats'];
 $config['initial_race']=alphanoHumanRaceId();
@@ -36,7 +36,7 @@ $banner=($home['banner']??'')?:alphanoAppearancePage('/')['header'];
     <div class="portal-hero-layout portal-inner">
       <div class="portal-hero-copy">
         <p class="eyebrow"><span aria-hidden="true">✦</span> Una storia condivisa</p>
-        <h1 id="portal-title"><?php if(!empty($home['headline'])):?><?=alphanoEscape($home['headline'])?><?php else:?><img class="portal-hero-logo" src="<?=alphanoEscape(alphanoBrandLogo())?>" alt="<?=alphanoEscape(TITOLO_SITO)?>" width="760" height="380"><?php endif;?></h1>
+        <h1 id="portal-title"><?php if(empty($home['headline']) === false):?><?=alphanoEscape($home['headline'])?><?php else:?><img class="portal-hero-logo" src="<?=alphanoEscape(alphanoBrandLogo())?>" alt="<?=alphanoEscape(TITOLO_SITO)?>" width="760" height="380"><?php endif;?></h1>
         <p class="portal-lead">Il prossimo capitolo<br>comincia da te.</p>
         <p class="portal-intro"><?=nl2br(alphanoEscape(($home['intro']??'')?:$config['game_description']))?></p>
         <div class="portal-hero-links">

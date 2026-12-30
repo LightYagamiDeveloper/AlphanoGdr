@@ -13,7 +13,7 @@
 
     if ($verso === "1") {
         $row = $db->query("SELECT nomeobj FROM trasferimenti WHERE obj = ? AND verso = '1' LIMIT 1", [$objId])[0] ?? null;
-        if ($row && !empty($row["nomeobj"])) {
+        if ($row && empty($row["nomeobj"]) === false) {
             $res = $db->query(
                 "SELECT nomeobj, COUNT(*) AS num, AVG(prezzo) AS avgprz FROM trasferimenti WHERE nomeobj = ? AND stato = '5' AND data > ? GROUP BY nomeobj",
                 [$row["nomeobj"], $timer]

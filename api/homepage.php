@@ -20,13 +20,13 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
 // 2. HELPERS
-if (!function_exists(__NAMESPACE__ . '\html')) {
+if (function_exists(__NAMESPACE__ . '\html') === false) {
     function html(string $raw): string
     {
         return htmlspecialchars($raw, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }
-if (!function_exists(__NAMESPACE__ . '\nl2br')) {
+if (function_exists(__NAMESPACE__ . '\nl2br') === false) {
     function nl2br(string $raw): string
     {
         return str_replace(["\r\n", "\n", "\r"], '<br>', $raw);

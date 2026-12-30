@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_EQUIP_EQUIP_PHP_FC5B0D_EMBEDDED_1')) { define('S1192_EQUIP_EQUIP_PHP_FC5B0D_EMBEDDED_1', '&embedded=1'); }
+if (defined('S1192_EQUIP_EQUIP_PHP_FC5B0D_EMBEDDED_1') === false) { define('S1192_EQUIP_EQUIP_PHP_FC5B0D_EMBEDDED_1', '&embedded=1'); }
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             break;
         case 'acquista':
             if (!$corp || $isSame || (!($me['admintrasfcorp'] ?? false) && !($me['admincorporazione'] ?? false))) { http_response_code(403); exit('Solo un responsabile può acquistare per la propria corporazione'); }
-            if (in_array((int)$me['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true)) { http_response_code(403); exit('Non puoi acquistare quando sei morto'); }
+            if (in_array((int)$me['razza'],[ALPHANO_RACE_SPIRIT,ALPHANO_RACE_DEAD_VAMPIRE,ALPHANO_RACE_LEGACY_SPIRIT],true) === true) { http_response_code(403); exit('Non puoi acquistare quando sei morto'); }
             $qta=commercioIntero($_POST['qta'] ?? '1',1,10000);
             if ($qta===null) { http_response_code(400); exit('Inserisci una quantità intera tra 1 e 10000'); }
             try { $ok=buyObject($id,$pgid,$idpg,(int)$corp,$qta,$_POST['_request_key'] ?? null); }
@@ -145,7 +145,7 @@ $grouped = [];
 foreach ($rawBackpack as $itm) {
     if ($itm['materiaprima'] !== '') {
         $key = $itm['materiaprima'];
-        if (!isset($grouped[$key])) {
+        if (isset($grouped[$key]) === false) {
             $grouped[$key] = ['itm' => $itm, 'count' => 0];
         }
         $grouped[$key]['count']++;
@@ -162,7 +162,7 @@ $slotLabels = ['armasx'=>'Arma sinistra','armadx'=>'Arma destra','anellosx'=>'An
 $detail_id = filter_input(INPUT_GET, 'detail_id', FILTER_VALIDATE_INT) ?: 0;
 
 $purchaseReceipt=$_SESSION['equipment_purchase']??null;unset($_SESSION['equipment_purchase']);
-$purchaseReceipt=is_array($purchaseReceipt)&&(int)$purchaseReceipt['seller']===$pgid&&(int)$purchaseReceipt['corp']===(int)$corp?$purchaseReceipt:null;
+$purchaseReceipt=is_array($purchaseReceipt) === true&&(int)$purchaseReceipt['seller']===$pgid&&(int)$purchaseReceipt['corp']===(int)$corp?$purchaseReceipt:null;
 $equipmentNotice = $_SESSION['success'] ?? $_SESSION['error'] ?? '';
 unset($_SESSION['success'], $_SESSION['error']);
 $o = null;
@@ -176,7 +176,7 @@ $can = 0;
 $equipmentCreatorName = '';
 if ($o) {
     if ($o['slot'] === '' && ($isSame || $admin || $fatepower)) {
-        if (in_array(strtolower($o['tipoG']), ['arma','armasx','armadx'], true)) {
+        if (in_array(strtolower($o['tipoG']), ['arma','armasx','armadx'], true) === true) {
             $can = checkSlotWeapon($pgid, (int)$o['mani']);
         } elseif ($o['equipaggiabile']) {
             $can = checkSlot($o['tipoG'], $pgid);

@@ -8,7 +8,7 @@ $verified = false;
 $user = '';
 $mail = '';
 $resetToken = $_POST['reset_token'] ?? $_GET['token'] ?? '';
-if (!is_string($resetToken)) { alphanoFail('Collegamento non valido.', 400); }
+if (is_string($resetToken) === false) { alphanoFail('Collegamento non valido.', 400); }
 $reset = null;
 $db = connectDB();
 if ($resetToken !== '') {
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($resetToken !== '' && $reset) {
         $password = $_POST['password'] ?? '';
         $confirm = $_POST['password_confirm'] ?? '';
-        if (!is_string($password) || !is_string($confirm) || strlen($password)<12 || strlen($password)>72 || $password!==$confirm) {
+        if (is_string($password) === false || is_string($confirm) === false || strlen($password)<12 || strlen($password)>72 || $password!==$confirm) {
             $error = 'Inserisci due password uguali, da 12 a 72 caratteri.';
         } else {
             try {
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } elseif ($resetToken === '') {
-        if (!is_string($_POST['user'] ?? '') || !is_string($_POST['mail'] ?? '')) { alphanoFail('Dati non validi.',400); }
+        if (is_string($_POST['user'] ?? '') === false || is_string($_POST['mail'] ?? '') === false) { alphanoFail('Dati non validi.',400); }
         $user = trim($_POST['user'] ?? '');
         $mail = trim($_POST['mail'] ?? '');
         if ($user === '' || !filter_var($mail,FILTER_VALIDATE_EMAIL)) { $error='Inserisci il nome del PG e una email validi.'; }

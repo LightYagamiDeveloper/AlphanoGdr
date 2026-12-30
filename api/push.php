@@ -12,7 +12,7 @@ playerApi(static function (): array {
     playerMutation(); $input = playerInput();
     $action = playerText($input,'action',32,true);
     if ($action === 'subscribe') {
-        if (!is_array($input['subscription'] ?? null)) { throw new AlphanoPushException('Dispositivo non valido.',400); }
+        if (is_array($input['subscription'] ?? null) === false) { throw new AlphanoPushException('Dispositivo non valido.',400); }
         alphanoPushSubscribe($user,$input['subscription']);
     } elseif ($action === 'unsubscribe') {
         $hash = hash('sha256',alphanoPushEndpoint($input['endpoint'] ?? null));

@@ -28,11 +28,11 @@ if (IsAdmin($idpg)) {
 
 $isSessionAdmin=IsAdmin($idpg);
 $params=array_merge($_GET,$_POST);
-foreach($params as $value){ if(!is_string($value)){ alphanoFail('Parametri non validi.',400); } }
+foreach($params as $value){ if(is_string($value) === false){ alphanoFail('Parametri non validi.',400); } }
 // accetta GET e POST
 $azione = $params['azione'] ?? '';
 $id     = (string)($params['id'] ?? '');
-if ($id !== '' && !ctype_digit($id)) { http_response_code(400); exit('Sessione non valida'); }
+if ($id !== '' && ctype_digit($id) === false) { http_response_code(400); exit('Sessione non valida'); }
 
 if($azione==='storico'){require_once __DIR__.'/../libs/historical-sessions.inc.php';ghPage();}
 
@@ -70,7 +70,7 @@ switch ($azione) {
 
         // chat name
         $tmp  = $db->query("SELECT COALESCE(m.title,s.chat) AS chat FROM sessioni s LEFT JOIN mappe m ON m.chat_key=s.chat WHERE s.id=?", [$id]);
-        if (is_array($tmp)) { $chat = $tmp[0]['chat'] ?? ''; } elseif ($tmp instanceof PDOStatement) { $chat = (string)$tmp->fetchColumn(); } else { $chat = ''; }
+        if (is_array($tmp) === true) { $chat = $tmp[0]['chat'] ?? ''; } elseif ($tmp instanceof PDOStatement) { $chat = (string)$tmp->fetchColumn(); } else { $chat = ''; }
 
         $replay=alphanoSessionReplay(file_get_contents($file),$session); // nosemgrep -- path resolved by alphanoSessionLogPath
         require_once __DIR__.'/../templates/sessions/log.php';
@@ -85,7 +85,7 @@ switch ($azione) {
     default:
         // prendo sessioni
         $q = $db->query("SELECT s.*, m.scene_thumbnail, COALESCE(m.title, s.chat) AS location_label FROM sessioni s LEFT JOIN mappe m ON m.chat_key=s.chat LEFT JOIN session_archive_deletions d ON d.session_id=s.id WHERE d.session_id IS NULL ORDER BY s.id DESC", []);
-        if (is_array($q)) { $rows = $q; } elseif ($q instanceof PDOStatement) { $rows = $q->fetchAll(PDO::FETCH_ASSOC); } else { $rows = []; }
+        if (is_array($q) === true) { $rows = $q; } elseif ($q instanceof PDOStatement) { $rows = $q->fetchAll(PDO::FETCH_ASSOC); } else { $rows = []; }
 
         foreach($rows as &$row){$image=(string)($row['scene_thumbnail']??'');$row['location_thumbnail']=$image!==''&&alphanoMediaFile($image)?$image:'';}unset($row);
         $archiveNotice=$_SESSION['session_archive_notice']??null;unset($_SESSION['session_archive_notice']);

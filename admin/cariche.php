@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$admin) {
         $action=(string)($_POST['azione'] ?? '');
         $subject=(int)($_POST['soggetto'] ?? 0);
-        $table=str_contains($action,'ramo') ? 'ramiaraldiche' : 'araldiche';
+        $table=str_contains($action,'ramo') === true ? 'ramiaraldiche' : 'araldiche';
         if ($subject>0 && !$db->query("SELECT 1 FROM {$table} WHERE id=? AND city=?",[$subject,$idcity])) {
             http_response_code(403); exit('Elemento non appartenente alla tua città');
         }
@@ -91,12 +91,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $_POST['city']=$idcity; $_POST['cityramo']=$idcity;
     }
-    if (in_array($_POST['azione'] ?? '',['addcarica','modifycarica2'],true) && !$db->query('SELECT 1 FROM ramiaraldiche WHERE id=? AND city=?',[(int)($_POST['ramo'] ?? 0),(int)($_POST['city'] ?? 0)])) {
+    if (in_array($_POST['azione'] ?? '',['addcarica','modifycarica2'],true) === true && !$db->query('SELECT 1 FROM ramiaraldiche WHERE id=? AND city=?',[(int)($_POST['ramo'] ?? 0),(int)($_POST['city'] ?? 0)])) {
         http_response_code(400); exit('Il ramo deve appartenere alla città della carica');
     }
     $activityAction=(string)($_POST['azione'] ?? '');
     $activitySubject=(int)($_POST['soggetto'] ?? 0);
-    $activityTable=str_contains($activityAction,'ramo')?'ramiaraldiche':'araldiche';
+    $activityTable=str_contains($activityAction,'ramo') === true?'ramiaraldiche':'araldiche';
     $activityCity=(int)($db->query("SELECT city FROM {$activityTable} WHERE id=?",[$activitySubject])[0]['city'] ?? 0);
     if (!$activityCity) { $activityCity=(int)($activityAction==='addramo' ? ($_POST['cityramo'] ?? 0) : ($_POST['city'] ?? 0)); }
     if ($activityAction==='changecarica') { $activityCity=(int)($db->query('SELECT city FROM araldiche WHERE id=?',[(int)($_POST['carica'] ?? 0)])[0]['city'] ?? 0); }
@@ -106,12 +106,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'branches'=>$db->query('SELECT id,nome,city,livello FROM ramiaraldiche WHERE city=? ORDER BY id',[$activityCity]),
             'player'=>$activityPlayer ? ($db->query('SELECT araldica FROM utenti WHERE id=?',[$activityPlayer])[0] ?? null) : null];
         $badge=rtrim(HTMLROOT,'/').'/uploads/badges/cariche/'.$activitySubject.'.gif';
-        $state['badge_hash']=$activitySubject && is_file($badge) ? hash_file('sha256',$badge) : null; // nosemgrep -- subject is int-cast
+        $state['badge_hash']=$activitySubject && is_file($badge) === true ? hash_file('sha256',$badge) : null; // nosemgrep -- subject is int-cast
         return $state;
     };
     $activityBefore=$activityState();
     // checkbox “prima”
-    $prima = !empty($_POST['prima']) ? 1 : 0;
+    $prima = empty($_POST['prima']) === false ? 1 : 0;
     if ($prima) {
         $cnt = $db->query(
           "SELECT COUNT(*) AS tot FROM araldiche WHERE city=? AND prima=1 AND id<>?",
@@ -215,8 +215,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $activityAfter=$activityState();
     $activityTitles=['changecarica'=>'Araldica assegnata','dropcarica'=>'Araldica eliminata','modifycarica2'=>'Araldica aggiornata','addcarica'=>'Araldica creata',
         'dropramo'=>'Ramo araldico eliminato','modifyramo2'=>'Ramo araldico aggiornato','addramo'=>'Ramo araldico creato'];
-    if ($activityCity>0 && isset($activityTitles[$activityAction]) && $activityBefore!==$activityAfter) {
-        $section=str_contains($activityAction,'ramo')?'rami-araldici':'araldiche';
+    if ($activityCity>0 && isset($activityTitles[$activityAction]) === true && $activityBefore!==$activityAfter) {
+        $section=str_contains($activityAction,'ramo') === true?'rami-araldici':'araldiche';
         $audiences=[['scope'=>'citta','id'=>$activityCity,'section'=>$section,'role'=>'admin']];
         if ($activityPlayer>0) { $audiences[]=['scope'=>'personale','id'=>$activityPlayer,'section'=>'araldica','role'=>'member']; }
         $summarize=static function(array $state): array {
@@ -345,9 +345,9 @@ $araldiche = $db->query(
         ];
       ?>
       <section>
-        <h2><?= !empty($modify) ? 'Modifica Araldica' : 'Aggiungi Araldica' ?></h2>
+        <h2><?= empty($modify) === false ? 'Modifica Araldica' : 'Aggiungi Araldica' ?></h2>
         <form method="post" enctype="multipart/form-data">
-          <input type="hidden" name="azione" value="<?= !empty($modify)?'modifycarica2':'addcarica' ?>">
+          <input type="hidden" name="azione" value="<?= empty($modify) === false?'modifycarica2':'addcarica' ?>">
           <input type="hidden" name="soggetto" value="<?=$m['id']?>">
           <table class="panel-table">
             <tr><th>Icona</th><td><input aria-label="Immagine" type="file" name="immagine"></td></tr>
@@ -386,7 +386,7 @@ $araldiche = $db->query(
             </tr>
             <tr><th>Livello</th><td><input aria-label="Livello carica" type="number" name="livellocarica" value="<?=$m['livello']?>" required></td></tr>
             <tr><td colspan="2" class="u-72a68ac34">
-              <button type="submit"><?= !empty($modify)?'Salva Modifiche':'Aggiungi Carica' ?></button>
+              <button type="submit"><?= empty($modify) === false?'Salva Modifiche':'Aggiungi Carica' ?></button>
             </td></tr>
           </table>
         </form>
@@ -418,9 +418,9 @@ $araldiche = $db->query(
         $r = $modifyramo ?? ['id'=>0,'nome'=>'','city'=>($sindaco?$idcity:0),'livello'=>0];
       ?>
       <section>
-        <h2><?= !empty($modifyramo)?'Modifica Ramo':'Aggiungi Ramo' ?></h2>
+        <h2><?= empty($modifyramo) === false?'Modifica Ramo':'Aggiungi Ramo' ?></h2>
         <form method="post">
-          <input type="hidden" name="azione" value="<?= !empty($modifyramo)?'modifyramo2':'addramo' ?>">
+          <input type="hidden" name="azione" value="<?= empty($modifyramo) === false?'modifyramo2':'addramo' ?>">
           <input type="hidden" name="soggetto" value="<?=$r['id']?>">
           <table class="panel-table">
             <tr><th>Nome</th><td><input aria-label="Nome" type="text" name="nome" required value="<?=htmlspecialchars($r['nome'],ENT_QUOTES)?>"></td></tr>
@@ -440,7 +440,7 @@ $araldiche = $db->query(
             </tr>
             <tr><th>Livello</th><td><input aria-label="Livello ramo" type="number" name="livelloramo" value="<?=$r['livello']?>" required></td></tr>
             <tr><td colspan="2" class="u-72a68ac34">
-              <button type="submit"><?= !empty($modifyramo)?'Salva Modifiche':'Aggiungi Ramo' ?></button>
+              <button type="submit"><?= empty($modifyramo) === false?'Salva Modifiche':'Aggiungi Ramo' ?></button>
             </td></tr>
           </table>
         </form>

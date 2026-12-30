@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_ORGANIZZAZIONI_ADMIN_INC_PHP_3912AE_PARAMETRI_NON_ESAURIENTI')) { define('S1192_ORGANIZZAZIONI_ADMIN_INC_PHP_3912AE_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
+if (defined('S1192_ORGANIZZAZIONI_ADMIN_INC_PHP_3912AE_PARAMETRI_NON_ESAURIENTI') === false) { define('S1192_ORGANIZZAZIONI_ADMIN_INC_PHP_3912AE_PARAMETRI_NON_ESAURIENTI', 'Parametri non esaurienti'); }
 
 foreach (array_merge($_GET,$_POST) as $value) {
-    if (is_array($value) || is_object($value)) {
+    if (is_array($value) === true || is_object($value) === true) {
         http_response_code(400);
         echo 'Parametri non validi';
         exit;
@@ -38,7 +38,7 @@ $db      = connectDB();
 $msg     = '';
 
 
-if (!isset($activeTab)) {
+if (isset($activeTab) === false) {
     $activeTab = 'iscritti';
 }
 
@@ -91,9 +91,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // General administrators select context without changing their own membership.
 $actor=alphanoUser();$requested=$_POST['org']??$_GET['org']??null;
-if($requested===null&&!empty($actor['admin'])&&empty($actor['organizzazione'])&&($_SERVER['REQUEST_METHOD']??'GET')==='GET'){header('Location: /organizzazioni/');exit;}
+if($requested===null&&empty($actor['admin']) === false&&empty($actor['organizzazione']) === true&&($_SERVER['REQUEST_METHOD']??'GET')==='GET'){header('Location: /organizzazioni/');exit;}
 $selectedOrg=$requested===null?(int)$actor['organizzazione']:filter_var($requested,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-if(!$selectedOrg|| (empty($actor['admin'])&&($selectedOrg!==(int)$actor['organizzazione']||empty($actor['adminorganizzazione'])))){http_response_code(403);exit('Seleziona un’organizzazione che puoi amministrare.');}
+if(!$selectedOrg|| (empty($actor['admin']) === true&&($selectedOrg!==(int)$actor['organizzazione']||empty($actor['adminorganizzazione']) === true))){http_response_code(403);exit('Seleziona un’organizzazione che puoi amministrare.');}
 $userRow = $db->query(
     'SELECT
         o.id AS organizzazione,
@@ -136,7 +136,7 @@ $descrizione = $userRow['descrizione'];
 
 // Le immagini seguono lo storage configurato, anche nei cloni di verifica.
 $imgDir=rtrim(HTMLROOT,'/').'/uploads/badges/organizzazioni/'.(int)$org;
-if (!is_dir($imgDir) && !@mkdir($imgDir,0755,true) && !is_dir($imgDir)) { $msg.='Impossibile creare la cartella immagini'; } // nosemgrep -- org id is int-cast
+if (is_dir($imgDir) === false && !@mkdir($imgDir,0755,true) && is_dir($imgDir) === false) { $msg.='Impossibile creare la cartella immagini'; } // nosemgrep -- org id is int-cast
 
 // Lista città
 $listacity = [];
@@ -187,13 +187,13 @@ $prestitiPG  = $db->query(
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     $target=(int)($_POST['pg'] ?? $_POST['nome'] ?? 0);
-    if (in_array($action,['changecarica','setflag','visualizzaflag','prestito'],true) && !$db->query('SELECT 1 FROM utenti WHERE id=? AND organizzazione=?',[$target,$org])) {
+    if (in_array($action,['changecarica','setflag','visualizzaflag','prestito'],true) === true && !$db->query('SELECT 1 FROM utenti WHERE id=? AND organizzazione=?',[$target,$org])) {
         http_response_code(403); exit('Il personaggio non appartiene alla tua organizzazione');
     }
-    if (in_array($action,['modifycarica','dropcarica'],true) && !$db->query('SELECT 1 FROM caricheorganizzazioni WHERE id=? AND organizzazione=?',[(int)($_POST['carica'] ?? 0),$org])) {
+    if (in_array($action,['modifycarica','dropcarica'],true) === true && !$db->query('SELECT 1 FROM caricheorganizzazioni WHERE id=? AND organizzazione=?',[(int)($_POST['carica'] ?? 0),$org])) {
         http_response_code(403); exit('Carica non appartenente alla tua organizzazione');
     }
-    if (in_array($action,['addcarica','modifycarica'],true) && !$db->query('SELECT 1 FROM ramiorganizzazioni WHERE id=? AND organizzazione=?',[(int)($_POST['ramo'] ?? 0),$org])) {
+    if (in_array($action,['addcarica','modifycarica'],true) === true && !$db->query('SELECT 1 FROM ramiorganizzazioni WHERE id=? AND organizzazione=?',[(int)($_POST['ramo'] ?? 0),$org])) {
         http_response_code(403); exit('Ramo non appartenente alla tua organizzazione');
     }
     $groupActionResult=alphanoGroupAdminAction('organizzazioni',$org,$idpg,(string)$action,$_POST,$_FILES);
@@ -360,18 +360,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $fields = [];
                 $params = [];
                 $fields[] = 'adminorganizzazione = ?';
-                $params[] = isset($_POST['adminorg']) ? 1 : 0;
+                $params[] = isset($_POST['adminorg']) === true ? 1 : 0;
                 if ($resurgo) {
                     $fields[] = 'adminmorti = ?';
-                    $params[] = isset($_POST['resurgo']) ? 1 : 0;
+                    $params[] = isset($_POST['resurgo']) === true ? 1 : 0;
                 }
                 if ($cerimonia) {
                     $fields[] = 'adminstatosociale = ?';
-                    $params[] = isset($_POST['cerimonia']) ? 1 : 0;
+                    $params[] = isset($_POST['cerimonia']) === true ? 1 : 0;
                 }
                 if ($ferite) {
                     $fields[] = 'adminferite = ?';
-                    $params[] = isset($_POST['ferite']) ? 1 : 0;
+                    $params[] = isset($_POST['ferite']) === true ? 1 : 0;
                 }
                 $params[] = $pid;
                 $params[] = $org;
@@ -389,7 +389,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $cid = (int)($_POST['city'] ?? 0);
             $pid = (int)($_POST['pg'] ?? 0);
             $prg = trim($_POST['programma'] ?? '');
-            if ($cid && $pid && $prg && isset($pgcity[$cid][$pid]) && electionTime($cid)) {
+            if ($cid && $pid && $prg && isset($pgcity[$cid][$pid]) === true && electionTime($cid)) {
                 $costo = (int)$listacity[$cid]['costoelezioni'];
                 $res   = inserisciCandidato($costo, $pid, $cid, $prg, $org);
                 $msg   = $res === true
@@ -408,7 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mp   = trim($_POST['mappa'] ?? '');
             $desc = trim($_POST['descrizione'] ?? '');
             $st   = trim($_POST['sito'] ?? '');
-            if (isset($listacity[$cid]) && $pwd !== '') {
+            if (isset($listacity[$cid]) === true && $pwd !== '') {
                 $ok  = $db->execute(
                     'UPDATE organizzazioni
                         SET city=?, sito=?, pvt=?, sfondotop=?, sfondo=?, mappa=?, descrizione=?
@@ -494,7 +494,7 @@ $cariche   = [];
 foreach ($gerarchia as $g) {
     $lvl = (int)$g['livello'];
     $ram = (int)$g['ramo'];
-    if (!isset($cariche[$lvl][$ram])) {
+    if (isset($cariche[$lvl][$ram]) === false) {
         $cariche[$lvl][$ram] = [
             'nome'    => $g['nomeramo'],
             'cariche' => []

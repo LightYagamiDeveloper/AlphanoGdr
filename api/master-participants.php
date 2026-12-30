@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../libs/session-participants.inc.php';
 playerApi(static function():array{
     $actor=alphanoRequireLogin(true);$method=$_SERVER['REQUEST_METHOD']??'GET';
-    if(!in_array($method,['GET','POST'],true)){ throw new DomainException('Metodo non consentito.',405); }
+    if(in_array($method,['GET','POST'],true) === false){ throw new DomainException('Metodo non consentito.',405); }
     $input=$method==='POST'?playerInput():$_GET;$chat=playerText($input,'chat',100,true);
     if($method==='POST'){playerMutation();return alphanoParticipantsMutate($actor,$chat,$input);}
     return match(playerText($input,'action',20)?:'state'){

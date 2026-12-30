@@ -35,7 +35,7 @@ $user = $db->query(
 )[0] ?? null;
 $transformation=$user?alphanoTransformationState($user):[];
 $canGrant=$user&&alphanoLycanCanGrant($user);
-if (!$user || (empty($transformation['visible'])&&!$canGrant)) {
+if (!$user || (empty($transformation['visible']) === true&&!$canGrant)) {
     http_response_code(403);
     exit('Accesso negato');
 }
@@ -53,12 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $current=alphanoTransformationState($user);
         $who = htmlspecialchars($playerName, ENT_QUOTES|ENT_SUBSTITUTE, 'UTF-8');
         if ($action === 'trasforma') {
-            if(empty($current['canChoose'])){ throw new DomainException('La trasformazione non può essere scelta da questo personaggio.',403); }
+            if(empty($current['canChoose']) === true){ throw new DomainException('La trasformazione non può essere scelta da questo personaggio.',403); }
             $form=$_POST['form']??$current['nextForm'];
-            if(!is_string($form)){ throw new DomainException('Forma non valida.',422); }
+            if(is_string($form) === false){ throw new DomainException('Forma non valida.',422); }
             alphanoTransformationSync($idpg,$form);
             $html=null; // The shared transition already wrote the announcement.
-        } elseif (isset($fields[$action])) {
+        } elseif (isset($fields[$action]) === true) {
             if(!alphanoLycanCanGrant($user)){ throw new DomainException('Questi doni appartengono soltanto alla stirpe ancestrale.',403); }
             if($chatRoom===''||$user['chat']!==$chatRoom){ throw new InvalidArgumentException('Entra nella stessa chat del personaggio prima di usare i doni ancestrali.'); }
             $target = (int)($_POST[$fields[$action]] ?? 0);
@@ -139,7 +139,7 @@ $toAN = $canGrant&&$chatRoom!==''?$db->query(
   <section class="panel">
     <div class="title">Forma attuale: <?=$transformation['form']==='human'?'umana':'nativa'?></div>
     <p><?=htmlspecialchars($transformation['description'],ENT_QUOTES)?></p>
-    <?php if(!empty($transformation['canChoose'])): ?>
+    <?php if(empty($transformation['canChoose']) === false): ?>
     <form method="post"><?= '<input type="hidden" name="_csrf" value="' . htmlspecialchars(alphanoCsrfToken(), ENT_QUOTES) . '">' ?>
       <input type="hidden" name="azione" value="trasforma">
       <input type="hidden" name="form" value="<?=htmlspecialchars($transformation['nextForm'],ENT_QUOTES)?>">

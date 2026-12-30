@@ -27,17 +27,17 @@ $db   = connectDB();
 // ———————————————————————————
 $action = $_POST['azione'] ?? '';
 // 'delete0' => elimina da mittente, 'delete1' => elimina da destinatario, 'move' => sposta in/out baule
-$baule  = isset($_POST['baule']) && $_POST['baule'] === '1' ? 1 : 0;
+$baule  = isset($_POST['baule']) === true && $_POST['baule'] === '1' ? 1 : 0;
 
 // raccogliamo tutti gli ID selezionati (campi con valore 's')
 $selected = [];
 foreach ($_POST as $key => $value) {
-    if ($value === 's' && ctype_digit((string)$key)) {
+    if ($value === 's' && ctype_digit((string)$key) === true) {
         $selected[] = (int)$key;
     }
 }
 
-if (empty($selected)) {
+if (empty($selected) === true) {
     // nessuna mail selezionata: torniamo indietro
     header('Location: ./');
     exit;

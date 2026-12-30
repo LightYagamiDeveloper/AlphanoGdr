@@ -12,7 +12,7 @@
           <?php if ($o['peso']): ?>
             <li><strong>Peso:</strong> <?=round($o['peso'],2)?> kg</li>
           <?php endif; ?>
-          <?php if ($o['mani']>0 && in_array(strtolower($o['tipoG']),['arma','armasx','armadx'],true)): ?>
+          <?php if ($o['mani']>0 && in_array(strtolower($o['tipoG']),['arma','armasx','armadx'],true) === true): ?>
             <li><strong>Mani richieste:</strong> <?=$o['mani']?></li>
           <?php endif; ?>
           <?php if ($o['sacro']): ?>

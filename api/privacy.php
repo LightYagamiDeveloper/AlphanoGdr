@@ -7,9 +7,9 @@ if($method==='GET'){echo json_encode(['version'=>ALPHANO_PRIVACY_VERSION,'extern
 if($method!=='POST'){ alphanoFail('Metodo non consentito.',405,true); }
 alphanoRequireCsrf(true);
 try{$input=alphanoRequestJson();}catch(Throwable){alphanoFail('Richiesta non valida.',400,true);}
-if(($input['version']??null)!==ALPHANO_PRIVACY_VERSION||!is_bool($input['externalMedia']??null)){ alphanoFail('Preferenze non valide: ricarica la pagina.',400,true); }
+if(($input['version']??null)!==ALPHANO_PRIVACY_VERSION||is_bool($input['externalMedia']??null) === false){ alphanoFail('Preferenze non valide: ricarica la pagina.',400,true); }
 $id=bin2hex(random_bytes(16));$now=time();$expires=$now+15552000;$allowed=$input['externalMedia'];$db=connectDB();
 $db->execute('DELETE FROM privacy_preference_receipts WHERE expires_at<?',[$now]);
 $db->execute('INSERT INTO privacy_preference_receipts(id,version,external_media,created_at,expires_at) VALUES (?,?,?,?,?)',[$id,ALPHANO_PRIVACY_VERSION,$allowed?1:0,$now,$expires]);
-setcookie('alphano_privacy','v1.'.($allowed?'media':'essential').'.'.$id,['expires'=>$expires,'path'=>'/','secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>false,'samesite'=>'Lax']);
+setcookie('alphano_privacy','v1.'.($allowed?'media':'essential').'.'.$id,['expires'=>$expires,'path'=>'/','secure'=>empty($_SERVER['HTTPS']) === false&&$_SERVER['HTTPS']!=='off','httponly'=>false,'samesite'=>'Lax']);
 echo json_encode(['saved'=>true,'externalMedia'=>$allowed,'version'=>ALPHANO_PRIVACY_VERSION]);

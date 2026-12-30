@@ -5,13 +5,13 @@ $uid=alphanoRequireLogin();$error='';
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
  alphanoRequireCsrf();
  try{
-  if(($_POST['action']??'')==='stop'&&!empty($_SESSION['support_session_id'])){ alphanoSupportFinish(); }
-  else{if(empty(alphanoUser()['admin'])){ alphanoFail('Riservato agli amministratori.',403); }alphanoSupportStart((int)($_POST['target']??0),(string)($_POST['reason']??''));}
+  if(($_POST['action']??'')==='stop'&&empty($_SESSION['support_session_id']) === false){ alphanoSupportFinish(); }
+  else{if(empty(alphanoUser()['admin']) === true){ alphanoFail('Riservato agli amministratori.',403); }alphanoSupportStart((int)($_POST['target']??0),(string)($_POST['reason']??''));}
   header('Location: /main.php',true,303);exit;
  }catch(DomainException $e){$error=$e->getMessage();}
 }
-if(empty(alphanoUser()['admin'])){ alphanoFail('Riservato agli amministratori.',403); }
-$q=trim(is_string($_GET['q']??'')?($_GET['q']??''):'');$online=($_GET['online']??'1')==='1';$params=[];$where='1';
+if(empty(alphanoUser()['admin']) === true){ alphanoFail('Riservato agli amministratori.',403); }
+$q=trim(is_string($_GET['q']??'') === true?($_GET['q']??''):'');$online=($_GET['online']??'1')==='1';$params=[];$where='1';
 if($q!==''){$where.=' AND nome LIKE ?';$params[]='%'.addcslashes($q,'%_\\').'%';}
 if($online){$where.=" AND posizione<>'off' AND lastmove>=? AND bloccato=0";$params[]=time()-ALPHANO_PRESENCE_TTL;}
 $users=connectDB()->query('SELECT id,nome,admin,bloccato,posizione,lastmove,razza,vampire_human_form,sesso,avatar,avatar2 FROM utenti WHERE '.$where.' ORDER BY nome LIMIT 100',$params);

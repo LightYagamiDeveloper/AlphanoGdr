@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/../libs/player-runtime.inc.php';
 require_once __DIR__.'/../libs/lineages.inc.php';
-alphanoRequireLogin();$kind=$_GET['kind']??'vampire';if(!is_string($kind)||!in_array($kind,['vampire','lycan'],true)){ alphanoFail('Stirpe non valida.',400); }
+alphanoRequireLogin();$kind=$_GET['kind']??'vampire';if(is_string($kind) === false||in_array($kind,['vampire','lycan'],true) === false){ alphanoFail('Stirpe non valida.',400); }
 $raw=$_GET['root']??null;$root=$raw===null?null:filter_var($raw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($root===false){ alphanoFail('Capostipite non valido.',400); }
 $lineage=null;if($root!==null){try{$lineage=lineageTree((int)$root,$kind);}catch(DomainException $e){alphanoFail($e->getMessage(),404);}}
 $families=connectDB()->query('SELECT l.player_id,l.origin,u.nome FROM lineage_members l JOIN utenti u ON u.id=l.player_id WHERE l.kind=? AND l.creator_id IS NULL ORDER BY u.nome',[$kind]);

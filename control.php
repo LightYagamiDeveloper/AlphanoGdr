@@ -27,7 +27,7 @@ $jsEncode = static function (mixed $value): string {
     return $json === false ? 'null' : $json;
 };
 
-$paramGet = isset($_GET['param']) && is_string($_GET['param']) ? $_GET['param'] : null;
+$paramGet = isset($_GET['param']) === true && is_string($_GET['param']) === true ? $_GET['param'] : null;
 
 
 /* -----------------------------------------------------------------

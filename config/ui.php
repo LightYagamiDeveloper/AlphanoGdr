@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_CONFIG_UI_PHP_866F85_CITTA')) { define('S1192_CONFIG_UI_PHP_866F85_CITTA', 'Città'); }
+if (defined('S1192_CONFIG_UI_PHP_866F85_CITTA') === false) { define('S1192_CONFIG_UI_PHP_866F85_CITTA', 'Città'); }
 /** Contratti di presentazione: selettori espliciti, nessuna modifica ai dati o ai permessi. */
 return $GLOBALS['ALPHANO_CONFIG_CACHE'][__FILE__] = [
     'views' => [

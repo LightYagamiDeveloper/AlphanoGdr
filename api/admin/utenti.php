@@ -52,18 +52,18 @@ $razze = $admin ? $db->query('SELECT id,nome FROM razze') : [];
 
 // lettura input JSON/form
 $data = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
-if (str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
+if (str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') === true) {
     try { $data = alphanoRequestJson(); }
     catch (Throwable) { http_response_code(400); echo json_encode(['success'=>false,'message'=>'JSON non valido']); exit; }
 }
-foreach($data as $key=>$value){ if($key!=='changes'&&(is_array($value)||is_object($value))){http_response_code(422);echo json_encode(['success'=>false,'message'=>'Parametro non valido']);exit;} }
-if(!is_string($data['azione']??'none')){http_response_code(422);echo json_encode(['success'=>false,'message'=>'Azione non valida']);exit;}
+foreach($data as $key=>$value){ if($key!=='changes'&&(is_array($value) === true||is_object($value) === true)){http_response_code(422);echo json_encode(['success'=>false,'message'=>'Parametro non valido']);exit;} }
+if(is_string($data['azione']??'none') === false){http_response_code(422);echo json_encode(['success'=>false,'message'=>'Azione non valida']);exit;}
 $action = $data['azione'] ?? 'none';
 $readonly = ['incarichi','none','listarazze','stirpe','visualizzaflag','doppipg','mostrastatosociale','mostraemailreg'];
-if (!$admin && !in_array($action, ['none','statosociale','mostrastatosociale'], true)) {
+if (!$admin && in_array($action, ['none','statosociale','mostrastatosociale'], true) === false) {
     http_response_code(403); echo json_encode(['success'=>false,'message'=>'Privilegi amministrativi richiesti']); exit;
 }
-if (!in_array($action, $readonly, true)) {
+if (in_array($action, $readonly, true) === false) {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
     alphanoRequireCsrf(true);
 }
@@ -76,11 +76,11 @@ try {
     $transaction = !in_array($action, array_merge($readonly,['dump','ottimizza']), true);
     if ($transaction) { $db->beginTransaction(); }
     $targets = ['profile','cambiapass','cancella','cancellaposta','cambianome','setflag','statosociale','emailreg'];
-    if (in_array($action,$targets,true) && !GetPGID((string)($data['nome'] ?? ''))) { throw new InvalidArgumentException('Personaggio non trovato'); }
+    if (in_array($action,$targets,true) === true && !GetPGID((string)($data['nome'] ?? ''))) { throw new InvalidArgumentException('Personaggio non trovato'); }
     switch ($action) {
         case 'incarichi':
             require_once __DIR__.'/../../libs/admin-governance.inc.php';
-            $name=$data['nome']??'';if(!is_string($name)||mb_strlen($name)>100){ throw new DomainException('Nome non valido.',422); }
+            $name=$data['nome']??'';if(is_string($name) === false||mb_strlen($name)>100){ throw new DomainException('Nome non valido.',422); }
             $result=['catalog'=>alphanoGovernanceCatalog()];
             if($name!==''){$target=$db->query(ALPHANO_MSG_SELECT_FROM_UTENTI_WHERE_NOME_2BCE,[$name])[0]??null;if(!$target){ throw new DomainException('Personaggio non trovato.',404); }$result['person']=['id'=>(int)$target['id'],'name'=>$target['nome'],'values'=>alphanoGovernanceState($target),'revision'=>alphanoGovernanceRevision($target)];}
             $result['history']=alphanoGovernanceHistory((int)($target['id']??0));
@@ -89,14 +89,14 @@ try {
         case 'salvaincarichi':
             require_once __DIR__.'/../../libs/admin-governance.inc.php';
             $target=filter_var($data['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-            if(!$target||!is_array($data['changes']??null)||!is_string($data['revision']??null)||!is_string($data['reason']??null)){ throw new DomainException('Dati degli incarichi incompleti.',422); }
+            if(!$target||is_array($data['changes']??null) === false||is_string($data['revision']??null) === false||is_string($data['reason']??null) === false){ throw new DomainException('Dati degli incarichi incompleti.',422); }
             $result=alphanoGovernanceApply($idpg,$target,$data['changes'],$data['reason'],$data['revision']);
             $response=['success'=>true,'data'=>['person'=>$result,'history'=>alphanoGovernanceHistory($target),'issues'=>alphanoGovernanceIssues()],'message'=>'Incarichi e permessi salvati e registrati.'];
             break;
 
         case 'stirpe':
             $name=$data['nome']??'';$race=filter_var($data['razza']??null,FILTER_VALIDATE_INT);
-            if(!is_string($name)||!in_array($race,[2,3,5,6],true)){ throw new DomainException('Personaggio o razza non validi.',422); }
+            if(is_string($name) === false||in_array($race,[2,3,5,6],true) === false){ throw new DomainException('Personaggio o razza non validi.',422); }
             $target=$db->query(ALPHANO_MSG_SELECT_FROM_UTENTI_WHERE_NOME_2BCE,[$name])[0]??null;
             if(!$target){ throw new DomainException('Personaggio non trovato.',404); }
             $response=['success'=>true,'plan'=>lineageAdminPlan($target,$race)];
@@ -692,7 +692,7 @@ try {
             $response = ['success'=>false,'message'=>"Azione '{$action}' non valida"];
             break;
     }
-    if(!empty($response['success'])&&!in_array($action,array_merge($readonly,['setflag','salvaincarichi']),true)){ $db->execute("INSERT INTO logs_adminpg(data,esecutore,destinatario,azione,descr,chat) VALUES(?,?,?,'admin-utenti',?,'')",[time(),$idpg,(int)GetPGID(is_string($data['nome']??null)?$data['nome']:''),'Operazione amministrativa: '.$action]); }
+    if(empty($response['success']) === false&&in_array($action,array_merge($readonly,['setflag','salvaincarichi']),true) === false){ $db->execute("INSERT INTO logs_adminpg(data,esecutore,destinatario,azione,descr,chat) VALUES(?,?,?,'admin-utenti',?,'')",[time(),$idpg,(int)GetPGID(is_string($data['nome']??null) === true?$data['nome']:''),'Operazione amministrativa: '.$action]); }
     if ($transaction) { $db->commit(); }
 
 } catch (\Throwable $e) {

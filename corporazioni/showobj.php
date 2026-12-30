@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (!defined('S1192_CORPORAZIONI_SHOWOBJ_PHP_753CB1_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA')) { define('S1192_CORPORAZIONI_SHOWOBJ_PHP_753CB1_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA', '<!DOCTYPE html><html lang="it"><body class="message-page">'); }
+if (defined('S1192_CORPORAZIONI_SHOWOBJ_PHP_753CB1_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA') === false) { define('S1192_CORPORAZIONI_SHOWOBJ_PHP_753CB1_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA', '<!DOCTYPE html><html lang="it"><body class="message-page">'); }
 
 require_once __DIR__ . '/../libs/kernel.inc.php';
 require_once __DIR__ . '/../libs/libgrafica.inc.php';
@@ -34,7 +34,7 @@ if (!(bool)$user['adminaccademia']) {
 }
 
 // ID oggetto da POST
-$objid = isset($_POST['obj']) ? (int)$_POST['obj'] : 0;
+$objid = isset($_POST['obj']) === true ? (int)$_POST['obj'] : 0;
 if ($objid <= 0) {
     http_response_code(400);
     echo S1192_CORPORAZIONI_SHOWOBJ_PHP_753CB1_DOCTYPE_HTML_HTML_LANG_IT_BODY_CLA;
@@ -86,7 +86,7 @@ if (!$object && !$newObject) {
             <div class="field"><?= processText($object['desc']) ?></div>
             <div class="field"><span class="label">Tipo:</span> <?= htmlentities($object['tipo']) ?></div>
             <div class="field"><span class="label">Taglia:</span> <?= htmlentities(getSize((int)$object['taglia'])) ?></div>
-            <?php if (!empty($object['peso'])): ?>
+            <?php if (empty($object['peso']) === false): ?>
             <div class="field"><span class="label">Peso:</span> <?= $object['peso'] ?> Kg</div>
             <?php endif; ?>
             <?php if ((int)$object['mani'] > 0 && $object['tipoG'] === 'Arma'): ?>
@@ -98,21 +98,21 @@ if (!$object && !$newObject) {
             <?php if ((int)$object['restore'] > 0): ?>
             <div class="field"><span class="label">Ripristina PF:</span> <?= (int)$object['restore'] ?></div>
             <?php endif; ?>
-            <?php if (!empty($object['idcreatore'])): ?>
+            <?php if (empty($object['idcreatore']) === false): ?>
             <div class="field"><span class="label">Creatore:</span>
                 <a href="javascript:openProfileId('<?= (int)$object['idcreatore'] ?>')">
                     <?= htmlentities(GetPGFromID((int)$object['idcreatore'])) ?>
                 </a>
             </div>
             <?php endif; ?>
-            <?php if (!empty($object['lavorazione'])): ?>
+            <?php if (empty($object['lavorazione']) === false): ?>
             <div class="field"><span class="label">Lavorazione:</span> <?= htmlentities($object['lavorazione']) ?></div>
             <?php endif; ?>
-            <?php if (!empty($object['destinatario'])): ?>
+            <?php if (empty($object['destinatario']) === false): ?>
             <div class="field"><span class="label">Per:</span>
                 <?= htmlentities(GetPGFromID((int)$object['destinatario'])) ?></div>
             <?php endif; ?>
-            <?php if (!empty($object['destorg'])): ?>
+            <?php if (empty($object['destorg']) === false): ?>
             <div class="field"><span class="label">Organizzazione:</span>
                 <?= htmlentities(GetOrg((int)$object['destorg'])) ?></div>
             <?php endif; ?>
@@ -132,7 +132,7 @@ if (!$object && !$newObject) {
             $primes = getMateriePrime($object);
             $items = [];
             foreach ($primes as $k => $v) {
-                if (!is_numeric($k) && (int)$v > 0) {
+                if (is_numeric($k) === false && (int)$v > 0) {
                     $items[$k] = (int)$v;
                 }
             }
@@ -158,7 +158,7 @@ if (!$object && !$newObject) {
             <div class="field"><?= processText($newObject['desc']) ?></div>
             <div class="field"><span class="label">Tipo:</span> <?= htmlentities($newObject['tipo']) ?></div>
             <div class="field"><span class="label">Taglia:</span> <?= htmlentities(getSize((int)$newObject['taglia'])) ?></div>
-            <?php if (!empty($newObject['peso'])): ?>
+            <?php if (empty($newObject['peso']) === false): ?>
             <div class="field"><span class="label">Peso:</span> <?= $newObject['peso'] ?> Kg</div>
             <?php endif; ?>
             <?php if ((int)$newObject['mani'] > 0 && $newObject['tipoG'] === 'Arma'): ?>
@@ -170,19 +170,19 @@ if (!$object && !$newObject) {
             <?php if ((int)$newObject['restore'] > 0): ?>
             <div class="field"><span class="label">Ripristina PF:</span> <?= (int)$newObject['restore'] ?></div>
             <?php endif; ?>
-            <?php if (!empty($newObject['idcreatore'])): ?>
+            <?php if (empty($newObject['idcreatore']) === false): ?>
             <div class="field"><span class="label">Creatore:</span>
                 <?= htmlentities(GetPGFromID((int)$newObject['idcreatore'])) ?>
             </div>
             <?php endif; ?>
-            <?php if (!empty($newObject['lavorazione'])): ?>
+            <?php if (empty($newObject['lavorazione']) === false): ?>
             <div class="field"><span class="label">Lavorazione:</span> <?= htmlentities($newObject['lavorazione']) ?></div>
             <?php endif; ?>
-            <?php if (!empty($newObject['destinatario'])): ?>
+            <?php if (empty($newObject['destinatario']) === false): ?>
             <div class="field"><span class="label">Per:</span>
                 <?= htmlentities(GetPGFromID((int)$newObject['destinatario'])) ?></div>
             <?php endif; ?>
-            <?php if (!empty($newObject['destorg'])): ?>
+            <?php if (empty($newObject['destorg']) === false): ?>
             <div class="field"><span class="label">Organizzazione:</span>
                 <?= htmlentities(GetOrg((int)$newObject['destorg'])) ?></div>
             <?php endif; ?>

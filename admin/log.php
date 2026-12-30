@@ -28,7 +28,7 @@ if ((int)$user['admin'] === 1) {
 $tables = [];
 foreach ($db->query('SHOW TABLES', []) as $r) {
     $t = reset($r);
-    if (str_starts_with($t, 'logs_')) {
+    if (str_starts_with($t, 'logs_') === true) {
         $tables[] = $t;
     }
 }
@@ -41,7 +41,7 @@ $tabella = $_POST['tabella'] ?? '';
 
 switch ($_POST['aztartarcontrol'] ?? '') {
     case 'getfields':
-        if (in_array($tabella, $tables, true)) {
+        if (in_array($tabella, $tables, true) === true) {
             foreach ($db->query("SHOW FIELDS FROM `$tabella`", []) as $f) {
                 $field = $f['Field'];
                 $vals  = $db->query("SELECT DISTINCT `$field` FROM `$tabella`", []); // nosemgrep -- table/field from whitelist/schema
@@ -217,7 +217,7 @@ function converti(
 function logCollectIds(array $righe):array {
     $idpgs=[];$idobjs=[];$idcitys=[];$idorgs=[];
     foreach ($righe as $r) {
-        foreach (['esecutore','destinatario','origine','pg'] as $f) { if (!empty($r[$f])) { $idpgs[] = $r[$f]; } }
+        foreach (['esecutore','destinatario','origine','pg'] as $f) { if (empty($r[$f]) === false) { $idpgs[] = $r[$f]; } }
         if (!empty($r['obj']))  { $idobjs[]  = $r['obj']; }
         if (!empty($r['city'])) { $idcitys[] = $r['city']; }
         if (!empty($r['org']))  { $idorgs[]  = $r['org']; }
