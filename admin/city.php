@@ -386,7 +386,7 @@ $statuto         = $newStatuto !== ''
 <?php if(!empty($userRow['admin'])): ?>
 <form method="get" class="ui-inline-form"><label>Città da amministrare <select name="city" aria-label="Città da amministrare"><?php foreach($availableCities as $c): ?><option value="<?=(int)$c['id']?>"<?=(int)$c['id']===$pgcity?' selected':''?>><?=htmlspecialchars((string)$c['city'])?></option><?php endforeach; ?></select></label><button type="submit" data-icon="city">Apri città</button></form>
 <?php endif; ?>
-<nav class="ui-module-toolbar" aria-label="Amministrazioni cittadine"><a class="action-btn" href="/governo/?scope=citta&amp;id=<?=$pgcity?>" data-icon="coins">Governo, bilancio e stipendi</a><a class="action-btn" href="/citta/elezioni.php?city=<?=$pgcity?>" data-icon="crown">Elezioni</a><a class="action-btn" href="#richieste-cittadinanza" data-icon="users">Cittadinanze e richieste</a><a class="action-btn" href="/admin/cariche.php" data-icon="shield">Cariche e cittadini</a><a class="action-btn" href="/admin/bacheche.php" data-icon="messages">Bacheche cittadine</a><a class="action-btn" href="/notifiche/?group=citta" data-icon="scroll">Cronaca del governo</a></nav></header>
+<nav class="ui-module-toolbar" aria-label="Amministrazioni cittadine"><a class="action-btn" href="/governo/?scope=citta&amp;id=<?=(int)$pgcity?>" data-icon="coins">Governo, bilancio e stipendi</a><a class="action-btn" href="/citta/elezioni.php?city=<?=(int)$pgcity?>" data-icon="crown">Elezioni</a><a class="action-btn" href="#richieste-cittadinanza" data-icon="users">Cittadinanze e richieste</a><a class="action-btn" href="/admin/cariche.php" data-icon="shield">Cariche e cittadini</a><a class="action-btn" href="/admin/bacheche.php" data-icon="messages">Bacheche cittadine</a><a class="action-btn" href="/notifiche/?group=citta" data-icon="scroll">Cronaca del governo</a></nav></header>
 <?php if ($msg): ?>
   <output class="flash"><?=htmlspecialchars($msg)?></output>
 <?php endif; ?>
@@ -426,7 +426,7 @@ $statuto         = $newStatuto !== ''
     <?php foreach ($araldiche as $a): ?>
       <div>
         <?=processAraldica((int)$a['id']) ?>
-        <?=$a['nome']?>: <?=$a['stipendio']?> <?=alphanoCurrencyHtml()?> (<?=$a['tot']?> pg)
+        <?=htmlspecialchars((string)$a['nome'], ENT_QUOTES, 'UTF-8')?>: <?=(int)$a['stipendio']?> <?=alphanoCurrencyHtml()?> (<?=(int)$a['tot']?> pg)
       </div>
     <?php endforeach; ?>
   </form>
@@ -436,16 +436,12 @@ $statuto         = $newStatuto !== ''
     <input type="hidden" name="_request_key" value="<?=bin2hex(random_bytes(16))?>">
     <header>Budget e Stipendi</header>
     <label for="city-budget-attuale">Budget attuale</label>
-    <input id="city-budget-attuale" disabled value="<?=$budget?> <?=alphanoCurrencyHtml()?>">
+    <input id="city-budget-attuale" disabled value="<?=(int)$budget?> <?=alphanoCurrencyHtml()?>">
     <label for="city-tot-stipendi">Totale stipendi</label>
     <input id="city-tot-stipendi" disabled value="<?=$totStipendi?> <?=alphanoCurrencyHtml()?>">
     <label for="city-ultimo-stipendio">Ultimo stipendio</label>
     <input id="city-ultimo-stipendio" disabled
-      value="<?=
-        ($ultimostipendio ?? 0)
-          ? formatTimestamp($ultimostipendio)
-          : 'Nessuno'
-      ?>">
+      value="<?= htmlspecialchars((string)(($ultimostipendio ?? 0) ? formatTimestamp((int)$ultimostipendio) : 'Nessuno'), ENT_QUOTES, 'UTF-8') ?>">
     <?php if ($okStipendi && $budget >= $totStipendi): ?>
       <button name="azione" value="consegnastipendi">Consegna Stipendi</button>
     <?php elseif (!$okStipendi): ?>
@@ -474,16 +470,16 @@ $statuto         = $newStatuto !== ''
   <form class="panel" method="post" id="costi"><input type="hidden" name="_city" value="<?= (int)$pgcity ?>">
     <header>Gestione Costi</header>
     <label for="city-costopvt">Prezzo Privato Comune</label>
-    <input id="city-costopvt" type="number" name="costopvt" value="<?=$costopvt?>" required>
+    <input id="city-costopvt" type="number" name="costopvt" value="<?=(int)$costopvt?>" required>
     <label for="city-costoorg">Affitto Organizzazione</label>
-    <input id="city-costoorg" type="number" name="costoorg" value="<?=$costoorg?>" required>
+    <input id="city-costoorg" type="number" name="costoorg" value="<?=(int)$costoorg?>" required>
     <label for="city-costocorp">Affitto Corporazione</label>
-    <input id="city-costocorp" type="number" name="costocorp" value="<?=$costocorp?>" required>
+    <input id="city-costocorp" type="number" name="costocorp" value="<?=(int)$costocorp?>" required>
     <?php if ($elezioni && !($electiontime || $votetime)): ?>
       <label for="city-costoelezioni">Costo Proposta Elezioni</label>
-      <input id="city-costoelezioni" type="number" name="costoelezioni" value="<?=$costoelezioni?>" required>
+      <input id="city-costoelezioni" type="number" name="costoelezioni" value="<?=(int)$costoelezioni?>" required>
     <?php else: ?>
-      <input type="hidden" name="costoelezioni" value="<?=$costoelezioni?>">
+      <input type="hidden" name="costoelezioni" value="<?=(int)$costoelezioni?>">
     <?php endif; ?>
     <button name="azione" value="changecostopvt">Modifica</button>
   </form>
@@ -510,15 +506,15 @@ $statuto         = $newStatuto !== ''
     <form class="panel" method="post"><input type="hidden" name="_city" value="<?= (int)$pgcity ?>">
       <header>Modifica Quartiere</header>
       <input type="hidden" name="azione" value="modifyquartiere">
-      <input type="hidden" name="id" value="<?=$d['id']?>">
+      <input type="hidden" name="id" value="<?=(int)$d['id']?>">
       <label for="city-indirizzo-mod">Indirizzo</label>
       <input id="city-indirizzo-mod" name="indirizzo" value="<?=htmlspecialchars($d['indirizzo'])?>" required>
       <label for="city-costo-mod">Costo</label>
-      <input id="city-costo-mod" type="number" name="costo" value="<?=$d['costo']?>" required>
+      <input id="city-costo-mod" type="number" name="costo" value="<?=(int)$d['costo']?>" required>
       <label for="city-disp-mod">Disponibilità</label>
-      <input id="city-disp-mod" type="number" name="disp" value="<?=$d['disp']?>" required>
+      <input id="city-disp-mod" type="number" name="disp" value="<?=(int)$d['disp']?>" required>
       <label for="city-capienza-mod">Capienza</label>
-      <input id="city-capienza-mod" type="number" name="capienza" value="<?=$d['capienza']?>" required>
+      <input id="city-capienza-mod" type="number" name="capienza" value="<?=(int)$d['capienza']?>" required>
       <button>Salva</button>
     </form>
   <?php else: ?>
@@ -563,7 +559,7 @@ $statuto         = $newStatuto !== ''
 </div>
 
 <script>
-  const dimore = <?= json_encode($jsDimore, JSON_UNESCAPED_UNICODE) ?>;
+  const dimore = <?= json_encode($jsDimore, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
   function GetInfo(id) {
     const info = dimore[id] || {};
     document.getElementById('sfrattaind').textContent = info.indirizzo || '';
