@@ -15,7 +15,7 @@
     return pendingToken;
   }
   const ready=csrfToken();
-  ready.catch(()=>{});
+  ready.catch(() => undefined);
   const unsafe = method => !['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase());
   const local = url => new URL(url, location.href).origin === location.origin;
 
@@ -59,7 +59,7 @@
     field.value = token;
   }
   function protectForms() { document.querySelectorAll('form').forEach(protectForm); }
-  ready.then(protectForms).catch(() => {});
+  ready.then(protectForms).catch(() => undefined);
   document.addEventListener('submit', event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post' || !local(form.action)) {return;}

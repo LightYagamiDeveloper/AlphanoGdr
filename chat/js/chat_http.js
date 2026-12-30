@@ -363,7 +363,7 @@ const renderHTML=(el,markup)=>{const doc=new DOMParser().parseFromString(String(
     document.getElementById('moodSelect').addEventListener('change', event => {
       document.querySelector('input[name="umore"]').value = event.target.value;
     });
-    loadRecordingState().catch(() => {});
+    loadRecordingState().catch(() => undefined);
     const composer=document.getElementById('comodo'),messageType=document.getElementById('messageType');
     const syncType=()=>{const text=composer.value.trimStart();const kind=messageKind(text);messageType.value=[...messageType.options].some(option=>option.value===kind)?kind:'speech';};
     composer.addEventListener('input',syncType);

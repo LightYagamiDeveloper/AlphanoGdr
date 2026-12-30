@@ -48,7 +48,7 @@
    if(!subscription){subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(config.public_key)});created=true;}
    await request('subscribe',{subscription:subscription.toJSON()});enabled=true;
    render('Notifiche attivate su questo browser. I messaggi privati non compaiono nell’anteprima.');
-  }catch(error){if(created&&subscription){await subscription.unsubscribe().catch(()=>{});}enabled=false;render(error.message||'Attivazione non completata. Riprova più tardi.');}
+  }catch(error){if(created&&subscription){await subscription.unsubscribe().catch(() => undefined);}enabled=false;render(error.message||'Attivazione non completata. Riprova più tardi.');}
   finally{busy=false;render();}
  }
  async function disable(){
@@ -65,8 +65,8 @@
  if(supported){navigator.serviceWorker.addEventListener('message',event=>{
   if(!enabled||event.data?.type!=='alphano:push-mail'||typeof event.data.event!=='string'){return;}
   window.alphanoNotifications?.refresh();
-  window.alphanoExperience?.ready().then(()=>window.alphanoExperience.notifyOnce(event.data.event)).catch(()=>{});
+  window.alphanoExperience?.ready().then(()=>window.alphanoExperience.notifyOnce(event.data.event)).catch(() => undefined);
  });}
- document.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&config){feedback='';inspect().then(()=>render()).catch(()=>{});}});
+ document.addEventListener?.('visibilitychange',()=>{if(!document.hidden&&config){feedback='';inspect().then(()=>render()).catch(() => undefined);}});
  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start,{once:true});}else {void start();}
 })();

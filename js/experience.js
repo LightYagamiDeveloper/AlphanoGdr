@@ -14,7 +14,7 @@
  const ready=()=>loading||(loading=read().catch(error=>{loading=null;throw error;}));
  async function save(patch){
   const task=async()=>{await ready();const r=await fetch('/api/experience.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({settings:patch})});const data=await r.json();if(!r.ok){throw new Error(data.error||'Preferenze non salvate.');}settings={...defaults,...data.settings};emit();updateAmbient();return settings;};
-  const result=saveChain.then(task,task);saveChain=result.catch(()=>{});return result;
+  const result=saveChain.then(task,task);saveChain=result.catch(() => undefined);return result;
  }
  function audio(){if(!context){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){return null;}context=new Audio();}return context;}
  async function unlock(){const ctx=audio();if(!ctx){return;}try{await ctx.resume();unlocked=ctx.state==='running';updateAmbient();}catch(error){console.error('Blocco audio non disponibile',error);}};
@@ -55,9 +55,9 @@
   }
   return play();
  }
- window.alphanoExperience={notifyOnce,ready,save,unlock,refresh:read,subscribe(fn){subscribers.add(fn);if(environment){fn({settings,environment});}return()=>subscribers.delete(fn);},setScene(value){scene=value;updateAmbient();},clearScene(token){if(safeEqual(scene?.token,token)){scene=null;stopAmbient();}},notification,async test(patch){await ready().catch(()=>{});await unlock();return notification(patch);},getState:()=>({settings:{...settings},environment,unlocked})};
+ window.alphanoExperience={notifyOnce,ready,save,unlock,refresh:read,subscribe(fn){subscribers.add(fn);if(environment){fn({settings,environment});}return()=>subscribers.delete(fn);},setScene(value){scene=value;updateAmbient();},clearScene(token){if(safeEqual(scene?.token,token)){scene=null;stopAmbient();}},notification,async test(patch){await ready().catch(() => undefined);await unlock();return notification(patch);},getState:()=>({settings:{...settings},environment,unlocked})};
  document.dispatchEvent(new CustomEvent('alphano:experience-ready'));
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbient();context?.suspend();}else if(unlocked){context?.resume().then(updateAmbient).catch(()=>{});}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbient();context?.suspend();}else if(unlocked){context?.resume().then(updateAmbient).catch(() => undefined);}});
  window.addEventListener('pagehide',stopAmbient);
- setInterval(()=>{if(environment&&!document.hidden){read().catch(()=>{});}},60000);
+ setInterval(()=>{if(environment&&!document.hidden){read().catch(() => undefined);}},60000);
 })();

@@ -31,7 +31,7 @@
   const newBadge = unread => unread ? '<span class="ui-new-badge" aria-label="Nuovi messaggi"><span aria-hidden="true">✦</span> NEW</span>' : '';
   function markRead(source,thread,scope,posts) {
     const maxId=Math.max(Number(thread),...posts.map(p=>Number(p.id)||0));
-    try { Promise.resolve(window.top.alphanoNotifications?.readThread({source,thread:Number(thread),scope,max_id:maxId})).catch(()=>{}); } catch (_) { /* L'avviso resta disponibile se il frame è autonomo. */ }
+    try { Promise.resolve(window.top.alphanoNotifications?.readThread({source,thread:Number(thread),scope,max_id:maxId})).catch(() => undefined); } catch (_) { /* L'avviso resta disponibile se il frame è autonomo. */ }
   }
   function editor(form) {
     const textarea=form.querySelector('textarea');if(!textarea)return;

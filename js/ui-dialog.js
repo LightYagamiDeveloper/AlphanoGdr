@@ -90,6 +90,6 @@
     if(typeof options==='string'){options={message:options};}
     // La cornice principale rende inerte l'intera interfaccia, non solo il contenuto della chat.
     try{if(window.parent!==window&&location.pathname!=='/commercio/'&&window.parent.location.origin===location.origin&&window.parent.alphanoDialog){return window.parent.alphanoDialog.notice(options);}}catch(_){/* Finestra autonoma o cornice di altra origine. */}
-    const result=pending.then(()=>show(options));pending=result.catch(()=>{});return result;
+    const result=pending.then(()=>show(options));pending=result.catch(() => undefined);return result;
   }};
 })();

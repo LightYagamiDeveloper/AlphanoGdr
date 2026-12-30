@@ -289,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 10) POST helper + ricarica + re-render
-  function doPost(body, onSuccess = () => {}) {
+  function doPost(body, onSuccess = () => undefined) {
     const buttons=[...document.querySelectorAll('.city-assembly-panel.active button')];
     buttons.forEach(button=>button.disabled=true);
     fetch(`/api/citta/assemblea.php?nomecity=${encodeURIComponent(cityName)}`, {

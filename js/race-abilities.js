@@ -23,5 +23,5 @@ if(roots.length){
   const balance=shop?.querySelector('[data-rpg-learning-balance]');
   if(balance){balance.textContent='PE non disponibili';}
  }
- window.addEventListener('focus',()=>{if(!busy){load().catch(()=>{});}});
+ window.addEventListener('focus',()=>{if(!busy){load().catch(() => undefined);}});
 }

@@ -65,7 +65,7 @@ import {patchLiveList} from './live-list.js';
       const newQuests=first?[]:(data.quests||[]).filter(q=>!seenQuest.has(q.id)).map(q=>({key:'quest:'+q.id,title:'Nuova quest: '+q.title,detail:q.location_label}));
       const newNotice=!first&&((Number(data.mail_latest_unread)||0)>latestMail||(data.quests||[]).some(q=>!seenQuest.has(q.id))||(data.activity||[]).some(a=>!seenActivity.has(a.key)));
       previousMail=Number(data.mail)||0;latestMail=Math.max(latestMail,Number(data.mail_latest_unread)||0);(data.quests||[]).forEach(q=>seenQuest.add(q.id));(data.activity||[]).forEach(a=>seenActivity.add(a.key));
-      if(newNotice){const event=Number(data.mail_latest_unread)>oldLatestMail?'mail:'+Number(data.mail_latest_unread):(newQuests[0]?.key||newItems[0]?.key||'notice:'+latestMail);window.alphanoExperience?.ready().then(()=>window.alphanoExperience.notifyOnce(event)).catch(()=>{});}
+      if(newNotice){const event=Number(data.mail_latest_unread)>oldLatestMail?'mail:'+Number(data.mail_latest_unread):(newQuests[0]?.key||newItems[0]?.key||'notice:'+latestMail);window.alphanoExperience?.ready().then(()=>window.alphanoExperience.notifyOnce(event)).catch(() => undefined);}
       state=data;
       [...newItems,...newQuests].forEach(n=>modalQueue.set(n.key,n));if(!first&&Number(data.mail_latest_unread)>oldLatestMail&&!newItems.length){modalQueue.set('mail',{title:'Nuova missiva',detail:'Hai ricevuto un nuovo messaggio nella posta.',url:'/posta/'});}void announce();
       const n=Number(data.mail)||0;badge.hidden=n===0;badge.textContent=String(n);
@@ -126,7 +126,7 @@ import {patchLiveList} from './live-list.js';
       }
     }};
     document.querySelector('[data-open-inbox]')?.addEventListener('click',event=>{event.preventDefault();window.alphanoWorkspace?.open('/notifiche/','Cronaca e notifiche');});
-    window.alphanoExperience?.ready().catch(()=>{});
+    window.alphanoExperience?.ready().catch(() => undefined);
     void refresh();setInterval(()=>{void refresh();},30000);
     document.addEventListener('visibilitychange',refresh);
     document.addEventListener('alphano:menu-ready',refreshBadges);
