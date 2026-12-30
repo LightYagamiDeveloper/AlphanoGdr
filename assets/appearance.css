@@ -7,7 +7,7 @@ body[data-palette] :is(.ui-page-heading,.scene-toolbar,.rpg-hero) :is(h1,h2,h3,s
 body[data-palette] :is(.scene-toolbar,.chat-drawer,.g-composer) :is(p,small,label,.key,.hint){color:var(--muted);}
 body[data-palette] :is(.ui-surface,.panel,.profile-card,.chat-portrait-card,.g-compose-surface,.g-save,.g-setting,.g-tools,.g-tool){background-color:var(--panel);border-color:var(--line);color:var(--text);}
 body[data-palette] :is(.profile-card::before,.profile-card::after){background:transparent;}
-body[data-palette] :is(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),select,textarea){background-color:var(--field-background);color:var(--field-ink);border-color:var(--field-line);}
+body[data-palette] :is(input:not([type=checkbox],[type=radio],[type=submit],[type=button]),select,textarea){background-color:var(--field-background);color:var(--field-ink);border-color:var(--field-line);}
 body[data-palette] :is(.composer textarea,.g-composer textarea){color:var(--field-ink);}
 body[data-palette] :is(.composer select,.g-composer select){color:var(--field-ink);background:var(--field-background);}
 body[data-palette] .g-send{background:var(--gold);color:var(--bg);border-color:var(--gold);}

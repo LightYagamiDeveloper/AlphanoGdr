@@ -48,7 +48,7 @@ body.ui-page .character-editor .ui-tabgroup > .form-section {padding:20px;margin
 .character-editor fieldset {padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);}
 .character-editor legend {padding-inline:6px;color:var(--gold-2);font:600 .82rem/1.5 system-ui,sans-serif;}
 .character-editor label {display:block;margin:0 0 7px;color:var(--muted);font:.76rem/1.5 system-ui,sans-serif;}
-.character-editor input:not([type=checkbox]):not([type=radio]),.character-editor select,.character-editor textarea {display:block;width:100%;}
+.character-editor input:not([type=checkbox],[type=radio]),.character-editor select,.character-editor textarea {display:block;width:100%;}
 .character-editor .form-cell :is(input,textarea) + label {margin-top:16px;}
 .character-editor small {display:block;margin-top:7px;color:var(--muted);font:.72rem/1.5 system-ui,sans-serif;}
 .character-editor input[type=file] {font-size:.78rem;}

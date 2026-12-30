@@ -58,7 +58,7 @@ body[data-view=map] .map-atlas>svg.is-dragging,body[data-view=map] .map-atlas>sv
  body[data-view=map] .map-minimap{width:108px;height:72px;left:max(10px,env(safe-area-inset-left));bottom:14px}
  body[data-view=map] .map-gesture-hint{left:auto;right:10px;transform:none;max-width:calc(100% - 135px);bottom:14px}
  body.ui-page{overflow-x:clip;overflow-wrap:anywhere}
- body.ui-page :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;max-width:100%}
+ body.ui-page :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px;max-width:100%}
  body.ui-page :is(button,.action-btn,.ui-action){min-height:42px}
  body.ui-page :is(.ui-tablist,.rpg-tabs,.profile-editor-tabs){overflow-x:auto;flex-wrap:nowrap;max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
  body.ui-page [role=tab]{flex:none;min-height:44px}
@@ -146,9 +146,9 @@ body[data-view=map] .map-atlas>svg.is-dragging,body[data-view=map] .map-atlas>sv
 }
 @media(max-width:760px){body.ui-page table[data-mobile-cards] tr[data-mobile-head] th:has(a){display:flex;align-items:center;width:auto;min-height:44px;padding:8px 12px}}
 @media(max-width:760px){
- body.ui-page .ui-integrated-heading:not(.rpg-hero):not(.scene-toolbar)>div:has(>h1){max-width:calc(100% - 100px)}
- body.ui-page .ui-integrated-heading:not(.rpg-hero):not(.scene-toolbar)>.ui-return-location{position:absolute;right:12px;top:14px;min-width:42px;min-height:42px;margin:0}
- body.ui-page .ui-integrated-heading:not(.rpg-hero):not(.scene-toolbar)>:is(.ui-tablist,.tabs,.inbox-toolbar,.forum-toolbar){max-width:100%}
+ body.ui-page .ui-integrated-heading:not(.rpg-hero,.scene-toolbar)>div:has(>h1){max-width:calc(100% - 100px)}
+ body.ui-page .ui-integrated-heading:not(.rpg-hero,.scene-toolbar)>.ui-return-location{position:absolute;right:12px;top:14px;min-width:42px;min-height:42px;margin:0}
+ body.ui-page .ui-integrated-heading:not(.rpg-hero,.scene-toolbar)>:is(.ui-tablist,.tabs,.inbox-toolbar,.forum-toolbar){max-width:100%}
 }
 @media(orientation:landscape) and (max-width:1100px){
  body[data-view=main] .game-content{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}

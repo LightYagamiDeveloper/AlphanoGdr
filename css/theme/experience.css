@@ -17,7 +17,7 @@ body.ui-page .ui-tabpanel {width: 100%;max-width: none;padding: 16px;margin: 0;b
 body.ui-page form.ui-tabpanel {display: grid;grid-template-columns: minmax(0, 1fr);align-content: start;max-width: none;gap: 10px;padding: 16px;}
 body.ui-page .ui-tabpanel > :is(header,h2,h3,h4,.title) {margin: 0 0 16px;font-size: 1.2rem;color: var(--gold-2);padding-bottom: 12px;border-bottom: 1px solid var(--line);background: transparent;font-weight: bold;}
 body.ui-page .ui-tabpanel label {display: block;font-size: .88rem;margin: 4px 0 0;}
-body.ui-page .ui-tabpanel input:not([type=hidden]):not([type=checkbox]):not([type=radio]), body.ui-page .ui-tabpanel select, body.ui-page .ui-tabpanel textarea {width: 100%;}
+body.ui-page .ui-tabpanel input:not([type=hidden],[type=checkbox],[type=radio]), body.ui-page .ui-tabpanel select, body.ui-page .ui-tabpanel textarea {width: 100%;}
 body.ui-page .ui-tabpanel button {justify-self: start;margin-top: 8px;min-width: 130px;}
 body.ui-page .ui-tabpanel form + form {margin-top: 16px;padding-top: 16px;border-top: 1px solid var(--line);}
 body.ui-page .tabs:not(.schede-posta) {display: flex;align-items: center;gap: 6px;padding: 8px;list-style: none;overflow-x: auto;border: 1px solid var(--line);border-radius: var(--radius-sm);background: var(--panel);margin-block: 0;}

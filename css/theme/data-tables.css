@@ -12,7 +12,7 @@ body.ui-page :is(.ui-data-table,.session-table) tbody { background:transparent; 
 body.ui-page :is(.ui-data-table,.session-table) tbody tr { background:transparent; }
 body.ui-page :is(.ui-data-table,.session-table) tbody tr:nth-child(even) { background:var(--reading-stripe); }
 body.ui-page :is(.ui-data-table,.session-table) tbody tr:hover { background:var(--reading-hover); }
-body.ui-page :is(.ui-data-table,.session-table) tbody :is(td,a:not(.action-btn):not(.ui-action),strong,small,label,.Valore,.Descrizione,.meta) { color:var(--reading-ink); }
+body.ui-page :is(.ui-data-table,.session-table) tbody :is(td,a:not(.action-btn,.ui-action),strong,small,label,.Valore,.Descrizione,.meta) { color:var(--reading-ink); }
 body.ui-page :is(.ui-data-table,.session-table) th a { color:var(--gold-2); }
 .ui-cell-meta { display:block; margin-top:5px; font:.73rem/1.45 system-ui,sans-serif; }
 .ui-cell-summary { font-size:.84rem; margin-top:6px; line-height:1.5; }
