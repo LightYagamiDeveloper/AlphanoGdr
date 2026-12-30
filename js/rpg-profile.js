@@ -10,7 +10,7 @@ import {renderCharacteristicConstellation} from './characteristic-constellation.
  const kind=root.dataset.kind==='npc'?'npc':'pg',id=Number(root.dataset.id),feedback=root.querySelector('[data-rpg-feedback]'),trainDialog=root.querySelector('[data-rpg-train-dialog]'),trainForm=root.querySelector('[data-rpg-train-form]');
  let sheet=null,historyCursor=null,busy=false,training=null,grimoire=null;
  window.addEventListener('alphano:creation-saved',()=>load().catch(console.error));
- const names={innate:'Innata',special:'Speciale',purchasable:'Appresa'},events={creation:'Scelte iniziali',initial:'Punti iniziali',stat:'Allenamento',ability:'Abilità appresa',grant:'Esperienza guadagnata',ability_retirement:'Rimborso abilità sostituita'};
+ const events={creation:'Scelte iniziali',initial:'Punti iniziali',stat:'Allenamento',ability:'Abilità appresa',grant:'Esperienza guadagnata',ability_retirement:'Rimborso abilità sostituita'};
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
  const num=value=>Number(value||0).toLocaleString('it-IT');
  const canManage=()=>Boolean(sheet?.can_edit&&(kind==='pg'||sheet?.is_admin));

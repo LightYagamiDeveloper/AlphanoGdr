@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a clean upload archive without local state or development history."""
 from pathlib import Path
-import argparse,hashlib,zipfile,shutil,re,subprocess,sys
+import argparse,hashlib,zipfile,shutil,re,runpy
 ROOT=Path(__file__).resolve().parents[1]
 UPLOAD_DIRS=[('images',),('equip','images'),('equip','newimages'),('profili','pg'),('uploads',),('temp',),('sessione','log')]
 def is_private_or_generated(rel,path):
@@ -22,7 +22,9 @@ def publish_files(include_vendor=False):
   yield p
 if __name__=='__main__':
  args=argparse.ArgumentParser();args.add_argument('--include-vendor',action='store_true');args=args.parse_args()
- subprocess.run([sys.executable,str(ROOT/'bin/update-credit-bundle.py')],check=True)
+ credit_bundle=ROOT/'bin/update-credit-bundle.py'
+ if not credit_bundle.is_file():raise SystemExit('Missing credit bundle script.')
+ runpy.run_path(str(credit_bundle), run_name='__main__')
  if args.include_vendor and not (ROOT/'vendor/autoload.php').is_file():raise SystemExit('Run composer install --no-dev first.')
  out=ROOT/'dist';out.mkdir(exist_ok=True);target=out/('AlphanoGdr-hosting.zip' if args.include_vendor else 'AlphanoGdr-source.zip')
  with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:

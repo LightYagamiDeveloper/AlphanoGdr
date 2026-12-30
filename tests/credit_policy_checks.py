@@ -1,5 +1,5 @@
 """Rendered attribution is required; authored pages and shared source remain editable."""
-import json,hashlib
+import hashlib
 
 def exercise(admin,guest,Client,base,app,sql,form,check):
  paths=['index.php','libs/credits.inc.php','config/credits.php','templates/credits/home.php','templates/credits/equipment.php','assets/credits.css','LICENSE','NOTICE']

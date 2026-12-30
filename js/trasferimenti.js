@@ -154,7 +154,6 @@ async function postAction(data){
  * ===================================================================== */
 
 const commerceEscape=value=>String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const commerceInput=(id,value,label,max=2147483647)=>`<input id="${id}" type="number" min="1" max="${max}" step="1" value="${Number(value)}" aria-label="${label}">`;
 const commerceButton=(action,id,text)=>`<button type="button" onclick="${action}(${Number(id)})">${text}</button>`;
 function renderTransazioni(rows) {
   const panel=document.getElementById('trasf');

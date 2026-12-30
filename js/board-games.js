@@ -4,7 +4,6 @@ let chat=document.body.dataset.bgChat;const inviteOpponent=Number(document.body.
 const esc=x=>String(x??'').replace(/[&<>"']/gu,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let chessSkin='classic';
 const chessSymbols={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-const chessRoles={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
 function skinControl(){return '<span class="bg-skin-control">Pezzi classici</span>'; }
 function skinGuide(){return ''; }
 function chessPiece(piece){const white=piece===piece.toUpperCase();return `<span class="bg-chess-piece ${white?'ivory':'ebony'}" data-chess-piece="${piece}" aria-hidden="true">${chessSymbols[piece]||''}</span>`;}

@@ -1,5 +1,5 @@
 """Behavioural checks run inside smoke.py's private PHP/MySQL installation."""
-import base64,hashlib,json,re,urllib.request,urllib.error,uuid
+import base64,hashlib,json,urllib.request,urllib.error,uuid
 
 def exercise(env,admin,player,guest,room_key,check):
  app=env['app'];sql=env['sql'];path='/admin/appearance.php';token=admin.csrf(path)

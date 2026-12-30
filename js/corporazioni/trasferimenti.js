@@ -2,7 +2,6 @@
 const renderHTML=(el,markup)=>{const doc=new DOMParser().parseFromString(String(markup??''),'text/html');el.replaceChildren(...[...doc.body.childNodes].map(node=>document.importNode(node,true)));};
 const tradeTabs = ['personal','stacq','corp','stven','produzione','storico'];
 const tradeEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tradeNumber = (id, value, label, max=2147483647) => '<input id="' + (id) + '" type="number" min="1" max="' + (max) + '" step="1" value="' + (Number(value)) + '" aria-label="' + (label) + '">';
 const tradeButton = (action, id, text) => '<button type="button" onclick="' + (action) + '(' + (Number(id)) + ')">' + (text) + '</button>';
 const tradeProfile = (id, name) => id ? '<a href="/profili/index.php?Id=' + (Number(id)) + '" onclick="event.preventDefault();openProfile(' + (Number(id)) + ')">' + (tradeEscape(name)) + '</a>' : tradeEscape(name || 'ÔÇö');
 let tradeBusy = false;

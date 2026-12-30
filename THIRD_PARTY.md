@@ -14,7 +14,7 @@ La licenza AGPL-3.0 del progetto non sostituisce le licenze delle dipendenze né
 
 Il progetto usa template PHP nativi. I vecchi compilatori Smarty, i renderer PDF precedenti e i loro asset non sono distribuiti; le chiamate PDF passano per un piccolo adattatore su Dompdf.
 
-I vettori preesistenti in `assets/` conservano la licenza AGPL indicata nel loro manifest; le nuove componenti mantengono la licenza specificata nel rispettivo manifest. Su richiesta dell’autore vengono incluse esclusivamente 16 immagini degli slot equipaggiamento e 23 illustrazioni delle materie prime già usate sul suo sito, senza lore o dati di giocatori: inventario e impronte in `config/equipment-art.json`. Questi file sono offerti sotto AGPL-3.0-only, con credito predefinito a https://gothik.it/ senza ulteriori restrizioni di backlink. Le altre immagini conservano la licenza indicata nei rispettivi manifest.
+I vettori preesistenti in `assets/` conservano la licenza AGPL indicata nel loro manifest; le nuove componenti mantengono la licenza specificata nel rispettivo manifest. Su richiesta dell’autore vengono incluse esclusivamente 16 immagini degli slot equipaggiamento e 23 illustrazioni delle materie prime già usate sul suo sito, senza lore o dati di giocatori: inventario e impronte in `config/equipment-art.json`. Questi file sono offerti sotto AGPL-3.0-only, con credito predefinito a <https://gothik.it/> senza ulteriori restrizioni di backlink. Le altre immagini conservano la licenza indicata nei rispettivi manifest.
 
 Il contatore delle caselle vuote in Onspli Chess è stato adattato a interi per PHP 8.4, preservando la notazione FEN.
 

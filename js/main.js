@@ -178,8 +178,6 @@ function UpdateMTop(data){
     menuBox.innerHTML=
       `<a href="#" onclick="parent.CambiaMenu();return false;">Menu</a>`;
   }
-  document.querySelectorAll('nav.row2 a').forEach(a=>{
-  });
 
   PlaySound(postaNonLette);
 }
