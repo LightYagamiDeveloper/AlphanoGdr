@@ -59,7 +59,10 @@ switch ($_POST['aztartarcontrol'] ?? '') {
             $conds = [];
             $params = [];
             foreach ($db->query("SHOW FIELDS FROM `$tabella`", []) as $f) {
-                $field = $f['Field'];
+                $field = (string)($f['Field'] ?? '');
+                if (preg_match('/\A[A-Za-z0-9_]+\z/', $field) !== 1) {
+                    continue;
+                }
                 $vals  = $db->query("SELECT DISTINCT `$field` FROM `$tabella`", []);
                 $campi[$field] = array_column($vals, $field);
                 foreach ($campi[$field] as $v) {

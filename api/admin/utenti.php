@@ -282,8 +282,18 @@ try {
         ));
         $toDel = array_diff($del, $keep);
         foreach ($toDel as $eid) {
-            @unlink(HTMLROOT . "/uploads/equipment/{$eid}");
-            @unlink(HTMLROOT . "/uploads/equipment-pending/{$eid}");
+            $eid = (string)$eid;
+            if (preg_match('/\A[0-9]+\z/', $eid) !== 1) {
+                continue;
+            }
+            $equipmentFile = alphanoCanonicalInside(HTMLROOT . '/uploads/equipment', $eid);
+            $pendingFile = alphanoCanonicalInside(HTMLROOT . '/uploads/equipment-pending', $eid);
+            if ($equipmentFile !== null && is_file($equipmentFile)) {
+                unlink($equipmentFile);
+            }
+            if ($pendingFile !== null && is_file($pendingFile)) {
+                unlink($pendingFile);
+            }
         }
         if ($toDel) {
             $ph2 = implode(',', array_fill(0, count($toDel), '?'));

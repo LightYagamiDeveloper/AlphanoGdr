@@ -29,7 +29,14 @@ try {
  try{alphanoRuntimeSelectPhp84($folder);}catch(DomainException){$refused=true;}
  if(!$refused || file_get_contents($folder.'/.htaccess')!==$updated) throw new RuntimeException('Installed site must not be reconfigured by bootstrap.');
 } finally {
- foreach (['/.htaccess','/private/php-runtime-original.htaccess','/private/php-runtime.lock','/config/local.php'] as $file) if(is_file($folder.$file)) unlink($folder.$file);
+ foreach (['/.htaccess','/private/php-runtime-original.htaccess','/private/php-runtime.lock','/config/local.php'] as $file) {
+ $path = $folder.$file;
+ $real = realpath($path);
+ $root = realpath($folder);
+ if ($real !== false && $root !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR) && is_file($real)) {
+  unlink($real);
+ }
+}
  rmdir($folder.'/private');rmdir($folder.'/config');rmdir($folder);
 }
 echo "PASS AlterVista PHP selection, exact backup, preserved rules and installed-site protection\n";

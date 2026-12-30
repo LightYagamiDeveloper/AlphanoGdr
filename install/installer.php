@@ -185,10 +185,13 @@ function alphanoInstallRollback(?PDO $pdo,array $created,bool $completed,bool $m
         $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
     }
     if(!$completed&&$mapWritten){
+        $mapPath = $root.ALPHANO_WORLD_MAP;
         if($previousMap===null){
-            unlink($root.ALPHANO_WORLD_MAP);
+            if (is_file($mapPath)) {
+                unlink($mapPath);
+            }
         }else{
-            file_put_contents($root.ALPHANO_WORLD_MAP,$previousMap,LOCK_EX);
+            file_put_contents($mapPath,$previousMap,LOCK_EX);
         }
     }
 }
@@ -251,8 +254,12 @@ function alphanoInstall(array $in):void
         error_log('[Alphano setup] '.$e->getMessage());
         throw new DomainException('Installazione non completata. Le nuove tabelle sono state rimosse; consultare il log PHP e riprovare.');
     }finally{
-        if($tempConfig&&is_file($tempConfig)){
-            unlink($tempConfig);
+        if($tempConfig && is_file($tempConfig)){
+            $tempRoot = realpath(dirname($tempConfig));
+            $configRoot = realpath($root.'/config');
+            if ($tempRoot !== false && $configRoot !== false && $tempRoot === $configRoot) {
+                unlink($tempConfig);
+            }
         }
         if($databaseLock&&$pdo){
             $s=$pdo->prepare('SELECT RELEASE_LOCK(?)');

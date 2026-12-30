@@ -91,8 +91,10 @@ try {
             throw new AlphanoPdfException('Salvataggio PDF non riuscito');
         }
         foreach (glob($directory.'/manuale-*.pdf') ?: [] as $old) {
-            if ($old!==$path && filemtime($old)<time()-86400) {
-                unlink($old);
+            $safeOld = realpath($old);
+            $safeDir = realpath($directory);
+            if ($safeOld !== false && $safeDir !== false && str_starts_with($safeOld, $safeDir . DIRECTORY_SEPARATOR) && $safeOld !== realpath($path) && basename($safeOld) !== basename($path) && filemtime($safeOld) < time() - 86400) {
+                unlink($safeOld);
             }
         }
     }
