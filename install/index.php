@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once dirname(__DIR__).'/libs/config-loader.inc.php';
 require_once dirname(__DIR__).'/libs/branding.inc.php';
+require_once dirname(__DIR__).'/libs/http-context.inc.php';
 $root=dirname(__DIR__);
 if(is_file($root.'/config/local.php') === true||is_file($root.'/private/installed.lock') === true){
  if(($_SERVER['REQUEST_METHOD']??'GET')==='GET'&&is_file($root.'/config/local.php') === true){
