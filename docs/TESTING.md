@@ -41,7 +41,6 @@ python3 bin/package.py --include-vendor
 
 L’archivio `dist/AlphanoGdr-hosting.zip` contiene i file da caricare nella radice del dominio, incluse dipendenze e protezioni `.htaccess`. La procedura esclude configurazioni locali, dati privati, upload e cronologia Git. Viene stampata l’impronta SHA-256 del pacchetto.
 
-
 ## Bacheche, pagine e registrazioni
 
 La suite verifica anche creazione e modifica delle bacheche senza un archivio immagini esterno, permessi pubblici e riservati, discussioni, risposte, storico, chiusura e riapertura, pulizia e cancellazione dei relativi permessi. Controlla le caratteristiche del personaggio e il selettore dei luoghi della regia come pagine autonome, oltre all’inizializzazione delle impostazioni dei giochi da tavolo.
@@ -57,7 +56,6 @@ Per una verifica su hosting, salvare prima file e database; usare utenti, città
 Per aggiornare un’installazione precedente al nuovo editor delle bacheche, eseguire una sola volta `database/migrations/20261031_forum_location.sql`: amplia il nome della città senza modificare le bacheche esistenti.
 
 Gli aggiornamenti di una copia già installata devono preservare le direttive specifiche dell’hosting in `.htaccess` (su AlterVista: `AddHandler av-php84 .php`), oltre a `config/local.php`, `private/`, upload e log. Dopo il caricamento verificare la versione PHP effettiva, non soltanto la selezione nel pannello.
-
 
 ## Installazione dal pacchetto effettivamente distribuito
 

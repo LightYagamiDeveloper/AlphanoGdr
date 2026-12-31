@@ -9,12 +9,15 @@ Il progetto nasce per offrire una struttura di GDR play by chat completa e perso
 Non è un’ambientazione pronta da adottare: è il motore con cui costruire la propria. Regolamento, descrizioni, razze, abilità, oggetti e organizzazione del mondo si possono adattare alle proprie esigenze. Il codice è disponibile anche per chi desidera intervenire più a fondo.
 
 ## Repository e documentazione
+
 <https://github.com/Aikanairo/AlphanoGdr>
 
 ## Pacchetto completo V1.0
+
 <https://github.com/Aikanairo/AlphanoGdr/releases/tag/V1.0>
 
 ## Demo online
+
 <https://alfanew.altervista.org/?preview=1>
 
 ## Dall’hosting al primo accesso
@@ -98,6 +101,7 @@ La demo si trova qui:
 <https://alfanew.altervista.org/?preview=1>
 
 ## Giocatore: test — password: test
+
 ## Gestione completa: admin — password: admin
 
 Gli accessi sono riportati anche nel form di login. La demo è pubblica e condivisa: l’amministratore può modificare realmente il gioco e le modifiche possono essere visibili agli altri visitatori. Non inserite dati personali o credenziali reali. Questi account dimostrativi non vengono creati nelle nuove installazioni, nelle quali si sceglie il proprio amministratore.

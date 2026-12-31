@@ -14,8 +14,7 @@ Sul server non servono Composer, SSH, terminale, Node.js, Python, Docker o model
 
 [Pacchetti pronti in GitHub Actions](https://github.com/LightYagamiDeveloper/AlphanoGdr/actions/workflows/verify.yml) · [Installazione dettagliata e AlterVista](docs/HOSTING.md) · [Personalizzazione grafica](docs/TEMPLATE.md) · [Immagini incluse](docs/DEFAULT-ART.md)
 
-<details>
-<summary><b>Indice</b></summary>
+## Indice
 
 - [Origini e autori](#origini-e-autori)
 - [Community ufficiale](#community-ufficiale)
@@ -32,8 +31,6 @@ Sul server non servono Composer, SSH, terminale, Node.js, Python, Docker o model
 - [Un esempio di gioco personalizzato](#un-esempio-di-gioco-personalizzato)
 - [Crediti dell'autore](#crediti-dellautore)
 - [Demo pubblica e presentazione](#demo-pubblica-e-presentazione)
-
-</details>
 
 ## Origini e autori
 

@@ -76,7 +76,6 @@ RewriteRule ^ https://nomeaccount.altervista.org%{REQUEST_URI} [R=302,L]
 
 La regola va usata dopo aver attivato HTTPS; non applicarla a un server locale HTTP. [Documentazione Apache sui proxy TLS](https://httpd.apache.org/docs/2.4/rewrite/remapping.html) e [conferma del supporto HTTPS nativo AlterVista](https://forum.en.altervista.org/services/5358-https-does-not-work-third-level-domains.html).
 
-
 ## Cosa mostra `index.php`
 
 | Stato della copia | Risultato |

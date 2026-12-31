@@ -6,24 +6,28 @@ controllati dall'utente passati a client HTTP. Nessuna soppressione introdotta.
 
 ## Esito sintetico
 
-| Segnalati | Veri | Corretti | Falsi positivi | Test |
-|---:|---:|---:|---:|---|
-| 98 sink + 6 flussi URL→HTTP | 1 | 1 | 97 sink + 6 flussi | phpunit 73 test OK, node --test 8 test OK |
+- **Segnalati:** 98 sink + 6 flussi URL-HTTP
+- **Veri:** 1
+- **Corretti:** 1
+- **Falsi positivi:** 97 sink + 6 flussi
+- **Test:** phpunit 73 test OK, node --test 8 test OK
 
 ## Finding reale corretto
 
-| File:riga | Problema | Soluzione |
-|---|---|---|
-| `statistiche/master.php:202` | Il nome del master (colonna `utenti.nome`) era concatenato grezzo in `innerHTML`. Alla registrazione il nome è vincolato a `[A-Za-z][\w]{2,19}` (`adduser.php:6`), ma `adminSetNome()` (`libs/libadmin.inc.php:160-189`) accetta qualunque stringa fino a 50 caratteri: un nome con markup veniva eseguito nella pagina statistiche di ogni master. | Il rendering usa `masterNameHtml()` (nuovo `js/master-stats.js`), che codifica `& < > " '`. Regressione in `tests/js-behavior.test.cjs` (nome con `<img onerror>`, `&`, apici, null). |
+- **File:riga:** `statistiche/master.php:202`
+  - **Problema:** Il nome del master (colonna `utenti.nome`) era concatenato grezzo in `innerHTML`. Alla registrazione il nome � vincolato a `[A-Za-z][\w]{2,19}` (`adduser.php:6`), ma `adminSetNome()` (`libs/libadmin.inc.php:160-189`) accetta qualunque stringa fino a 50 caratteri: un nome con markup veniva eseguito nella pagina statistiche di ogni master.
+  - **Soluzione:** Il rendering usa `masterNameHtml()` (nuovo `js/master-stats.js`), che codifica `& < > " '`. Regressione in `tests/js-behavior.test.cjs` (nome con `<img onerror>`, `&`, apici, null).
 
 ## Falsi positivi: motivazioni
 
 ### Codice morto - nessun flusso di dati
+
 - `js/chats.js:14,15,49,63`: l'array globale `righe` e l'oggetto `umori` non vengono mai popolati
   (nessuna assegnazione in tutto il repository, `ShowChat()` mai invocata; il file è incluso da
   `chat/index.php:33`). I `while(righe.length)` non eseguono mai il ramo `innerHTML`.
 
 ### HTML generato lato server e già sanificato
+
 - `js/chat-view.js:12,13`: `message.body` proviene dalle righe chat costruite con
   `alphanoChatText()` (`libs/chat-format.inc.php:9`, `htmlspecialchars`+`nl2br` per ogni testo
   utente), con comandi Master passati da `htmlentities` (`chat/libs/chat-logic.inc.php:125,157,167,219`)
@@ -43,6 +47,7 @@ controllati dall'utente passati a client HTTP. Nessuna soppressione introdotta.
   (`js/app.js:356`, `js/notifications.js:75,82`).
 
 ### Escapato al sink con helper locale (esc/escapeHtml/mailEsc/tradeEscape/commerceEscape/escapeStatus/Number)
+
 - `js/app.js:61,120,243,270,306,445`
 - `js/board-games.js:21,23,28,33,34,48,55`
 - `js/board-games-admin.js:5,7` (chiavi impostazioni fisse, valori numerici/booleani)
@@ -58,6 +63,7 @@ controllati dall'utente passati a client HTTP. Nessuna soppressione introdotta.
 - `js/admin/utenti.js:18,84,205`: solo reset e messaggi statici.
 
 ### Template statico o dato non HTML
+
 - `admin/ferite.php:385`: opzione statica (le voci usano `new Option`, testo).
 - `assets/portal.js:27,43,49`: messaggi statici di errore/caricamento.
 - `js/registration-wizard.js:10`: markup statico.
@@ -70,10 +76,12 @@ controllati dall'utente passati a client HTTP. Nessuna soppressione introdotta.
 - `js/posta.js:33`: markup statico.
 
 ### Sola lettura, non sink
+
 - `js/manuali.js:61`, `js/group-proposal.js:8`: `quill.root.innerHTML` viene letto e inviato al
   server in un campo del form; nessun nodo DOM viene scritto con quella stringa.
 
 ### Sink generico con chiamanti vincolati
+
 - `js/global.js:58` (`MostraDescrizione`): i chiamanti passano nomi di variabile JS che rispettano
   `ALPHANO_REGEX_JS_VAR` (`libs/libpg.inc.php:3`) o stringhe statiche.
 
@@ -82,7 +90,7 @@ controllati dall'utente passati a client HTTP. Nessuna soppressione introdotta.
 Tutti i flussi verificati hanno validazione o provenienza fidata; nessuna modifica necessaria:
 
 | Flusso | Verifica |
-|---|---|
+| --- | --- |
 | `libs/web-push.inc.php:62-72,128` | `alphanoPushEndpoint()`: solo `https`, host in allowlist (FCM/Mozilla/Windows/Apple), niente userinfo, porta 443, path obbligatorio. Endpoint ri-validato prima dell'invio. |
 | `libs/ai.inc.php:207-211` | `$base` è il pin locale `http://127.0.0.1:*` (`libs/ai-local-model.inc.php:17,56`) oppure `ai_url` amministrativo validato (schema http/https, host obbligatorio, niente userinfo/query/fragment: `libs/engine-settings.inc.php:36`). |
 | `libs/ai-local-model.inc.php:75` | `$config['url']` validato con `^http://127\.0\.0\.1:\d{2,5}$`. |
@@ -94,7 +102,7 @@ Nessun `document.write` o `outerHTML` nel codice applicativo (solo in `js/vendor
 
 ## Verifiche eseguite
 
-```
+```text
 php vendor/bin/phpunit            -> OK (73 tests, 196 assertions)
 node --test tests/js-behavior.test.cjs -> OK (8 tests)
 php -l statistiche/master.php    -> OK

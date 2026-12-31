@@ -9,7 +9,7 @@ Item processati: **798** (39 pattern, 128 file). Ogni singolo item è classifica
 Riepilogo:
 
 | Classificazione | Item |
-|---|---|
+| --- | --- |
 | Falso positivo dimostrato | 774 |
 | Finding reale corretto | 20 |
 | Saltato per conflitto con altro agente | 4 |
@@ -21,7 +21,7 @@ baseline, eccezione di configurazione o abbassamento di soglia.
 ## Conteggio per pattern
 
 | Item | Pattern |
-|---:|---|
+| ---: | --- |
 | 229 | echoed-request |
 | 139 | html-in-template-string |
 | 94 | insecure-innerhtml |
@@ -55,7 +55,7 @@ baseline, eccezione di configurazione o abbassamento di soglia.
 L'analyzer Semgrep PHP segnala qualsiasi `echo`/`<?=` di una variabile proveniente da `$_GET`/`$_POST`,
 anche quando il valore è escapato o tipizzato. Verifica eseguita su tutti i 229 item:
 
-```
+```text
 python classify_echo.py
 Counter({'LINE': 159, 'CTX': 37, 'RAW': 33})
 ```
@@ -72,7 +72,8 @@ I 2 item con `GetTitolo()` grezzo in `<title>` (`vari/anteprimagml.php:12`, `org
 e i 3 item di `admin/log.php` che passano per `converti()` **non** sono FP: sono stati corretti.
 
 Helper di escape verificati:
-```
+
+```text
 libs/engine-settings.inc.php:5  alphano_escape() -> htmlspecialchars(ENT_QUOTES|ENT_SUBSTITUTE)
 libs/libtext.inc.php:209        ProcessText()
 libs/libtext.inc.php:220        alphano_sanitize_html()
@@ -95,7 +96,8 @@ Le tre regole Semgrep segnalano la stessa costruzione HTML con tre nomi diversi:
   form JSON da `/api/experience.php`.
 
 Verifica:
-```
+
+```text
 Select-String -Path 'js/*.js' -Pattern 'const esc\s*=|function esc\s*=|escapeHtml\s*='
 # helper presenti in app.js, board-games.js, commerce-thread.js, forum.js, inbox.js, manuali.js, ...
 Select-String -Path 'libs/*.php' -Pattern 'function (ProcessText|alphano_chat_text|alphano_sanitize_html)'
@@ -111,7 +113,7 @@ server. Le chiamate `subprocess.run`/`Popen` usano liste di argomenti con esegui
 (`php`, `node`, percorso MySQL da `--basedir`), mai `shell=True`, e nessun input dell'utente.
 `assert` e password sono fixture di test; `urlopen` punta al server HTTP locale avviato dal test stesso.
 
-```
+```text
 Select-String -Path 'tests/*.py','bin/*.py' -Pattern 'shell=True'
 # 0 risultati
 ```
@@ -138,7 +140,7 @@ Gli identificatori interpolati non arrivano dall'utente:
 
 ### node-ssrf (16) / jquery-insecure-method (20) / jquery-insecure-selector (4) / regex-dos (3)
 
-```
+```text
 Select-String -Path 'js/*.js','js/**/*.js','chat/js/*.js' -Pattern "fetch\(['"]https?://"
 # 0 risultati
 ```
@@ -151,7 +153,7 @@ Le 3 regex-dos sono pattern letterali (`/^\/chat\/index\.php\?/`, ecc.).
 ## Finding reali corretti (20 item su 5 file)
 
 | File | Righe | Item | Problema | Soluzione |
-|---|---|---:|---|---|
+| --- | --- | ---: | --- | --- |
 | `vari/anteprimagml.php` | 12 | 1 | `GetTitolo()` restituisce testo GML grezzo da POST, inserito in `<title>` | `htmlspecialchars(..., ENT_QUOTES\|ENT_SUBSTITUTE, 'UTF-8')` |
 | `organizzazioni/anteprima.php` | 11 | 1 | stesso problema | stessa soluzione |
 | `admin/log.php` | 144, 149, 170 | 3 | `converti()` inseriva etichette DB e argomenti `javascript:openProfile*()` senza escape | escape HTML delle etichette + `json_encode` con `JSON_HEX_*` per gli argomenti JS |
@@ -173,7 +175,7 @@ toccato: lavoro eseguito in worktree dedicato su `origin/main`.
 
 ## Verifiche eseguite
 
-```
+```text
 php -l vari/anteprimagml.php                 -> No syntax errors detected
 php -l organizzazioni/anteprima.php          -> No syntax errors detected
 php -l admin/log.php                         -> No syntax errors detected
