@@ -83,9 +83,9 @@
             'dev_requirement' => false,
         ),
         'masterminds/html5' => array(
-            'pretty_version' => '2.13.0',
-            'version' => '2.13.0.0',
-            'reference' => 'a0d4fa584963d60c6abef6606e1f11ad91df07fd',
+            'pretty_version' => '2.15.1',
+            'version' => '2.15.1.0',
+            'reference' => '22508b6c6e2c2755476053289eb98a7241717519',
             'type' => 'library',
             'install_path' => __DIR__ . '/../masterminds/html5',
             'aliases' => array(),
