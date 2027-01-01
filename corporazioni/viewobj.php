@@ -98,16 +98,16 @@ function h(string $s): string { return htmlentities($s, ENT_QUOTES, 'UTF-8'); }
               </a>
             </li>
           <?php endif; ?>
-          <?php if (strlen($oggetto['lavorazione'])): ?>
+          <?php if (((string) ($oggetto['lavorazione'] ?? '')) !== ''): ?>
             <li><strong>Lavorazione:</strong> <?= h($oggetto['lavorazione']) ?></li>
           <?php endif; ?>
-          <?php if ((int)$oggetto['destinatario']): ?>
+          <?php if ((int) ($oggetto['destinatario'] ?? 0) > 0): ?>
             <li>
               <strong>Creato per:</strong>
               <?= h(GetPGFromID((int)$oggetto['destinatario'])) ?>
             </li>
           <?php endif; ?>
-          <?php if ((int)$oggetto['destorg']): ?>
+          <?php if ((int) ($oggetto['destorg'] ?? 0) > 0): ?>
             <li><strong>Per Organizzazione:</strong> <?= h(GetOrg((int)$oggetto['destorg'])) ?></li>
           <?php endif; ?>
           <li><strong>Qualità:</strong> <?= h(getQuality((int)$oggetto['durata'])) ?></li>
