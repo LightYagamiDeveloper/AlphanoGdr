@@ -9,7 +9,8 @@ function ShowChat()
 	if(righe.length) while(righe.length)
 	{
 		const riga = righe.pop();
-		if(locations["" + owner + ""] && riga["pg"]!=owner && locations["" + riga["pg"] + ""] && locations["" + owner + ""].length && Compara(locations["" + owner + ""],locations["" + riga["pg"] + ""])) document.getElementById("chatbox").innerHTML = "<DIV class=\"riga same-location\">" + riga["testo"] + "</DIV>" + document.getElementById("chatbox").innerHTML; // nosemgrep -- static empty/template content
+		var currentOwner=window.owner;
+		if(locations["" + currentOwner + ""] && riga["pg"]!=currentOwner && locations["" + riga["pg"] + ""] && locations["" + currentOwner + ""].length && Compara(locations["" + currentOwner + ""],locations["" + riga["pg"] + ""])) document.getElementById("chatbox").innerHTML = "<DIV class=\"riga same-location\">" + riga["testo"] + "</DIV>" + document.getElementById("chatbox").innerHTML; // nosemgrep -- static empty/template content
 		else document.getElementById("chatbox").innerHTML = "<DIV class=\"riga\">" + riga["testo"] + "</DIV>" + document.getElementById("chatbox").innerHTML; // nosemgrep -- static content
 	}
 }
@@ -37,7 +38,7 @@ function CaricaUmori()
 		out += umori[i]["nome"] + "</A></LI>";
 	}
 	out += "</UL>";
-	MostraDescrizione("menu",out);
+	window.MostraDescrizione("menu",out);
 }
 function ImpostaUmore(id)
 {
@@ -45,7 +46,7 @@ function ImpostaUmore(id)
 	let out = '<A href="javascript:CaricaUmori()">Umore: ';
 	if(id) out += "<IMG src=\"/chatimg/umori/" + umori[id]["id"] + ".gif\" border=\"0\"> ";
 	document.getElementById("umore").innerHTML = out + umori[id]["nome"] + "</A>"; // nosemgrep -- static content
-	NascondiDescrizione("menu");
+	window.NascondiDescrizione("menu");
 }
 function ImpostaTastiRegistrazione(hasrecord)
 {

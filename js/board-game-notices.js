@@ -7,7 +7,7 @@
   function outcomePresentation(ctx,base){
    const {g,r,winner,own,viewer,who,toneFor,symbolFor,titleFor}=ctx;
   if(g.status==='finished'){
-   base.tone=toneFor(winner,own,viewer);base.symbol=symbolFor(tone);
+   base.tone=toneFor(winner,own,viewer);base.symbol=symbolFor(base.tone);
    base.title=titleFor(winner,own,viewer,who);
    base.message=(winner?who(winner)+' si aggiudica la partita. ':'Il confronto termina in parit├á. ')+(r.reason||'');
    base.button='Rivedi esito e rivincita';
