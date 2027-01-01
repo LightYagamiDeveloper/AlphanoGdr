@@ -3,11 +3,11 @@ declare(strict_types=1);
 require_once __DIR__.'/libs/config-loader.inc.php';
 require_once __DIR__.'/libs/kernel.inc.php';
 require_once __DIR__.'/libs/credits.inc.php';
-if(alphanoUser()&&isset($_SESSION['alphano_login_error']) === false&&!(isset($_GET['preview']) === true&&alphanoCan('admin'))){header('Location: /main.php',true,303);exit;}
+if(alphanoUser()&&isset($_SESSION['alphano_login_error']) === false&&(isset($_GET['preview']) === true&&alphanoCan('admin')) === false){header('Location: /main.php',true,303);exit;}
 header('Cache-Control: no-store');
 $failedLogin=$_SESSION['alphano_login_error']??null;unset($_SESSION['alphano_login_error']);
 $loginFailed=is_array($failedLogin)&&is_string($failedLogin['username']??null);
-$loginName=$loginFailed?$failedLogin['username']:'';
+$loginName=$loginFailed===true?$failedLogin['username']:'';
 $home=alphanoAppearance()['home']??[];
 $pinned=array_flip($home['manuals']??[]);
 $homeManuals=$pinned?array_values(array_filter(alphanoAppearancePublicManuals(),static fn($m)=>isset($pinned[(int)$m['id']]) === true)):[];

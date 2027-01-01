@@ -35,7 +35,7 @@ if ($failedAttempts >= 5 && (time() - $lastFailTime) < 60) {
 }
 
 // 4) Tenta il login
-if (!doLogin($username, $password)) {
+if (doLogin($username, $password) === false) {
     $_SESSION['alphano_login_fails']     = $failedAttempts + 1;
     $_SESSION['alphano_login_fail_time'] = time();
     // Post/Redirect/Get: a failed login remains readable without parent scripts.
