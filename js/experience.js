@@ -25,15 +25,15 @@
   const ctx=audio();if(ctx?.state!=='running'){return;}
   const weather=scene.environment||environment||{};if(weather.precipitation==='none'&&weather.wind<2){return;}
   const length=ctx.sampleRate*3,buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);let seed=73129,previous=0;
-  for(let i=0;i<length;i++){seed=(seed*16807)%2147483647;const white=seed/1073741824-1;previous=(previous+.025*white)/1.025;data[i]=weather.precipitation==='rain'?white*.5:previous*7;}
-  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=weather.precipitation==='rain'?1400:350;gain.gain.value=(settings.ambient_volume/100)*.11;source.connect(filter).connect(gain).connect(ctx.destination);source.start();ambient={source,filter,gain};
+  for(let i=0;i<length;i++){seed=(seed*16807)%2147483647;const white=seed/1073741824-1;previous=(previous+0.025*white)/1.025;data[i]=weather.precipitation==='rain'?white*0.5:previous*7;}
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;filter.type='lowpass';filter.frequency.value=weather.precipitation==='rain'?1400:350;gain.gain.value=(settings.ambient_volume/100)*0.11;source.connect(filter).connect(gain).connect(ctx.destination);source.start();ambient={source,filter,gain};
  }
   const notesFor=theme=>{if(theme==='castle'){return [196,294,392];}if(theme==='chime'){return [659,988,1318];}if(theme==='soft'){return [392,523];}return [523,784,1046];};
  function notification(override){
   const p=override?{...settings,...override}:settings;if(!unlocked||!p.notification_sound||!p.notification_volume){return false;}
   const now=Date.now();if(!override&&now-lastSound<2500){return false;}const ctx=audio();if(ctx?.state!=='running'){return false;}lastSound=now;
   const notes=notesFor(p.sound_theme);
-  notes.forEach((frequency,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=ctx.currentTime+i*.105;o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime((p.notification_volume/100)*.11/(i+1),start+.015);g.gain.exponentialRampToValueAtTime(.0001,start+.9);o.connect(g).connect(ctx.destination);o.start(start);o.stop(start+1);o.addEventListener('ended',()=>{o.disconnect();g.disconnect();},{once:true});});return true;
+  notes.forEach((frequency,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=ctx.currentTime+i*0.105;o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(0.0001,start);g.gain.exponentialRampToValueAtTime((p.notification_volume/100)*0.11/(i+1),start+0.015);g.gain.exponentialRampToValueAtTime(0.0001,start+0.9);o.connect(g).connect(ctx.destination);o.start(start);o.stop(start+1);o.addEventListener('ended',()=>{o.disconnect();g.disconnect();},{once:true});});return true;
  }
  // Same event from polling and Web Push sounds once across tabs. No content is stored.
  const sounded=new Set();
@@ -42,9 +42,9 @@
   const key='alphano:notice-sounds',scope=document.getElementById?.('app-script')?.dataset.idpg||'game',identity=scope+':'+event;
   async function play(){
    if(sounded.has(identity)){return false;}
-   let history={};try{history=JSON.parse(localStorage.getItem(key)||'{}');if(!history||typeof history!=='object'||Array.isArray(history)){history={};}if(Date.now()-Number(history[identity]||0)<86400000){return false;}}catch(error){console.error('Cronologia suono non leggibile',error);}
+   let history={};try{history=JSON.parse(localStorage.getItem(key)||'{}');if(!history||typeof history!=='object'||Array.isArray(history)){history={};}if(Date.now()-Number(history[identity]||0)<24 * 60 * 60 * 1000){return false;}}catch(error){console.error('Cronologia suono non leggibile',error);}
    if(!notification()){return false;}sounded.add(identity);history[identity]=Date.now();
-   try{const recent=Object.entries(history).filter(([,stamp])=>Date.now()-Number(stamp)<86400000).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,128);localStorage.setItem(key,JSON.stringify(Object.fromEntries(recent)));}catch(error){console.error('Cronologia suono non salvabile',error);}return true;
+   try{const recent=Object.entries(history).filter(([,stamp])=>Date.now()-Number(stamp)<24 * 60 * 60 * 1000).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,128);localStorage.setItem(key,JSON.stringify(Object.fromEntries(recent)));}catch(error){console.error('Cronologia suono non salvabile',error);}return true;
   }
   if(window.navigator?.locks)try{return await window.navigator.locks.request('alphano:notification-audio',{ifAvailable:true},lock=>lock?play():false);}catch(_){}
   // Older engines: short verified lease lets one tab win before playing.

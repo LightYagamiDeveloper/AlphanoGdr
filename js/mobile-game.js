@@ -45,7 +45,7 @@
   const input=document.getElementById('comodo');
   if(input&&window.myPgId&&window.chatRoom){
    const key='alphano:chat-draft:'+window.myPgId+':'+window.chatRoom;let saveTimer;
-   try{const draft=JSON.parse(sessionStorage.getItem(key)||'null');if(draft&&Date.now()-draft.saved<86400000&&typeof draft.text==='string'&&!input.value){input.value=draft.text;}}catch(error){console.error('Lettura bozza non riuscita',error);}
+   try{const draft=JSON.parse(sessionStorage.getItem(key)||'null');if(draft&&Date.now()-draft.saved<24 * 60 * 60 * 1000&&typeof draft.text==='string'&&!input.value){input.value=draft.text;}}catch(error){console.error('Lettura bozza non riuscita',error);}
    const save=()=>{clearTimeout(saveTimer);try{if(input.value){sessionStorage.setItem(key,JSON.stringify({text:input.value,saved:Date.now()}));}else {sessionStorage.removeItem(key);}}catch(_){}};
    input.addEventListener('input',()=>{clearTimeout(saveTimer);if(!input.value){save();}else {saveTimer=setTimeout(save,200);}});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();}});
    const keyboard=()=>input.enterKeyHint=phone.matches?'enter':'send';phone.addEventListener('change',keyboard);keyboard();

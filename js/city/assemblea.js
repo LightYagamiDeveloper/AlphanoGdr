@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     canvas.setAttribute('aria-label',rows.map(row=>`${row.name}: ${row.votes} voti`).join(', ') || 'Nessun voto');
     const ctx=canvas.getContext('2d');
     if (!ctx) return;
-    const labelWidth=Math.min(150,width*.4), chartWidth=width-labelWidth-38;
+    const labelWidth=Math.min(150,width*0.4), chartWidth=width-labelWidth-38;
     const maximum=Math.max(1,...rows.map(row=>Number(row.votes)||0));
     ctx.font='13px sans-serif'; ctx.textBaseline='middle';
     rows.forEach((row,index)=>{

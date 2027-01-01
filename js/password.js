@@ -13,7 +13,7 @@ function noisyTransitions(membership) {
   var bonus = 0;
   for (var index in membership) {
     if (lastType.value !== membership[index]) {
-      bonus += .25;
+      bonus += 0.25;
       lastType.value = membership[index];
     }
   }
@@ -26,9 +26,9 @@ var punctuations = '!@#$%^&*()~`_-+={}[];:"<>,./?\\\''.split('');
 var uppercases = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 var lowercases = 'abcdefghijklmnopqrstuvwxyz'.split('');
   scanGroup(state, punctuations, 'P', 1, 'hasPunctuation');
-  scanGroup(state, uppercases, 'U', .5, 'hasUppercase');
-  scanGroup(state, lowercases, 'L', .5, 'hasLowercase');
-  scanGroup(state, '0123456789', 'N', .5, 'hasNumber');
+  scanGroup(state, uppercases, 'U', 0.5, 'hasUppercase');
+  scanGroup(state, lowercases, 'L', 0.5, 'hasLowercase');
+  scanGroup(state, '0123456789', 'N', 0.5, 'hasNumber');
   state.score += noisyTransitions(state.membership);
   let { score, flags } = state;
   const levels=[[8,'Ottima'],[7,'Molto Buona'],[6,'Buona'],[5,'Discreta'],[4,'Decente']];
