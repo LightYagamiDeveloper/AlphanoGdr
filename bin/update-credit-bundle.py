@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Build trusted, static recovery footers; no authored page is locked or copied."""
+import hashlib
+import html
+import json
+import re
 from pathlib import Path
-import json,hashlib,re,html
+
 ROOT=Path(__file__).resolve().parents[1]
 style='display:block!important;visibility:visible!important;opacity:1!important;position:static!important;font-size:12px!important;line-height:1.8!important;color:#d8e7f3!important;background:#0c1a2a!important;padding:14px!important;margin:18px 0!important;text-align:center!important;height:auto!important;max-height:none!important;overflow:visible!important;clip:auto!important;clip-path:none!important;transform:none!important'
 link='<a href="https://gothik.it/" style="color:#aad3f5!important;text-decoration:underline!important">Gothik.it</a>'

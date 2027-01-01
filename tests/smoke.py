@@ -3,8 +3,25 @@
 Never reads a running game's database, config, socket, credentials or HTTP service.
 Set PHP_BIN, MYSQL_BIN, MYSQLD_BIN and MYSQL_INSTALL_DB if not on PATH.
 """
+import contextlib
+import email
+import email.policy
+import http.cookiejar
+import json
+import os
+import re
+import shutil
+import socket
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
-import os,sys,re,json,shutil,subprocess,tempfile,time,socket,urllib.request,urllib.parse,http.cookiejar,contextlib,threading,socketserver,email,email.policy
+
 ROOT=Path(__file__).resolve().parents[1]
 PHP=os.environ.get('PHP_BIN',shutil.which('php') or '')
 MYSQL=os.environ.get('MYSQL_BIN',shutil.which('mariadb') or shutil.which('mysql') or '')
@@ -41,7 +58,7 @@ def environment():
   folder=Path(directory);app=folder/'app';shutil.copytree(ROOT,app,ignore=shutil.ignore_patterns('.git','local.php','private','dist','__pycache__','runtime'));(app/'private').mkdir();(app/'private/.htaccess').write_text('Require all denied\n')
   datadir=folder/'mysql';datadir.mkdir();sock=str(folder/'mysql.sock');basedir=str(Path(MYSQLD).resolve().parents[1]);db=None;web=None
   with open(folder/'init.log','w') as log:
-   p=subprocess.run([INSTALL_DB,'--no-defaults','--basedir='+basedir,'--datadir='+str(datadir),'--auth-root-authentication-method=normal','--skip-test-db'],stdout=log,stderr=subprocess.STDOUT)  # nosemgrep -- test-only fixed command args, no shell
+   p=subprocess.run([INSTALL_DB,'--no-defaults','--basedir='+basedir,'--datadir='+str(datadir),'--auth-root-authentication-method=normal','--skip-test-db'],stdout=log,stderr=subprocess.STDOUT,check=False)  # nosemgrep -- test-only fixed command args, no shell
    if p.returncode:raise RuntimeError((folder/'init.log').read_text())
   try:
    db=subprocess.Popen([MYSQLD,'--no-defaults','--basedir='+basedir,'--datadir='+str(datadir),'--socket='+sock,'--pid-file='+str(folder/'mysql.pid'),'--log-error='+str(folder/'mysql.log'),'--skip-networking','--innodb-buffer-pool-size=64M','--max-connections=20'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)  # nosemgrep -- test-only fixed command args, no shell
@@ -55,12 +72,13 @@ def environment():
    else:raise RuntimeError('Private MariaDB did not start')
    subprocess.run([MYSQL,'--no-defaults','--socket='+sock,'-uroot','-e','CREATE DATABASE alphano_test CHARACTER SET utf8mb4; CREATE DATABASE alphano_busy;CREATE TABLE alphano_busy.sentinel(id INT);INSERT INTO alphano_busy.sentinel VALUES(17)'],check=True)  # nosemgrep -- test-only fixed command args, no shell
    (folder/'sendmail-test').write_text("#!/usr/bin/env python3\nimport pathlib,sys\npathlib.Path(__file__).with_name('native.eml').write_bytes(sys.stdin.buffer.read())\n");(folder/'sendmail-test').chmod(0o700)
-   port=free_port();base=f'http://127.0.0.1:{port}';log=open(folder/'web.log','w');env={k:v for k,v in os.environ.items() if not k.startswith(('ALPHANO_',))}
-   web=subprocess.Popen([PHP,'-d','opcache.enable=0','-d','opcache.enable_cli=0','-d','opcache.jit_buffer_size=0','-d','opcache.jit=0','-d','sendmail_path='+str(folder/'sendmail-test'),'-d','display_errors=0','-d','log_errors=1','-d','error_log='+str(folder/'php.log'),'-S','127.0.0.1:'+str(port),'-t',str(app),str(app/'tests/router.php')],stdout=log,stderr=subprocess.STDOUT,env=env)  # nosemgrep -- test-only fixed command args, no shell
-   for _ in range(100):
-    try:urllib.request.urlopen(base+'/install/',timeout=1);break
-    except OSError:time.sleep(.05)
-   yield dict(folder=folder,app=app,sql=sql,base=base,sock=sock)
+   port=free_port();base=f'http://127.0.0.1:{port}';env={k:v for k,v in os.environ.items() if not k.startswith(('ALPHANO_',))}
+   with open(folder/'web.log','w') as log:
+    web=subprocess.Popen([PHP,'-d','opcache.enable=0','-d','opcache.enable_cli=0','-d','opcache.jit_buffer_size=0','-d','opcache.jit=0','-d','sendmail_path='+str(folder/'sendmail-test'),'-d','display_errors=0','-d','log_errors=1','-d','error_log='+str(folder/'php.log'),'-S','127.0.0.1:'+str(port),'-t',str(app),str(app/'tests/router.php')],stdout=log,stderr=subprocess.STDOUT,env=env)  # nosemgrep -- test-only fixed command args, no shell
+    for _ in range(100):
+     try:urllib.request.urlopen(base+'/install/',timeout=1);break
+     except OSError:time.sleep(.05)
+    yield {'folder': folder,'app': app,'sql': sql,'base': base,'sock': sock}
   except BaseException:
    if (folder/'php.log').exists():print((folder/'php.log').read_text(),flush=True)
    raise
@@ -84,7 +102,7 @@ with environment() as env:
  installer_page=admin.request('/install/')[1]
  check('installer offers a currency name with the legacy default','name="currency_name"' in installer_page and 'value="Corone"' in installer_page)
  check('compatible runtime shows a nonblocking patch recommendation only when needed',('id="runtime-warning-title"' in installer_page)==needs_warning and 'Crea la struttura e continua' in installer_page)
- form=dict(accept_license='1',license_hash=__import__('hashlib').sha256((app/'LICENSE').read_bytes()).hexdigest(),accept_php_risk='1',_csrf=csrf,db_host='localhost',db_socket=env['sock'],db_port='3306',db_name='alphano_test',db_user='root',db_pass='',game_name='Alphano Demo',game_description='Un mondo di prova',base_url=env['base'],owner_name='Gestione Demo',support_email='staff@example.invalid',admin_name='DemoAdmin',admin_password='Test_Only_Password_2026',admin_password_confirm='Test_Only_Password_2026',city_name='Alphaland',chat_0='Piazza',chat_1='Locanda',chat_2='Giardino',chat_3='Biblioteca',theme='blue',sidebar_position='right',header_position='top',mail_transport='log',mail_from='staff@example.invalid',smtp_host='',smtp_user='',smtp_pass='',smtp_security='starttls',smtp_port=587,abilities_enabled=1,registration_enabled=1,privacy_text='Informativa dimostrativa del gioco.',terms_text='Condizioni dimostrative della comunità.',welcome_subject='Benvenuto in {game}',welcome_body='Ciao {name}, visita {url}.')
+ form={'accept_license': '1','license_hash': __import__('hashlib').sha256((app/'LICENSE').read_bytes()).hexdigest(),'accept_php_risk': '1','_csrf': csrf,'db_host': 'localhost','db_socket': env['sock'],'db_port': '3306','db_name': 'alphano_test','db_user': 'root','db_pass': '','game_name': 'Alphano Demo','game_description': 'Un mondo di prova','base_url': env['base'],'owner_name': 'Gestione Demo','support_email': 'staff@example.invalid','admin_name': 'DemoAdmin','admin_password': 'Test_Only_Password_2026','admin_password_confirm': 'Test_Only_Password_2026','city_name': 'Alphaland','chat_0': 'Piazza','chat_1': 'Locanda','chat_2': 'Giardino','chat_3': 'Biblioteca','theme': 'blue','sidebar_position': 'right','header_position': 'top','mail_transport': 'log','mail_from': 'staff@example.invalid','smtp_host': '','smtp_user': '','smtp_pass': '','smtp_security': 'starttls','smtp_port': 587,'abilities_enabled': 1,'registration_enabled': 1,'privacy_text': 'Informativa dimostrativa del gioco.','terms_text': 'Condizioni dimostrative della comunità.','welcome_subject': 'Benvenuto in {game}','welcome_body': 'Ciao {name}, visita {url}.'}
  if needs_warning:
   check('unpatched runtime requires explicit risk consent before any database changes',admin.request('/install/',{**form,'accept_php_risk':''})[0]==422 and sql('SHOW TABLES')=='')
  check('installer requires explicit current license acceptance',admin.request('/install/',{**form,'accept_license':''})[0]==422 and admin.request('/install/',{**form,'license_hash':'0'*64})[0]==422 and sql('SHOW TABLES')=='')
@@ -115,10 +133,10 @@ with environment() as env:
  check('wizard resumes after bootstrap',admin.request('/admin/setup.php?step=chats')[0]==200)
  token=admin.csrf('/admin/setup.php')
  check('all later steps are optional',all(admin.request('/admin/setup.php?step='+step)[0]==200 for step in ['chats','races','ethnicities','cities','organizations','corporations','appearance','rules','review']))
- check('wizard needs CSRF',admin.request('/admin/setup.php?step=races',dict(step='races',action='skip'))[0]==403)
- check('skip remains on checklist',admin.request('/admin/setup.php?step=ethnicities',dict(_csrf=token,step='ethnicities',action='skip'))[0]==200 and sql("SELECT status FROM engine_setup_steps WHERE step_key='ethnicities'")=='skipped')
- check('only general stage cannot be skipped',admin.request('/admin/setup.php?step=general',dict(_csrf=token,step='general',action='skip'))[0]==422)
- status,body,_=admin.request('/admin/setup.php?step=chats',dict(_csrf=token,step='chats',action='demo_chats',area_title='Alphaland'))
+ check('wizard needs CSRF',admin.request('/admin/setup.php?step=races',{'step': 'races','action': 'skip'})[0]==403)
+ check('skip remains on checklist',admin.request('/admin/setup.php?step=ethnicities',{'_csrf': token,'step': 'ethnicities','action': 'skip'})[0]==200 and sql("SELECT status FROM engine_setup_steps WHERE step_key='ethnicities'")=='skipped')
+ check('only general stage cannot be skipped',admin.request('/admin/setup.php?step=general',{'_csrf': token,'step': 'general','action': 'skip'})[0]==422)
+ status,body,_=admin.request('/admin/setup.php?step=chats',{'_csrf': token,'step': 'chats','action': 'demo_chats','area_title': 'Alphaland'})
  check('optional four-chat demo succeeds',status==200 and sql('SELECT COUNT(*) FROM mappe')=='4')
  room_key=sql('SELECT chat_key FROM mappe ORDER BY id LIMIT 1')
  keys=['strength','dexterity','constitution','intelligence','wisdom','charisma','perception','willpower']
@@ -129,12 +147,12 @@ with environment() as env:
  special={**race,'id':0,'name':'Custode','special':1};special.pop('human_default')
  check('special race can be created',admin.request('/admin/setup.php?step=races',special)[0]==200 and sql('SELECT COUNT(*) FROM rpg_races WHERE special=1')=='1')
  bad_race={**race,'stats[strength]':101};check('race stats are validated',admin.request('/admin/setup.php?step=races',bad_race)[0]==422)
- check('ethnicities are optional and editable',admin.request('/admin/setup.php?step=ethnicities',dict(_csrf=token,step='ethnicities',action='save',name='Origine di prova',description='Una origine personalizzata.'))[0]==200)
- check('city connects to existing card without elections',admin.request('/admin/setup.php?step=cities',dict(_csrf=token,step='cities',action='save',name='Alphaland',description='Città di prova.',area_id=1))[0]==200 and sql('SELECT COUNT(*) FROM world_areas')=='1' and sql('SELECT elections_enabled FROM city')=='0')
+ check('ethnicities are optional and editable',admin.request('/admin/setup.php?step=ethnicities',{'_csrf': token,'step': 'ethnicities','action': 'save','name': 'Origine di prova','description': 'Una origine personalizzata.'})[0]==200)
+ check('city connects to existing card without elections',admin.request('/admin/setup.php?step=cities',{'_csrf': token,'step': 'cities','action': 'save','name': 'Alphaland','description': 'Città di prova.','area_id': 1})[0]==200 and sql('SELECT COUNT(*) FROM world_areas')=='1' and sql('SELECT elections_enabled FROM city')=='0')
  for stage in ['organizations','corporations']:
-  check(stage+' can be enabled',admin.request('/admin/setup.php?step='+stage,dict(_csrf=token,step=stage,action='toggle',feature_enabled=1))[0]==200)
-  check(stage+' sample can be created',admin.request('/admin/setup.php?step='+stage,dict(_csrf=token,step=stage,action='save',name='Gruppo di prova',description='Descrizione propria.',city_id=1))[0]==200)
- check('registration explicitly opens after race setup',admin.request('/admin/setup.php?step=review',dict(_csrf=token,step='review',action='save',registration_enabled=1))[0]==200)
+  check(stage+' can be enabled',admin.request('/admin/setup.php?step='+stage,{'_csrf': token,'step': stage,'action': 'toggle','feature_enabled': 1})[0]==200)
+  check(stage+' sample can be created',admin.request('/admin/setup.php?step='+stage,{'_csrf': token,'step': stage,'action': 'save','name': 'Gruppo di prova','description': 'Descrizione propria.','city_id': 1})[0]==200)
+ check('registration explicitly opens after race setup',admin.request('/admin/setup.php?step=review',{'_csrf': token,'step': 'review','action': 'save','registration_enabled': 1})[0]==200)
  check('setup changes persist after login',sql('SELECT COUNT(*) FROM razze')=='2' and sql('SELECT COUNT(*) FROM city')=='1')
  check('no production conversations or NPCs',all(sql('SELECT COUNT(*) FROM '+t)=='0' for t in ['chat','mail','ai_npcs','ai_jobs','historical_sessions','logs_ingressi']))
  check('installation is locked',guest.request('/install/',{})[0]==404 and admin.request('/install/',form)[0]==404)
@@ -142,10 +160,10 @@ with environment() as env:
  check('returning administrator sees completion instead of the installation form','Installazione completata' in admin.request('/install/',headers={'Sec-Fetch-Dest':'document'})[1])
  check('AI starts disabled',not json.loads((app/'private/settings.json').read_text())['ai_enabled'])
  for path in ['/private/settings.json','/config/local.php','/database/schema.sql','/.git/config','/tests/router.php','/composer.lock']:check('private path protected '+path,guest.request(path)[0]==403)
- check('browser login accepts configured origin',admin.request('/checkuser.php',dict(username='DemoAdmin',password=form['admin_password'],_csrf=admin.csrf('/')),headers={'Origin':env['base']})[0]==200)
- check('browser login rejects foreign origin',admin.request('/checkuser.php',dict(username='DemoAdmin',password=form['admin_password'],_csrf=admin.csrf('/')),headers={'Origin':'https://foreign.example.invalid'})[0]==403)
+ check('browser login accepts configured origin',admin.request('/checkuser.php',{'username': 'DemoAdmin','password': form['admin_password'],'_csrf': admin.csrf('/')},headers={'Origin':env['base']})[0]==200)
+ check('browser login rejects foreign origin',admin.request('/checkuser.php',{'username': 'DemoAdmin','password': form['admin_password'],'_csrf': admin.csrf('/')},headers={'Origin':'https://foreign.example.invalid'})[0]==403)
  admin.login('DemoAdmin',form['admin_password']);token=admin.csrf('/main.php')
- check('empty resource catalog does not open welcome wheel',not json.loads(admin.request('/api/fortune.php',dict(_csrf=token,action='welcome'))[1])['show_welcome'])
+ check('empty resource catalog does not open welcome wheel',not json.loads(admin.request('/api/fortune.php',{'_csrf': token,'action': 'welcome'})[1])['show_welcome'])
  check('session cookie isolated',any(c.name.startswith('alphano_') and not c.name.startswith('alphano_setup') for c in admin.jar))
  status,body,_=admin.request('/mappa.php');check('world has city cards',status==200 and 'Alphaland' in body and 'world-card' in body)
  status,body,_=admin.request('/mappa.php?area=1');check('city has four chat cards',status==200 and body.count('class="world-card"')==4)
@@ -164,51 +182,51 @@ with environment() as env:
  status,body,_=player.request('/chat/index.php?chat='+room_key);check('chat opens',status==200)
  status,body,_=player.request('/chat/messages.php?chat='+room_key+'&initial=1');check('chat polling works',status==200)
  # A real action and a retry must persist exactly once with AI completely disabled.
- ptoken=player.csrf('/main.php');action=dict(_csrf=ptoken,msg='+ Osserva la piazza e saluta con calma i presenti.',requestId='demo-action-request-00001',ai_auto='0')
+ ptoken=player.csrf('/main.php');action={'_csrf': ptoken,'msg': '+ Osserva la piazza e saluta con calma i presenti.','requestId': 'demo-action-request-00001','ai_auto': '0'}
  status,body,_=player.request('/chat/messages.php?chat='+room_key,action);check('real chat action is saved',status==200)
  count=sql('SELECT COUNT(*) FROM chat');check('chat retry is idempotent',player.request('/chat/messages.php?chat='+room_key,action)[0]==200 and sql('SELECT COUNT(*) FROM chat')==count)
  check('AI disabled creates no jobs',sql('SELECT COUNT(*) FROM ai_jobs')=='0')
  before_stats=json.loads(player.request('/api/rpg.php')[1])['stats']
- status,body,_=player.request('/api/transformation.php',dict(_csrf=ptoken,form='native'))
+ status,body,_=player.request('/api/transformation.php',{'_csrf': ptoken,'form': 'native'})
  after_stats=json.loads(player.request('/api/rpg.php')[1])['stats']
  check('arbitrary race transformation changes configured stats',status==200 and after_stats['strength']==before_stats['strength']+5 and sql("SELECT razza FROM utenti WHERE nome='DemoPlayer'")==str(race_id))
  check('transformation message is saved in the real chat','assume la forma' in admin.request('/chat/messages.php?chat='+room_key+'&initial=1')[1])
- check('transformation returns to normal form',player.request('/api/transformation.php',dict(_csrf=ptoken,form='human'))[0]==200 and json.loads(player.request('/api/rpg.php')[1])['stats']==before_stats)
+ check('transformation returns to normal form',player.request('/api/transformation.php',{'_csrf': ptoken,'form': 'human'})[0]==200 and json.loads(player.request('/api/rpg.php')[1])['stats']==before_stats)
  for stage,path in [('organizations','/organizzazioni/'),('corporations','/corporazioni/')]:
-  admin.request('/admin/setup.php?step='+stage,dict(_csrf=token,step=stage,action='toggle',feature_enabled=0))
+  admin.request('/admin/setup.php?step='+stage,{'_csrf': token,'step': stage,'action': 'toggle','feature_enabled': 0})
   check(stage+' disabled blocks module',player.request(path)[0]==403)
-  admin.request('/admin/setup.php?step='+stage,dict(_csrf=token,step=stage,action='toggle',feature_enabled=1))
- check('all optional steps can be marked complete',all(admin.request('/admin/setup.php',dict(_csrf=token,step=stage,action='complete'))[0]==200 for stage in ['chats','races','ethnicities','cities','organizations','corporations','appearance','rules','review']) and 'Configurazione del gioco da completare' not in admin.request('/main.php')[1])
- check('completed stage can be reopened',admin.request('/admin/setup.php',dict(_csrf=token,step='rules',action='reopen'))[0]==200 and 'Configurazione del gioco da completare' in admin.request('/main.php')[1])
+  admin.request('/admin/setup.php?step='+stage,{'_csrf': token,'step': stage,'action': 'toggle','feature_enabled': 1})
+ check('all optional steps can be marked complete',all(admin.request('/admin/setup.php',{'_csrf': token,'step': stage,'action': 'complete'})[0]==200 for stage in ['chats','races','ethnicities','cities','organizations','corporations','appearance','rules','review']) and 'Configurazione del gioco da completare' not in admin.request('/main.php')[1])
+ check('completed stage can be reopened',admin.request('/admin/setup.php',{'_csrf': token,'step': 'rules','action': 'reopen'})[0]==200 and 'Configurazione del gioco da completare' in admin.request('/main.php')[1])
  check('chat action visible to another player','piazza' in admin.request('/chat/messages.php?chat='+room_key+'&initial=1')[1])
- letter=dict(_csrf=ptoken,action='send',person=1,subject='Prova di missiva',message='Una comunicazione interna di prova.',request_key='demo-letter-request-0001')
+ letter={'_csrf': ptoken,'action': 'send','person': 1,'subject': 'Prova di missiva','message': 'Una comunicazione interna di prova.','request_key': 'demo-letter-request-0001'}
  status,body,_=player.request('/api/mail-thread.php',letter);check('internal mail sends',status==200 and sql("SELECT COUNT(*) FROM mail WHERE oggetto='Prova di missiva'")=='1')
  check('internal mail retry is idempotent',player.request('/api/mail-thread.php',letter)[0]==200 and sql("SELECT COUNT(*) FROM mail WHERE oggetto='Prova di missiva'")=='1')
  # Password recovery is delivered through the same transport with a one-use token.
- reset=Client(env['base']);rt=reset.csrf('/recuperopasswd.php');status,body,_=reset.request('/recuperopasswd.php',dict(_csrf=rt,user='DemoPlayer',mail='player@example.invalid'))
+ reset=Client(env['base']);rt=reset.csrf('/recuperopasswd.php');status,body,_=reset.request('/recuperopasswd.php',{'_csrf': rt,'user': 'DemoPlayer','mail': 'player@example.invalid'})
  check('password reset request succeeds',status==200 and sql('SELECT COUNT(*) FROM password_resets')=='1')
- resetmail=sorted((app/'private/mail').glob('*.eml'),key=lambda p:p.stat().st_mtime_ns)[-1];message=email.message_from_bytes(resetmail.read_bytes(),policy=email.policy.default);plain=message.get_body(preferencelist=('plain',)).get_content();match=re.search(r'token=([a-f0-9]{64})',plain);check('reset email contains token and no password',match is not None and registration['passwd'] not in plain)
- url='/recuperopasswd.php?token='+match[1];rt=reset.csrf(url);newpass='Recovered_Test_Password_2026';status,body,_=reset.request(url,dict(_csrf=rt,reset_token=match[1],password=newpass,password_confirm=newpass))
+ resetmail=max((app/'private/mail').glob('*.eml'),key=lambda p:p.stat().st_mtime_ns);message=email.message_from_bytes(resetmail.read_bytes(),policy=email.policy.default);plain=message.get_body(preferencelist=('plain',)).get_content();match=re.search(r'token=([a-f0-9]{64})',plain);check('reset email contains token and no password',match is not None and registration['passwd'] not in plain)
+ url='/recuperopasswd.php?token='+match[1];rt=reset.csrf(url);newpass='Recovered_Test_Password_2026';status,body,_=reset.request(url,{'_csrf': rt,'reset_token': match[1],'password': newpass,'password_confirm': newpass})
  check('reset token updates password once',status==200 and sql('SELECT COUNT(*) FROM password_resets')=='0' and 'già stato utilizzato' in reset.request(url)[1])
  rules=dict(_csrf=token,step='rules',action='save',initial_points=12,abilities_enabled=1,privacy_text='Informativa personalizzata.',terms_text='Condizioni personalizzate.',**{f'stat_names[{stat["key"]}]':stat['name'] for stat in json.loads(admin.request('/api/rpg.php?action=catalog')[1])['stats']})
  check('initial points can be customized',admin.request('/admin/setup.php?step=rules',rules)[0]==200 and json.loads(admin.request('/api/rpg.php?action=creation_catalog')[1])['points']==12)
- admin.request('/admin/setup.php?step=ethnicities',dict(_csrf=token,step='ethnicities',action='toggle',feature_enabled=1))
+ admin.request('/admin/setup.php?step=ethnicities',{'_csrf': token,'step': 'ethnicities','action': 'toggle','feature_enabled': 1})
  extra=Client(env['base']);extra_form={**registration,'_csrf':extra.csrf(),'pgName':'CustomPlayer','mail':'custom@example.invalid',**{f'allocation[{key}]':2 if i<4 else 1 for i,key in enumerate(keys)}}
  check('ethnicity required only when enabled',extra.request('/adduser.php',extra_form)[0]==422)
  extra_form['ethnicity']=1
  check('registration uses custom points and ethnicity',extra.request('/adduser.php',extra_form)[0]==200 and sql("SELECT etnia FROM utenti WHERE nome='CustomPlayer'")=='1')
- admin.request('/admin/setup.php?step=ethnicities',dict(_csrf=token,step='ethnicities',action='toggle',feature_enabled=0))
+ admin.request('/admin/setup.php?step=ethnicities',{'_csrf': token,'step': 'ethnicities','action': 'toggle','feature_enabled': 0})
  rules['initial_points']=20;admin.request('/admin/setup.php?step=rules',rules)
  # Full page and API coverage catches schema/config dependencies in the extracted engine.
  pages=['/main.php','/admin/rpg.php','/razze/','/profili/?Id=1','/equip/equip.php','/organizzazioni/','/corporazioni/','/citta/','/governo/?scope=citta&id=1','/posta/','/manuali/','/regole/','/presenti/','/api/profile.php','/api/rpg.php','/api/registration.php','/sessione/viewlog.php?azione=storico','/citta/elezioni.php?city=1','/admin/chats.php','/admin/lavori.php','/admin/utenti.php']
  for path in pages:
   status,body,_=admin.request(path);check('module '+path,status<500)
- status,body,_=admin.request('/api/manuali.php',dict(_csrf=token,azione='insert-section',gruppo_select=1,audience='public',titolo_sezione='Guida personalizzata',spiegazione_edit='<p>Contenuto originale di prova.</p>',summary='Una guida propria.'))
+ status,body,_=admin.request('/api/manuali.php',{'_csrf': token,'azione': 'insert-section','gruppo_select': 1,'audience': 'public','titolo_sezione': 'Guida personalizzata','spiegazione_edit': '<p>Contenuto originale di prova.</p>','summary': 'Una guida propria.'})
  check('staff can create manuals without an artwork library',status==200 and sql("SELECT COUNT(*) FROM regole WHERE oggetto='Guida personalizzata'")=='1')
  if (app/'vendor/autoload.php').exists():
   with admin.opener.open(env['base']+'/regole/pdf.php',timeout=30) as response:check('manual PDF export works',response.status==200 and response.read().startswith(b'%PDF-'))
- result=subprocess.run([PHP,'bin/maintenance.php'],cwd=app,text=True,capture_output=True);check('optional email cron works',result.returncode==0)  # nosemgrep -- test-only fixed command args, no shell
- result=subprocess.run([PHP,'bin/ai-worker.php'],cwd=app,text=True,capture_output=True);check('disabled AI worker exits without inference',result.returncode==0 and 'disabilitato' in result.stdout)  # nosemgrep -- test-only fixed command args, no shell
+ result=subprocess.run([PHP,'bin/maintenance.php'],cwd=app,text=True,capture_output=True,check=False);check('optional email cron works',result.returncode==0)  # nosemgrep -- test-only fixed command args, no shell
+ result=subprocess.run([PHP,'bin/ai-worker.php'],cwd=app,text=True,capture_output=True,check=False);check('disabled AI worker exits without inference',result.returncode==0 and 'disabilitato' in result.stdout)  # nosemgrep -- test-only fixed command args, no shell
  settings=json.loads((app/'private/settings.json').read_text());settings.update(_csrf=token,ai_url='',ai_model='')
  for palette in ['blue','black','brown','red','purple']:
   for side in ['left','right']:
@@ -219,9 +237,9 @@ with environment() as env:
     body=admin.request('/main.php')[1];check('layout '+palette+'/'+side+'/'+header,all(x in body for x in [f'data-palette="{palette}"',f'data-sidebar="{side}"',f'data-header="{header}"']))
  settings.update(theme='blue',sidebar_position='right',header_position='top');admin.request('/admin/settings.php',settings)
  # Create a new destination and chat, then verify both through the public browser flow.
- area=dict(_csrf=token,entity='area',id=0,title='Territorio di prova',description='Descrizione originale',position=1,enabled=1,city_id=0,image='/assets/placeholder.svg')
+ area={'_csrf': token,'entity': 'area','id': 0,'title': 'Territorio di prova','description': 'Descrizione originale','position': 1,'enabled': 1,'city_id': 0,'image': '/assets/placeholder.svg'}
  check('admin creates destination',admin.request('/admin/world.php',area)[0]==200)
- area_id=int(sql('SELECT MAX(id) FROM world_areas'));room=dict(_csrf=token,entity='chat',id=0,title='Nuova chat',description='Descrizione della nuova chat',position=0,enabled=1,area_id=area_id,image='/assets/placeholder.svg')
+ area_id=int(sql('SELECT MAX(id) FROM world_areas'));room={'_csrf': token,'entity': 'chat','id': 0,'title': 'Nuova chat','description': 'Descrizione della nuova chat','position': 0,'enabled': 1,'area_id': area_id,'image': '/assets/placeholder.svg'}
  check('admin creates chat',admin.request('/admin/world.php',room)[0]==200)
  check('created chat appears in destination','Nuova chat' in player.request('/mappa.php?area='+str(area_id))[1])
  check('new area and room have no inference jobs',sql('SELECT COUNT(*) FROM ai_jobs')=='0')
@@ -253,12 +271,12 @@ with environment() as env:
   smtp.messages=[];thread=threading.Thread(target=smtp.serve_forever,daemon=True);thread.start()
   smtp_settings={**settings,'smtp_host':'127.0.0.1','smtp_port':smtp.server_address[1],'smtp_security':'none','smtp_user':'localtest','smtp_pass':'smtp-test-only','mail_transport':'smtp'}  # nosec B105 -- test-only placeholder password
   check('SMTP settings save',admin.request('/admin/settings.php',smtp_settings)[0]==200)
-  status,body,_=admin.request('/admin/settings.php',dict(_csrf=token,action='test_email'));check('SMTP wire delivery and AUTH LOGIN',status==200 and len(smtp.messages)==1 and b'To: staff@example.invalid' in smtp.messages[0])
+  status,body,_=admin.request('/admin/settings.php',{'_csrf': token,'action': 'test_email'});check('SMTP wire delivery and AUTH LOGIN',status==200 and len(smtp.messages)==1 and b'To: staff@example.invalid' in smtp.messages[0])
   smtp.shutdown();thread.join(timeout=5)
  admin.request('/admin/settings.php',settings)
  native_settings={**settings,'mail_transport':'mail'}
  check('provider mail transport can be configured',admin.request('/admin/settings.php',native_settings)[0]==200)
- check('native PHP mail produces a valid MIME message',admin.request('/admin/settings.php',dict(_csrf=token,action='test_email'))[0]==200 and (env['folder']/'native.eml').exists() and b'MIME-Version: 1.0' in (env['folder']/'native.eml').read_bytes())
+ check('native PHP mail produces a valid MIME message',admin.request('/admin/settings.php',{'_csrf': token,'action': 'test_email'})[0]==200 and (env['folder']/'native.eml').exists() and b'MIME-Version: 1.0' in (env['folder']/'native.eml').read_bytes())
  admin.request('/admin/settings.php',settings)
  from appearance_checks import exercise
  exercise(env,admin,player,guest,room_key,check)

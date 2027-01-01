@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Verify the upload ZIP by installing only its extracted contents, without Composer."""
+import argparse
+import os
+import stat
+import subprocess
+import sys
+import tempfile
+import zipfile
 from pathlib import Path, PurePosixPath
-import argparse, os, stat, subprocess, sys, tempfile, zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)

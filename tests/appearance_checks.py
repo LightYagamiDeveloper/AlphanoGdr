@@ -1,5 +1,11 @@
 """Behavioural checks run inside smoke.py's private PHP/MySQL installation."""
-import base64,hashlib,json,urllib.request,urllib.error,uuid
+import base64
+import hashlib
+import json
+import urllib.error
+import urllib.request
+import uuid
+
 
 def exercise(env,admin,player,guest,room_key,check):
  app=env['app'];sql=env['sql'];path='/admin/appearance.php';token=admin.csrf(path)
@@ -9,7 +15,7 @@ def exercise(env,admin,player,guest,room_key,check):
   return admin.request(path+'?section='+section+'&target='+target,dict(_csrf=token,revision=revision(),section=section,target=target,**values))
  def multipart(section,field,data,filename='image.png',mime='image/png',target=''):
   boundary='alphano-'+uuid.uuid4().hex;parts=[]
-  values=dict(_csrf=token,revision=revision(),section=section,target=target)
+  values={'_csrf': token,'revision': revision(),'section': section,'target': target}
   for k,v in values.items():parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
   parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\nContent-Type: {mime}\r\n\r\n'.encode()+data+b'\r\n');parts.append(f'--{boundary}--\r\n'.encode())
   req=urllib.request.Request(env['base']+path+'?section='+section+'&target='+target,data=b''.join(parts),headers={'Content-Type':'multipart/form-data; boundary='+boundary})
@@ -24,14 +30,14 @@ def exercise(env,admin,player,guest,room_key,check):
  legal_html=guest.request('/legal/?type=credits')[1]
  check('public legal page explains author attribution separately from operation',all(x in legal_html for x in ['Alfano Gaetano','AGPL-3.0-only','gestore','https://gothik.it/','controllo','ripristino']))
  failure=type(guest)(env['base']);bad_password='wrong-'+uuid.uuid4().hex
- code,body,response=failure.request('/checkuser.php',dict(_csrf=failure.csrf('/'),username='DemoAdmin',password=bad_password))
+ code,body,response=failure.request('/checkuser.php',{'_csrf': failure.csrf('/'),'username': 'DemoAdmin','password': bad_password})
  check('invalid password returns a visible styled message',code==200 and 'role="alert"' in body and 'Accesso non riuscito' in body and 'portal-login-error' in body and response.geturl().endswith('/?login=failed#accesso'))
  check('failed login retains only escaped character name and no password','value="DemoAdmin"' in body and bad_password not in body and bad_password not in response.geturl() and 'type="password" name="password" value=' not in body)
  check('invalid password never authenticates',failure.request('/admin/settings.php')[0]==403)
  check('login error is one-use and does not reappear on refresh','id="portal-login-error"' not in failure.request('/')[1])
- code,unknown,_=failure.request('/checkuser.php',dict(_csrf=failure.csrf('/'),username='<script>bad</script>',password=bad_password))
+ code,unknown,_=failure.request('/checkuser.php',{'_csrf': failure.csrf('/'),'username': '<script>bad</script>','password': bad_password})
  check('unknown characters use the same message and escape input',code==200 and 'Personaggio o password non validi.' in unknown and '&lt;script&gt;bad&lt;/script&gt;' in unknown and '<script>bad</script>' not in unknown)
- check('appearance mutations require CSRF',admin.request(path,dict(section='defaults',target=''))[0]==403)
+ check('appearance mutations require CSRF',admin.request(path,{'section': 'defaults','target': ''})[0]==403)
  artwork=json.loads((app/'config/header-art.json').read_text());art_paths={a['path'] for a in artwork['assets']}
  default_home=guest.request('/')[1]
  check('homepage includes a local scenic hero and clear access',all(x in default_home for x in ['/assets/headers/panorama.webp','portal-masthead','portal-access','fetchpriority="high"','portal-registration','/checkuser.php','/adduser.php']))
@@ -55,7 +61,7 @@ def exercise(env,admin,player,guest,room_key,check):
  status=json.loads(admin.request('/api/status.php')[1]);check('main menu image is delivered by status API',status['menuGroups']['gioco']['image']==image)
  item=next(i for i in status['menu'] if i['label']=='Mappa');key=item['appearance_key']
  check('submenu image can be saved independently',save('items',key,image=image)[0]==200 and next(i for i in json.loads(admin.request('/api/status.php')[1])['menu'] if i['label']=='Mappa')['image']==image)
- check('appearance rejects stale concurrent edits',admin.request(path+'?section=groups&target=gioco',dict(_csrf=token,revision='0'*64,section='groups',target='gioco',image=''))[0]==422 and json.loads((app/'private/appearance.json').read_text())['groups']['gioco']['image']==image)
+ check('appearance rejects stale concurrent edits',admin.request(path+'?section=groups&target=gioco',{'_csrf': token,'revision': '0'*64,'section': 'groups','target': 'gioco','image': ''})[0]==422 and json.loads((app/'private/appearance.json').read_text())['groups']['gioco']['image']==image)
  check('page background and header are stored',save('pages','profili',background=image,header=image)[0]==200)
  html=admin.request('/profili/?Id=1')[1];check('page images are applied to real profile', 'data-custom-header="1"' in html and 'data-custom-background="1"' in html and 'url("'+image+'")' in html)
  check('palette and bottom layout are configurable together',save('defaults',theme='purple',sidebar_position='left',header_position='bottom',background='',header='')[0]==200)
@@ -82,7 +88,7 @@ def exercise(env,admin,player,guest,room_key,check):
  home=guest.request('/')[1];check('homepage shows logo banner and pinned guide',all(x in home for x in ['portal-logo','portal-banner','Guida pubblica in home','/manuali/?section='+public_id,'&lt;script&gt;non eseguibile&lt;/script&gt;']) and 'Guida riservata esclusa' not in home)
  sql("UPDATE regole SET audience='admin' WHERE id="+public_id);check('a manual made private disappears from homepage','Guida pubblica in home' not in guest.request('/')[1]);sql("UPDATE regole SET audience='public' WHERE id="+public_id)
  # Reproduce the browser JSON payload, including default automatic addressing with AI off.
- ptoken=player.csrf('/main.php');payload=dict(token=ptoken,msg='// Verifica del percorso JSON predefinito.',requestId=str(uuid.uuid4()),ai_auto=True,ai_request=False,ai_npc_id=0,rpg_ability_id=0,rpg_item_instance=0,rpg_item_operation=None,rpg_item_provider=None,work_id=0,work_quote='',work_confirmed=False)
+ ptoken=player.csrf('/main.php');payload={'token': ptoken,'msg': '// Verifica del percorso JSON predefinito.','requestId': str(uuid.uuid4()),'ai_auto': True,'ai_request': False,'ai_npc_id': 0,'rpg_ability_id': 0,'rpg_item_instance': 0,'rpg_item_operation': None,'rpg_item_provider': None,'work_id': 0,'work_quote': '','work_confirmed': False}
  req=urllib.request.Request(env['base']+'/chat/messages.php?chat='+room_key,data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
  with player.opener.open(req) as response:result=json.loads(response.read());check('default browser chat payload persists a message with AI off',response.status==200 and result['ok'] and result['id']>0)
  check('chat page has explicit connection feedback','chat-connection-status' in player.request('/chat/index.php?chat='+room_key)[1])

@@ -1,6 +1,15 @@
 """Exercise the checked demo package and disclosed credit repair in a second private app."""
+import hashlib
+import json
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
 from pathlib import Path
-import shutil,subprocess,socket,time,json,hashlib,urllib.request,sys,re
+
 
 def exercise(env,Client,form,check,php):
  root=Path(__file__).resolve().parents[1];app=env['folder']/'demo-app'
@@ -31,7 +40,7 @@ def exercise(env,Client,form,check,php):
    check('sample has no extra destination',sql('SELECT title FROM world_areas')=='City Alphano' and sql('SELECT image FROM world_areas')=='/assets/maps/city.png')
    for suffix in ['', '?area='+area]:
     html=admin.request('/mappa.php'+suffix)[1]
-    match=re.search(r'<script type="application/json" data-atlas-config>(.*?)</script>',html,re.S)
+    match=re.search(r'<script type="application/json" data-atlas-config>(.*?)</script>',html,re.DOTALL)
     check('sample opens a ready visual map '+suffix,'world-visual' in html and match is not None and json.loads(match[1])['image']==atlas['maps']['area-'+area if suffix else 'world']['image'])
    check('demo room belongs to its city',sql('SELECT COUNT(*) FROM mappe m JOIN world_areas a ON a.id=m.area_id JOIN city c ON c.id=a.city_id')=='4')
    seed=json.loads((app/'config/demo-data.json').read_text())

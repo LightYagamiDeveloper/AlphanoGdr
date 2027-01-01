@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Build a clean upload archive without local state or development history."""
+import argparse
+import hashlib
+import re
+import runpy
+import shutil
+import zipfile
 from pathlib import Path
-import argparse,hashlib,zipfile,shutil,re,runpy
+
 ROOT=Path(__file__).resolve().parents[1]
 UPLOAD_DIRS=[('images',),('equip','images'),('equip','newimages'),('profili','pg'),('uploads',),('temp',),('sessione','log')]
 def is_private_or_generated(rel,path):

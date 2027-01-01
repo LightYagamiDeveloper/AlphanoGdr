@@ -1,5 +1,7 @@
 """Verify configurable terminology through installation and the real settings handler."""
-import html,json
+import html
+import json
+
 
 def exercise(admin,guest,app,sql,form,check):
  settings=app/'private/settings.json'
