@@ -33,7 +33,8 @@
   const p=override?{...settings,...override}:settings;if(!unlocked||!p.notification_sound||!p.notification_volume){return false;}
   const now=Date.now();if(!override&&now-lastSound<2500){return false;}const ctx=audio();if(ctx?.state!=='running'){return false;}lastSound=now;
   const notes=notesFor(p.sound_theme);
-  notes.forEach((frequency,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=ctx.currentTime+i*0.105;o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(0.0001,start);g.gain.exponentialRampToValueAtTime((p.notification_volume/100)*0.11/(i+1),start+0.015);g.gain.exponentialRampToValueAtTime(0.0001,start+0.9);o.connect(g).connect(ctx.destination);o.start(start);o.stop(start+1);o.addEventListener('ended',()=>{o.disconnect();g.disconnect();},{once:true});});return true;
+  const SILENCE=0.00006103515625;
+  notes.forEach((frequency,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),start=ctx.currentTime+i*0.105;o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(SILENCE,start);g.gain.exponentialRampToValueAtTime((p.notification_volume/100)*0.11/(i+1),start+0.015);g.gain.exponentialRampToValueAtTime(SILENCE,start+0.9);o.connect(g).connect(ctx.destination);o.start(start);o.stop(start+1);o.addEventListener('ended',()=>{o.disconnect();g.disconnect();},{once:true});});return true;
  }
  // Same event from polling and Web Push sounds once across tabs. No content is stored.
  const sounded=new Set();
