@@ -26,7 +26,11 @@ class Client:
    with self.opener.open(req,timeout=30) as r:return r.status,r.read().decode(),r
   except urllib.error.HTTPError as e:return e.code,e.read().decode(),e
  def csrf(self,path='/'):
-  status,body,_=self.request(path);assert status==200,(status,body[:500]);m=re.search(r'name="_csrf" value="([^"]+)"',body) or re.search(r'name="csrf-token" content="([^"]+)"',body);assert m,body[:300];return m[1]
+  status,body,_=self.request(path)
+  if status!=200:raise AssertionError((status,body[:500]))
+  m=re.search(r'name="_csrf" value="([^"]+)"',body) or re.search(r'name="csrf-token" content="([^"]+)"',body)
+  if not m:raise AssertionError(body[:300])
+  return m[1]
  def login(self,name,password):
   status,body,_=self.request('/checkuser.php',{'username':name,'password':password,'_csrf':self.csrf()});check('login '+name,status==200 and 'main.php' in body)
  def api(self,path,data):
@@ -210,7 +214,8 @@ with environment() as env:
   for side in ['left','right']:
    for header in ['top','bottom']:
     data={**settings,'theme':palette,'sidebar_position':side,'header_position':header}
-    status,body,_=admin.request('/admin/settings.php',data);assert status==200,(status,re.findall(r'<p class="error"[^>]*>(.*?)</p>',body))
+    status,body,_=admin.request('/admin/settings.php',data)
+    if status!=200:raise AssertionError((status,re.findall(r'<p class="error"[^>]*>(.*?)</p>',body)))
     body=admin.request('/main.php')[1];check('layout '+palette+'/'+side+'/'+header,all(x in body for x in [f'data-palette="{palette}"',f'data-sidebar="{side}"',f'data-header="{header}"']))
  settings.update(theme='blue',sidebar_position='right',header_position='top');admin.request('/admin/settings.php',settings)
  # Create a new destination and chat, then verify both through the public browser flow.

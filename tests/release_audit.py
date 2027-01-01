@@ -12,7 +12,8 @@ errors = []
 
 art = json.loads((ROOT / 'config/header-art.json').read_text())
 trusted_art = {a['path'].lstrip('/'): a for a in art['assets']}
-assert len(trusted_art) == 11 and art['license'] == 'MIT'
+if not (len(trusted_art) == 11 and art['license'] == 'MIT'):
+    raise AssertionError("release audit: len(trusted_art) == 11 and art['license'] == 'MIT'")
 for rel, asset in trusted_art.items():
     data = (ROOT / rel).read_bytes()
     assert re.fullmatch(r'assets/headers/[a-z-]+\.webp', rel) and asset['license'] == 'MIT'
@@ -21,23 +22,27 @@ for rel, asset in trusted_art.items():
 
 equipment = json.loads((ROOT / 'config/equipment-art.json').read_text())
 trusted_equipment = {a['path'].lstrip('/'): a for a in equipment['assets']}
-assert len(trusted_equipment) == 39
+if not (len(trusted_equipment) == 39):
+    raise AssertionError("release audit: len(trusted_equipment) == 39")
 for rel, a in trusted_equipment.items():
     assert hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == a['sha256']
 
 brand = {a['path']: a for a in json.loads((ROOT / 'config/brand-art.json').read_text())['assets']}
-assert set(brand) == {'assets/alphanogdr-logo.png', 'favicon.png'}
+if not (set(brand) == {'assets/alphanogdr-logo.png', 'favicon.png'}):
+    raise AssertionError("release audit: set(brand) == {'assets/alphanogdr-logo.png', 'favicon.png'}")
 for name, a in brand.items():
     assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == a['sha256']
 
 maps = {a['path']: a for a in json.loads((ROOT / 'config/map-art.json').read_text())['assets']}
-assert set(maps) == {'assets/maps/world.png', 'assets/maps/city.png'}
+if not (set(maps) == {'assets/maps/world.png', 'assets/maps/city.png'}):
+    raise AssertionError("release audit: set(maps) == {'assets/maps/world.png', 'assets/maps/city.png'}")
 for name, a in maps.items():
     data = (ROOT / name).read_bytes()
     assert a['license'] == 'AGPL-3.0-only' and hashlib.sha256(data).hexdigest() == a['sha256'] and data.startswith(b'\x89PNG\r\n\x1a\n') and len(data) <= 6 * 1024 * 1024
 
 showcase = {a['path']: a for a in json.loads((ROOT / 'config/showcase-art.json').read_text())['assets']}
-assert set(showcase) == {'assets/showcase/' + n + '.jpg' for n in ['home-blue', 'home-black', 'home-brown', 'home-red', 'home-purple', 'map-world', 'map-city', 'admin']}
+if not (set(showcase) == {'assets/showcase/' + n + '.jpg' for n in ['home-blue', 'home-black', 'home-brown', 'home-red', 'home-purple', 'map-world', 'map-city', 'admin']}):
+    raise AssertionError("release audit: set(showcase) == {'assets/showcase/' + n + '.jpg' for n in ['home-blue', 'home-black', 'home-brown', 'home-red', 'home-purple', 'map-world', 'map-city', 'admin']}")
 for name, a in showcase.items():
     data = (ROOT / name).read_bytes()
     assert hashlib.sha256(data).hexdigest() == a['sha256'] and data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9') and len(data) < 3 * 1024 * 1024
@@ -112,15 +117,24 @@ def check_file(path: Path) -> None:
 for file_path in files:
     check_file(file_path)
 
-assert (ROOT / 'LICENSE').is_file()
-assert (ROOT / 'VERSION').read_text().strip() == 'V1.0'
-assert json.loads((ROOT / 'composer.json').read_text())['license'] == 'AGPL-3.0-only'
-assert (ROOT / 'LICENSE').read_text().startswith('GNU AFFERO GENERAL PUBLIC LICENSE')
-assert (ROOT / 'NOTICE').is_file()
-assert (ROOT / 'js/vendor/quill/LICENSE').is_file()
-assert (ROOT / 'third_party/onspli-chess/LICENSE').is_file()
-assert not json.loads((ROOT / 'config/rpg-seed.json').read_text())['races']
-assert not json.loads((ROOT / 'config/rpg-seed.json').read_text())['abilities']
+if not ((ROOT / 'LICENSE').is_file()):
+    raise AssertionError("release audit: (ROOT / 'LICENSE').is_file()")
+if not ((ROOT / 'VERSION').read_text().strip() == 'V1.0'):
+    raise AssertionError("release audit: (ROOT / 'VERSION').read_text().strip() == 'V1.0'")
+if not (json.loads((ROOT / 'composer.json').read_text())['license'] == 'AGPL-3.0-only'):
+    raise AssertionError("release audit: json.loads((ROOT / 'composer.json').read_text())['license'] == 'AGPL-3.0-only'")
+if not ((ROOT / 'LICENSE').read_text().startswith('GNU AFFERO GENERAL PUBLIC LICENSE')):
+    raise AssertionError("release audit: (ROOT / 'LICENSE').read_text().startswith('GNU AFFERO GENERAL PUBLIC LICENSE')")
+if not ((ROOT / 'NOTICE').is_file()):
+    raise AssertionError("release audit: (ROOT / 'NOTICE').is_file()")
+if not ((ROOT / 'js/vendor/quill/LICENSE').is_file()):
+    raise AssertionError("release audit: (ROOT / 'js/vendor/quill/LICENSE').is_file()")
+if not ((ROOT / 'third_party/onspli-chess/LICENSE').is_file()):
+    raise AssertionError("release audit: (ROOT / 'third_party/onspli-chess/LICENSE').is_file()")
+if not (not json.loads((ROOT / 'config/rpg-seed.json').read_text())['races']):
+    raise AssertionError("release audit: not json.loads((ROOT / 'config/rpg-seed.json').read_text())['races']")
+if not (not json.loads((ROOT / 'config/rpg-seed.json').read_text())['abilities']):
+    raise AssertionError("release audit: not json.loads((ROOT / 'config/rpg-seed.json').read_text())['abilities']")
 
 # Bundled third-party files are public dependencies, not runtime or world data.
 for vendor_path in (ROOT / 'vendor').rglob('*'):

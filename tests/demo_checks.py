@@ -49,7 +49,8 @@ def exercise(env,Client,form,check,php):
    check('fresh installs have no shared public demo accounts',sql("SELECT COUNT(*) FROM utenti WHERE nome IN ('test','admin')")=='0' and 'Demo pubblica · AlphanoGdr V1.0' not in guest.request('/')[1])
    local=app/'config/local.php';saved_local=local.read_text();saved_settings=(app/'private/settings.json').read_bytes()
    try:
-    assert 'return array (' in saved_local
+    if 'return array (' not in saved_local:
+      raise AssertionError('saved local config must be an array')
     local.write_text(saved_local.replace('return array (',"return array (\n 'public_demo' => true,",1))
     for palette in ['blue','black','brown','red','purple']:
      preview=guest.request('/?preview=1&palette='+palette)[1]
