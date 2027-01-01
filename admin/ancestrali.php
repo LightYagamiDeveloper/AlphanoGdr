@@ -98,7 +98,7 @@ $transformation=alphanoTransformationState($user);
 $canGrant=alphanoLycanCanGrant($user);
 
 // Standard human form plus legacy humans; no existing lineage or infection.
-$toInf = $canGrant&&$chatRoom!==''?$db->query(
+$toInf = $canGrant === true&&$chatRoom!==''?$db->query(
     "SELECT id,nome FROM utenti
        WHERE chat=?
          AND razza IN(1,?)

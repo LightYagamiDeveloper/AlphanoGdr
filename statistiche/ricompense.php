@@ -19,7 +19,7 @@
         $params = [$master];
     } elseif ($sessione !== null && $sessione > 0) {
         $dati = $db->query("SELECT id, datain, dataout FROM sessioni WHERE id = ?", [$sessione])[0] ?? null;
-        if (!$dati) { http_response_code(404); exit('Sessione non trovata'); }
+        if ($dati === null) { http_response_code(404); exit('Sessione non trovata'); }
         $condition = "sessioni.id = ? AND logs_adminpg.data BETWEEN ? AND ?";
         $params = [(int)$dati["id"], (int)$dati["datain"], (int)$dati["dataout"]];
     } else {
