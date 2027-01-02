@@ -166,8 +166,8 @@
   function profileFieldValue(field){return field.dataset.number!==undefined?Number(field.value):field.value;}
   function npcFormValues(current,v){
     v.id=$('ai-npc').value;
-    v.adult={};current.querySelectorAll('[data-adult]').forEach(field=>{v.adult[field.dataset.adult]=adultFieldValue(field);delete v[field.name];});
-    v.profile={};current.querySelectorAll('[data-profile]').forEach(field=>{v.profile[field.dataset.profile]=profileFieldValue(field);delete v[field.name];});
+    v.adult={};current.querySelectorAll('[data-adult]').forEach(field=>{v.adult[field.dataset.adult]=adultFieldValue(field);Reflect.deleteProperty(v, field.name);});
+    v.profile={};current.querySelectorAll('[data-profile]').forEach(field=>{v.profile[field.dataset.profile]=profileFieldValue(field);Reflect.deleteProperty(v, field.name);});
     v.profile.details=[...$('ai-profile-details').children].map(row=>({label:row.querySelector('[data-detail-label]').value,value:row.querySelector('[data-detail-value]').value}));
   }
   async function saveForm(current,action){

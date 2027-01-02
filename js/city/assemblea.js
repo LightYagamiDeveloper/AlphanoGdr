@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="api-output">
           <h4>🆕 Statuto proposto</h4>
           <p>${escapeHtml(proposed)}</p>
-          <p>👍 ${Number(votes.yes)} 👎 ${Number(votes.no)}</p>
+          <p>👍 ${Number(votes.yes)} 👎 ${Number(votes.no)}</p>
           ${userCanVote
             ? `<form id="form-vota-statuto">
                  <label><input type="radio" name="statuto" value="1" checked> Favorevole</label>

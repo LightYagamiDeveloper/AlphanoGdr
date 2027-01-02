@@ -10,7 +10,7 @@
    if(!response.ok)return;
    const data=await response.json(),body=document.body;
    body.dataset.palette=data.theme;body.dataset.sidebar=data.sidebar;body.dataset.header=data.header;
-   for(const kind of ['background','header']){const image=data.page[kind];if(image){body.dataset[kind==='background'?'customBackground':'customHeader']='1';body.style.setProperty('--custom-'+kind,`url("${image}")`);}else{delete body.dataset[kind==='background'?'customBackground':'customHeader'];body.style.removeProperty('--custom-'+kind);}}
+   for(const kind of ['background','header']){const image=data.page[kind];const dataKey=kind==='background'?'customBackground':'customHeader';const dataAttr=kind==='background'?'data-custom-background':'data-custom-header';if(image){body.dataset[dataKey]='1';body.style.setProperty('--custom-'+kind,`url("${image}")`);}else{body.removeAttribute(dataAttr);body.style.removeProperty('--custom-'+kind);}}
    document.getElementById('alphano-page-appearance')?.remove();
    const link=document.querySelector('link[data-alphano-theme]');if(link&&link.getAttribute('href')!==data.stylesheet)link.href=data.stylesheet;
    window.dispatchEvent(new Event('alphano:appearance-updated'));

@@ -9,9 +9,13 @@ function ShowChat()
 	if(righe.length) while(righe.length)
 	{
 		const riga = righe.pop();
-		var currentOwner=window.owner;
-		if(locations["" + currentOwner + ""] && riga["pg"]!=currentOwner && locations["" + riga["pg"] + ""] && locations["" + currentOwner + ""].length && Compara(locations["" + currentOwner + ""],locations["" + riga["pg"] + ""])) document.getElementById("chatbox").innerHTML = "<DIV class=\"riga same-location\">" + riga["testo"] + "</DIV>" + document.getElementById("chatbox").innerHTML; // nosemgrep -- static empty/template content
-		else document.getElementById("chatbox").innerHTML = "<DIV class=\"riga\">" + riga["testo"] + "</DIV>" + document.getElementById("chatbox").innerHTML; // nosemgrep -- static content
+		const currentOwner=window.owner;
+		const sameLocation = locations["" + currentOwner + ""] && riga["pg"]!=currentOwner && locations["" + riga["pg"] + ""] && locations["" + currentOwner + ""].length && window.compara(locations["" + currentOwner + ""],locations["" + riga["pg"] + ""]);
+		const chatbox = document.getElementById("chatbox");
+		const wrapper = document.createElement('div');
+		wrapper.className = sameLocation ? 'riga same-location' : 'riga';
+		wrapper.innerHTML = String(riga["testo"] ?? '');
+		chatbox.insertBefore(wrapper, chatbox.firstChild);
 	}
 }
 function RefreshChat()

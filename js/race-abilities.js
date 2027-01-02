@@ -3,20 +3,21 @@ import {createAbilityGrimoire} from './ability-grimoire.js?v=innate-learning-202
 const roots=[...document.querySelectorAll('[data-race-grimoire]')],shop=document.querySelector('#race-shop');
 if(roots.length){
  let sheet=null,busy=false;const feedback=shop?.querySelector('[data-ability-feedback]');
- async function api(action,payload){const response=await fetch('/api/rpg.php?'+new URLSearchParams({action}),{credentials:'same-origin',cache:'no-store',...(payload?{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="csrf-token"]')?.content||await window.alphanoRuntime.csrfToken()},body:JSON.stringify({action,...payload})}:{})});const data=await response.json();if(!response.ok){throw new Error(data.error||'Operazione non disponibile.');}return data;} // nosemgrep -- same-origin relative endpoint
- const views=roots.map(root=>({catalog:JSON.parse(root.querySelector('[data-grimoire-catalog]').textContent),view:createAbilityGrimoire(root.querySelector('[data-grimoire-mount]'),{title:root.dataset.grimoireTitle,onLearn:learn})}));
- function paint(){
+ const api = async (action,payload) => {const response=await fetch('/api/rpg.php?'+new URLSearchParams({action}),{credentials:'same-origin',cache:'no-store',...(payload?{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="csrf-token"]')?.content||await window.alphanoRuntime.csrfToken()},body:JSON.stringify({action,...payload})}:{})});const data=await response.json();if(!response.ok){throw new Error(data.error||'Operazione non disponibile.');}return data;};
+ let views;
+ const paint = () => {
   if(sheet){renderLearningBalance(shop?.querySelector('[data-rpg-learning-balance]'),sheet);}
   const owned=new Map((sheet?.abilities||[]).map(a=>[Number(a.id),a]));
-  for(const {catalog,view} of views){view.update(catalog.map(a=>({...a,...(owned.get(Number(a.id))||{owned:false,available:false,reason:sheet?'Non disponibile per la tua stirpe o forma attuale':'Verifica disponibilit├áÔÇª'}),requirements_text:a.requirements_text})),{editable:Boolean(sheet?.can_edit)&&!busy});}
- }
- async function load(){sheet=await api('profile');paint();}
- async function learn(ability){
+  for(const {catalog,view} of views){view.update(catalog.map(a=>({...a,...(owned.get(Number(a.id))||{owned:false,available:false,reason:sheet?'Non disponibile per la tua stirpe o forma attuale':'Verifica disponibilità…'}),requirements_text:a.requirements_text})),{editable:Boolean(sheet?.can_edit)&&!busy});}
+ };
+ const load = async () => {sheet=await api('profile');paint();};
+ const learn = async (ability) => {
   if(busy||!canLearnAbility(ability,sheet?.can_edit)){return;}busy=true;paint();if(feedback){feedback.textContent='';}
-  try{const answer=await window.alphanoDialog.notice({title:'Apprendi '+ability.name,message:'Investire '+ability.cost+' PE? Dopo lÔÇÖacquisto resteranno '+(sheet.xp.available-ability.cost)+' PE.',detail:ability.description,buttonLabel:'Apprendi',eyebrow:'Alphano ┬À Progressione'});if(answer!=='ack'){return;}await api('buy_ability',{ability_id:ability.id,request_id:crypto.randomUUID()});if(feedback){feedback.textContent=ability.name+' appresa. Punti esperienza aggiornati.';}}
+  try{const answer=await window.alphanoDialog.notice({title:'Apprendi '+ability.name,message:'Investire '+ability.cost+' PE? Dopo l’acquisto resteranno '+(sheet.xp.available-ability.cost)+' PE.',detail:ability.description,buttonLabel:'Apprendi',eyebrow:'Alphano · Progressione'});if(answer!=='ack'){return;}await api('buy_ability',{ability_id:ability.id,request_id:crypto.randomUUID()});if(feedback){feedback.textContent=ability.name+' appresa. Punti esperienza aggiornati.';}}
   catch(error){if(feedback){feedback.textContent=error.message;}}
   finally{try{await load();}catch(error){if(feedback){feedback.textContent=error.message;}}busy=false;paint();}
- }
+ };
+ views=roots.map(root=>({catalog:JSON.parse(root.querySelector('[data-grimoire-catalog]').textContent),view:createAbilityGrimoire(root.querySelector('[data-grimoire-mount]'),{title:root.dataset.grimoireTitle,onLearn:learn})}));
  paint();
  try{await load();}catch(error){
   if(feedback){feedback.textContent=error.message;}
